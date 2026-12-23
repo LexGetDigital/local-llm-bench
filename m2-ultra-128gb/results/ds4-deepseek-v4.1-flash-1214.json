@@ -1,0 +1,39 @@
+{
+  "essay_512": {
+    "exit": 0,
+    "wall_s": 48.69,
+    "iostat_avg_mb_s": 1926.8,
+    "iostat_peak_mb_s": 4543.8,
+    "stdout_preview": "In modern LLMs, MoE routing, load balancing, and KV-cache compression interact across three coupled subsystems: computation, memory, and serving efficiency.\n\n**MoE routing** replaces dense FFN layers with many experts and a router that selects top-k experts per token. Routing is token-level and typically learned via softmax over router logits. Because expert assignment is dynamic, it creates irreg",
+    "stderr_summary": [
+      "ds4: metal SSD streaming cache target 80.63 GiB; effective 80.63 GiB = 7.12 GiB prefill headroom + 73.51 GiB dynamic cache (7930 experts, 9.49 MiB each)",
+      "ds4: memory: KV 0.21 GiB (raw 0.01 + compressed 0.20) + buffers 7.70 GiB + resident model 9.37 GiB + expert cache 73.51 GiB + prefill expert reserve 7.12 GiB = 97.90 GiB planned",
+      "ds4: memory: KV 0.21 GiB (raw 0.01 + compressed 0.20) + buffers 7.70 GiB = 7.90 GiB context",
+      "ds4: prefill: 4.83 t/s, generation: 14.64 t/s"
+    ]
+  },
+  "ds4_bench": {
+    "exit": 0,
+    "output": "ds4: Metal device Apple M2 Ultra, 128.00 GiB RAM\nds4: Metal 4 tensor API disabled for pre-M5/pre-A19 devices\nds4: drift-patch flags hc_stable=on norm_unify=on kv_raw_f32=off rope_exp2_log2=off math_safe=off tensor_matmul=off\nds4: Metal SSD streaming mode enabled; full model residency and warmup are skipped\nds4: SSD streaming auto cache budget\nds4:   metal recommends 112.00 GiB working set\nds4:   using 86% total for model + cached experts: 96.00 GiB\nds4:   non-routed weights: 9.37 GiB\nds4:   routed expert size: 9.49 MiB\nds4:   expert budget before prefill reserve: 9345 (86.63 GiB)\nds4: metal SSD streaming cache target 86.63 GiB; effective 86.63 GiB = 7.12 GiB prefill headroom + 79.51 GiB dynamic cache (8577 experts, 9.49 MiB each)\nds4: Metal SSD static weights locked 9.37 GiB; pageable 0.00 GiB\nds4: SSD streaming initial metal model map (569 spans, 9.37 GiB tensor span)\nds4: metal backend initialized for graph diagnostics\nds4: memory: KV 0.03 GiB (raw 0.01 + compressed 0.03) + buffers 1.76 GiB + resident model 9.37 GiB + expert cache 79.51 GiB + prefill expert reserve 7.12 GiB = 97.79 GiB planned\nds4: memory detail: ctx=4225 prefill_cap=2048 raw_kv_rows=128 compressed_kv_rows=4226 backend=metal\nds4-bench: context buffers 1836.32 MiB (ctx=4225, backend=metal, prefill_chunk=2048, raw_kv_rows=128, compressed_kv_rows=4226)\nds4: V4.1 static context buffers 1836.32 MiB (ctx=4225), Engram disk-only\nctx_tokens,prefill_tokens,prefill_tps,gen_tokens,gen_tps,gen_first_ms,gen_steady_tokens,gen_steady_tps,kvcache_bytes\n2048,2048,110.24,128,15.83,1258.865,127,18.62,24118324\n4096,2048,183.40,128,14.64,1455.279,127,17.43,0\n"
+  },
+  "quality_test": {
+    "wall_s": 140.45,
+    "code_lines": 21,
+    "python_exit": 1,
+    "python_output": "  File \"/var/folders/y1/5xmhgf690978cmyrlsmzs5_r0000gn/T/tmpz2y6o553.py\", line 1\n    . Good.\n    ^\nSyntaxError: invalid syntax\n",
+    "stderr_summary": [
+      "ds4: metal SSD streaming cache target 80.63 GiB; effective 80.63 GiB = 7.12 GiB prefill headroom + 73.51 GiB dynamic cache (7930 experts, 9.49 MiB each)",
+      "ds4: memory: KV 0.21 GiB (raw 0.01 + compressed 0.20) + buffers 7.70 GiB + resident model 9.37 GiB + expert cache 73.51 GiB + prefill expert reserve 7.12 GiB = 97.90 GiB planned",
+      "ds4: memory: KV 0.21 GiB (raw 0.01 + compressed 0.20) + buffers 7.70 GiB = 7.90 GiB context",
+      "ds4: prefill: 8.53 t/s, generation: 16.48 t/s"
+    ]
+  },
+  "quality_test_think0": {
+    "think_level": 0,
+    "wall_s": 75.9,
+    "generation_tps": 15.49,
+    "code_lines": 120,
+    "python_exit": 0,
+    "python_output": "All assertions passed.\n"
+  }
+}

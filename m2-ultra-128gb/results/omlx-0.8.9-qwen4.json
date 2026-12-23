@@ -1,0 +1,177 @@
+{
+  "label": "v0.8.9",
+  "model": "Qwen4-35B-A3B-oQ8e-mtp",
+  "single_codegen_median_tps": 152.29,
+  "single_codegen_mean_tps": 152.41666666666666,
+  "single_code_edit_median_tps": 226.2,
+  "single_code_edit_mean_tps": 225.87666666666667,
+  "concurrent4_mean_agg_tps_gen": 218.97664515270475,
+  "concurrent4_mean_agg_tps_wall": 206.8107911983569,
+  "concurrent4_mean_per_req_tps": 55.97624999999999,
+  "single_runs": [
+    {
+      "prompt_tokens": 66,
+      "completion_tokens": 400,
+      "ttft": 0.6,
+      "gen_duration": 2.62,
+      "gen_tps": 152.71,
+      "prompt_tps": 109.23,
+      "total_time": 3.22,
+      "wall": 3.228029167
+    },
+    {
+      "prompt_tokens": 66,
+      "completion_tokens": 400,
+      "ttft": 0.15,
+      "gen_duration": 2.63,
+      "gen_tps": 152.25,
+      "prompt_tps": 445.75,
+      "total_time": 2.78,
+      "wall": 2.779699083
+    },
+    {
+      "prompt_tokens": 66,
+      "completion_tokens": 400,
+      "ttft": 0.15,
+      "gen_duration": 2.63,
+      "gen_tps": 152.29,
+      "prompt_tps": 443.46,
+      "total_time": 2.78,
+      "wall": 2.779869917000001
+    }
+  ],
+  "edit_runs": [
+    {
+      "prompt_tokens": 503,
+      "completion_tokens": 438,
+      "ttft": 0.41,
+      "gen_duration": 1.95,
+      "gen_tps": 224.09,
+      "prompt_tps": 1236.41,
+      "total_time": 2.36,
+      "wall": 2.3655167079999995
+    },
+    {
+      "prompt_tokens": 503,
+      "completion_tokens": 438,
+      "ttft": 0.37,
+      "gen_duration": 1.94,
+      "gen_tps": 226.2,
+      "prompt_tps": 1349.27,
+      "total_time": 2.31,
+      "wall": 2.3132017499999993
+    },
+    {
+      "prompt_tokens": 503,
+      "completion_tokens": 438,
+      "ttft": 0.37,
+      "gen_duration": 1.93,
+      "gen_tps": 227.34,
+      "prompt_tps": 1348.24,
+      "total_time": 2.3,
+      "wall": 2.303785458000002
+    }
+  ],
+  "batch_results": [
+    {
+      "total_out": 1200,
+      "wall": 5.9155105,
+      "max_gen_dur": 5.65,
+      "agg_tps_wall": 202.85654129089957,
+      "agg_tps_gen": 212.38938053097343,
+      "mean_req_tps": 54.5725,
+      "per_req": [
+        {
+          "prompt_tokens": 43,
+          "completion_tokens": 300,
+          "ttft": 0.23,
+          "gen_duration": 5.58,
+          "gen_tps": 53.78,
+          "prompt_tps": 184.33,
+          "total_time": 5.81,
+          "wall": 5.821520249999999
+        },
+        {
+          "prompt_tokens": 48,
+          "completion_tokens": 300,
+          "ttft": 0.25,
+          "gen_duration": 5.65,
+          "gen_tps": 53.12,
+          "prompt_tps": 188.99,
+          "total_time": 5.9,
+          "wall": 5.909322417000002
+        },
+        {
+          "prompt_tokens": 44,
+          "completion_tokens": 300,
+          "ttft": 0.39,
+          "gen_duration": 5.42,
+          "gen_tps": 55.39,
+          "prompt_tps": 111.5,
+          "total_time": 5.81,
+          "wall": 5.821036124999999
+        },
+        {
+          "prompt_tokens": 43,
+          "completion_tokens": 300,
+          "ttft": 0.54,
+          "gen_duration": 5.36,
+          "gen_tps": 56.0,
+          "prompt_tps": 79.45,
+          "total_time": 5.9,
+          "wall": 5.9078521670000015
+        }
+      ]
+    },
+    {
+      "total_out": 1200,
+      "wall": 5.693543833,
+      "max_gen_dur": 5.32,
+      "agg_tps_wall": 210.76504110581422,
+      "agg_tps_gen": 225.56390977443607,
+      "mean_req_tps": 57.379999999999995,
+      "per_req": [
+        {
+          "prompt_tokens": 43,
+          "completion_tokens": 300,
+          "ttft": 0.23,
+          "gen_duration": 5.23,
+          "gen_tps": 57.4,
+          "prompt_tps": 186.82,
+          "total_time": 5.46,
+          "wall": 5.466137249999999
+        },
+        {
+          "prompt_tokens": 48,
+          "completion_tokens": 300,
+          "ttft": 0.39,
+          "gen_duration": 5.29,
+          "gen_tps": 56.69,
+          "prompt_tps": 122.46,
+          "total_time": 5.68,
+          "wall": 5.692557709000003
+        },
+        {
+          "prompt_tokens": 44,
+          "completion_tokens": 300,
+          "ttft": 0.56,
+          "gen_duration": 5.08,
+          "gen_tps": 59.08,
+          "prompt_tps": 78.39,
+          "total_time": 5.64,
+          "wall": 5.648700542
+        },
+        {
+          "prompt_tokens": 43,
+          "completion_tokens": 300,
+          "ttft": 0.24,
+          "gen_duration": 5.32,
+          "gen_tps": 56.35,
+          "prompt_tps": 176.74,
+          "total_time": 5.57,
+          "wall": 5.5760922499999985
+        }
+      ]
+    }
+  ]
+}
