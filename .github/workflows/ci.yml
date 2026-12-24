@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main, bootstrap]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-data:
+    name: Validate JSON, JSONL, and Python syntax
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate JSON and JSONL files
+        run: |
+          python3 - <<'EOF'
+          import json
+          from pathlib import Path
+
+          root = Path(".")
+          json_files = sorted(root.rglob("*.json"))
+          jsonl_files = sorted(root.rglob("*.jsonl"))
+
+          for p in json_files:
+              with p.open("r", encoding="utf-8") as f:
+                  json.load(f)
+              print(f"OK JSON:  {p}")
+
+          for p in jsonl_files:
+              with p.open("r", encoding="utf-8") as f:
+                  lines = [ln for ln in f if ln.strip()]
+                  assert lines, f"Empty JSONL file: {p}"
+                  for i, ln in enumerate(lines, 1):
+                      json.loads(ln)
+              print(f"OK JSONL: {p} ({len(lines)} records)")
+
+          print(f"Validated {len(json_files)} JSON and {len(jsonl_files)} JSONL files.")
+          EOF
+
+      - name: Check Python script syntax
+        run: |
+          python3 - <<'EOF'
+          import py_compile
+          from pathlib import Path
+
+          scripts = sorted(Path(".").rglob("*.py"))
+          for s in scripts:
+              py_compile.compile(str(s), doraise=True)
+              print(f"OK PY:    {s}")
+          print(f"Checked {len(scripts)} Python scripts.")
+          EOF
+
+  secret-scan:
+    name: Gitleaks secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install and run gitleaks CLI
+        run: |
+          GITLEAKS_VERSION=8.24.2
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar -xz -C /tmp gitleaks
+          /tmp/gitleaks detect --source . --verbose --redact

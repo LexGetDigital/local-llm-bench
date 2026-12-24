@@ -1,0 +1,40 @@
+{
+  "solo_actual_gb": 35.68,
+  "solo_http_medians": {
+    "code": 47.71,
+    "json": 56.45,
+    "prose": 37.33
+  },
+  "quality_test": {
+    "tokens": 1134,
+    "gen_tps": 84.38,
+    "python_exit": 0,
+    "output": "All tests passed\n"
+  },
+  "coresidency": {
+    "loaded_models": [
+      [
+        "Muse-Glimmer-1.5-30B-oQ8e",
+        35.39
+      ],
+      [
+        "Qwen4-35B-A3B-oQ8e-mtp",
+        63.13
+      ]
+    ],
+    "current_model_memory_gb": 103.62,
+    "final_ceiling_gb": 110.62,
+    "sequential_glimmer_tps": 47.74,
+    "sequential_qwen_tps": 141.24,
+    "parallel_glimmer_tps": 48.5,
+    "parallel_qwen_tps": 130.75,
+    "mem_before": {
+      "swap": "total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)",
+      "memory_pressure": "System-wide memory free percentage: 66%"
+    },
+    "mem_after": {
+      "swap": "total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)",
+      "memory_pressure": "System-wide memory free percentage: 19%"
+    }
+  }
+}

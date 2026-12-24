@@ -1,0 +1,10 @@
+{"task": "warmup", "tokens": 24, "first_chunk": 1, "seconds": 1.849910249991808, "decode_tps": 50.50466234846922, "peak_GB": 24.565237016, "digest": "45904018b591dac4f2e7d02e0169248bdaa7627d46f6907aafe7671ff2597d45"}
+{"task": "code", "tokens": 128, "first_chunk": 1, "seconds": 3.1780557080055587, "decode_tps": 51.28128081095826, "peak_GB": 24.565237016, "digest": "2d76a2b3d0f27b69e3d64c212ef1b86aedcbb5d7e708b24520870d2beffddd98"}
+{"task": "json", "tokens": 128, "first_chunk": 1, "seconds": 2.882316000002902, "decode_tps": 58.46210931352138, "peak_GB": 24.565237016, "digest": "d15a4d8f487f7d6346b9f38a87f732d57b9f4ad99505d998cf8c13ab7145d465"}
+{"task": "prose", "tokens": 128, "first_chunk": 1, "seconds": 2.852002708998043, "decode_tps": 59.141269925113015, "peak_GB": 24.565237016, "digest": "e00a147186f389db4dad640ed8b43c6408268df9f12d13a0e39f58011b43aad2"}
+{"task": "code", "tokens": 128, "first_chunk": 1, "seconds": 3.1583811250166036, "decode_tps": 51.757191474127126, "peak_GB": 24.565237016, "digest": "2d76a2b3d0f27b69e3d64c212ef1b86aedcbb5d7e708b24520870d2beffddd98"}
+{"task": "json", "tokens": 128, "first_chunk": 1, "seconds": 2.876312959007919, "decode_tps": 58.53872253052725, "peak_GB": 24.565237016, "digest": "d15a4d8f487f7d6346b9f38a87f732d57b9f4ad99505d998cf8c13ab7145d465"}
+{"task": "prose", "tokens": 128, "first_chunk": 1, "seconds": 2.876145042013377, "decode_tps": 58.48160009224223, "peak_GB": 24.565237016, "digest": "e00a147186f389db4dad640ed8b43c6408268df9f12d13a0e39f58011b43aad2"}
+{"task": "code", "tokens": 128, "first_chunk": 1, "seconds": 3.2761531670112163, "decode_tps": 49.46333017002984, "peak_GB": 24.565237016, "digest": "2d76a2b3d0f27b69e3d64c212ef1b86aedcbb5d7e708b24520870d2beffddd98"}
+{"task": "json", "tokens": 128, "first_chunk": 1, "seconds": 2.8660609170328826, "decode_tps": 58.75664461919961, "peak_GB": 24.565237016, "digest": "d15a4d8f487f7d6346b9f38a87f732d57b9f4ad99505d998cf8c13ab7145d465"}
+{"task": "prose", "tokens": 128, "first_chunk": 1, "seconds": 2.826639916980639, "decode_tps": 59.800910057324636, "peak_GB": 24.565237016, "digest": "e00a147186f389db4dad640ed8b43c6408268df9f12d13a0e39f58011b43aad2"}

@@ -1,0 +1,174 @@
+{
+  "with_spec": {
+    "codegen": [
+      {
+        "prompt_tokens": 84,
+        "completion_tokens": 400,
+        "prefill_s": 0.379,
+        "decode_tok_s": 70.46,
+        "spec_active": true,
+        "spec_tau": 6.05,
+        "cache_source": "cold",
+        "wall": 6.0578892090000025,
+        "content_preview": "```python\nfrom collections import OrderedDict\nfrom threading import Lock\nimport time\n\nclass LRUCache:\n    def __init__(self, max_size=100, ttl_seconds=60):\n        self._lock = Lock()\n        self._cache = OrderedDict()\n        self._max_size = max_size\n        self._ttl_seconds = ttl_seconds\n      ",
+        "reasoning_len": 0
+      },
+      {
+        "prompt_tokens": 84,
+        "completion_tokens": 400,
+        "prefill_s": 0.075,
+        "decode_tok_s": 62.07,
+        "spec_active": true,
+        "spec_tau": 4.62,
+        "cache_source": "snap_turn",
+        "wall": 6.522922749999999,
+        "content_preview": "```python\nfrom collections import OrderedDict\nfrom threading import Lock\nfrom time import time\nimport time\n\n\nclass LRUCache:\n    def __init__(self, max_size=100, ttl_seconds=300):\n        self._lock = Lock()\n        self._max_size = max_size\n        self._ttl_seconds = ttl_seconds\n        self._data",
+        "reasoning_len": 0
+      },
+      {
+        "prompt_tokens": 84,
+        "completion_tokens": 400,
+        "prefill_s": 0.381,
+        "decode_tok_s": 74.15,
+        "spec_active": true,
+        "spec_tau": 6.39,
+        "cache_source": "cold",
+        "wall": 5.777231665999999,
+        "content_preview": "```python\nfrom collections import OrderedDict\nfrom threading import Lock\nimport time\n\nclass LRUCache:\n    def __init__(self, max_size=100, ttl_seconds=60):\n        self.max_size = max_size\n        self.ttl_seconds = ttl_seconds\n        self._data = OrderedDict()\n        self._lock = Lock()\n        s",
+        "reasoning_len": 0
+      }
+    ],
+    "codegen_median_tps": 70.46,
+    "edit": [
+      {
+        "prompt_tokens": 685,
+        "completion_tokens": 450,
+        "prefill_s": 1.551,
+        "decode_tok_s": 80.36,
+        "spec_active": true,
+        "spec_tau": 8.26,
+        "cache_source": "cold",
+        "wall": 7.153126792000002,
+        "content_preview": "```python\nclass CheckoutCoordinator:\n    \"\"\"Handles validation, pricing, and fulfillment for incoming customer orders.\"\"\"\n\n    def __init__(self, inventory_service, payment_gateway, tax_calculator, logger):\n        self.inventory_service = inventory_service\n        self.payment_gateway = payment_gat",
+        "reasoning_len": 0
+      },
+      {
+        "prompt_tokens": 685,
+        "completion_tokens": 450,
+        "prefill_s": 0.081,
+        "decode_tok_s": 81.68,
+        "spec_active": true,
+        "spec_tau": 8.26,
+        "cache_source": "snap_turn",
+        "wall": 5.596105250000001,
+        "content_preview": "```python\nclass CheckoutCoordinator:\n    \"\"\"Handles validation, pricing, and fulfillment for incoming customer orders.\"\"\"\n\n    def __init__(self, inventory_service, payment_gateway, tax_calculator, logger):\n        self.inventory_service = inventory_service\n        self.payment_gateway = payment_gat",
+        "reasoning_len": 0
+      },
+      {
+        "prompt_tokens": 685,
+        "completion_tokens": 450,
+        "prefill_s": 1.553,
+        "decode_tok_s": 71.42,
+        "spec_active": true,
+        "spec_tau": 5.65,
+        "cache_source": "cold",
+        "wall": 7.856290625,
+        "content_preview": "```python\nclass CheckoutCoordinator:\n    \"\"\"Handles validation, pricing, and fulfillment for incoming customer orders.\"\"\"\n\n    def __init__(self, inventory_service, payment_gateway, tax_calculator, logger):\n        self.inventory_service = inventory_service\n        self.payment_gateway = payment_gat",
+        "reasoning_len": 0
+      }
+    ],
+    "edit_median_tps": 80.36,
+    "math": {
+      "prompt_tokens": 75,
+      "completion_tokens": 707,
+      "prefill_s": 0.307,
+      "decode_tok_s": 59.68,
+      "spec_active": true,
+      "spec_tau": 3.17,
+      "cache_source": "cold",
+      "wall": 12.155632208,
+      "content_preview": "\\[\n\\frac1a+\\frac1b=\\frac1{12}\n\\implies 12(a+b)=ab\n\\implies (a-12)(b-12)=144.\n\\]\n\nSince \\(a,b\\) are positive, the valid solutions come from positive factor pairs of \\(144\\).  \n\\(144=2^4\\cdot 3^2\\), so the number of positive divisors is\n\n\\[\n(4+1)(2+1)=15.\n\\]\n\n\\[\n\\boxed{15}\n\\]",
+      "reasoning_len": 1397
+    }
+  },
+  "no_spec": {
+    "codegen": [
+      {
+        "prompt_tokens": 84,
+        "completion_tokens": 400,
+        "prefill_s": 0.377,
+        "decode_tok_s": 38.18,
+        "spec_active": false,
+        "spec_tau": null,
+        "cache_source": "cold",
+        "wall": 10.853969082999996,
+        "content_preview": "```python\nfrom collections import OrderedDict\nfrom threading import Lock\nfrom time import time\nimport time\n\n\nclass LRUCache:\n    def __init__(self, max_size=100, ttl_seconds=300):\n        self._lock = Lock()\n        self._max_size = max_size\n        self._ttl_seconds = ttl_seconds\n        self._data",
+        "reasoning_len": 0
+      },
+      {
+        "prompt_tokens": 84,
+        "completion_tokens": 400,
+        "prefill_s": 0.071,
+        "decode_tok_s": 38.21,
+        "spec_active": false,
+        "spec_tau": null,
+        "cache_source": "snap_turn",
+        "wall": 10.542581333000015,
+        "content_preview": "```python\nfrom collections import OrderedDict\nfrom threading import Lock\nfrom time import time\nimport time\n\n\nclass LRUCache:\n    def __init__(self, max_size=100, ttl_seconds=300):\n        self._lock = Lock()\n        self._max_size = max_size\n        self._ttl_seconds = ttl_seconds\n        self._data",
+        "reasoning_len": 0
+      },
+      {
+        "prompt_tokens": 84,
+        "completion_tokens": 400,
+        "prefill_s": 0.378,
+        "decode_tok_s": 38.22,
+        "spec_active": false,
+        "spec_tau": null,
+        "cache_source": "cold",
+        "wall": 10.844884416000014,
+        "content_preview": "```python\nfrom collections import OrderedDict\nfrom threading import Lock\nfrom time import time\nimport time\n\n\nclass LRUCache:\n    def __init__(self, max_size=100, ttl_seconds=300):\n        self._lock = Lock()\n        self._max_size = max_size\n        self._ttl_seconds = ttl_seconds\n        self._data",
+        "reasoning_len": 0
+      }
+    ],
+    "codegen_median_tps": 38.21,
+    "edit": [
+      {
+        "prompt_tokens": 685,
+        "completion_tokens": 450,
+        "prefill_s": 1.536,
+        "decode_tok_s": 37.87,
+        "spec_active": false,
+        "spec_tau": null,
+        "cache_source": "cold",
+        "wall": 13.422688875000006,
+        "content_preview": "```python\nclass CheckoutCoordinator:\n    \"\"\"Handles validation, pricing, and fulfillment for incoming customer orders.\"\"\"\n\n    def __init__(self, inventory_service, payment_gateway, tax_calculator, logger):\n        self.inventory_service = inventory_service\n        self.payment_gateway = payment_gat",
+        "reasoning_len": 0
+      },
+      {
+        "prompt_tokens": 685,
+        "completion_tokens": 450,
+        "prefill_s": 0.078,
+        "decode_tok_s": 37.85,
+        "spec_active": false,
+        "spec_tau": null,
+        "cache_source": "snap_turn",
+        "wall": 11.973278042000004,
+        "content_preview": "```python\nclass CheckoutCoordinator:\n    \"\"\"Handles validation, pricing, and fulfillment for incoming customer orders.\"\"\"\n\n    def __init__(self, inventory_service, payment_gateway, tax_calculator, logger):\n        self.inventory_service = inventory_service\n        self.payment_gateway = payment_gat",
+        "reasoning_len": 0
+      },
+      {
+        "prompt_tokens": 685,
+        "completion_tokens": 450,
+        "prefill_s": 1.538,
+        "decode_tok_s": 37.83,
+        "spec_active": false,
+        "spec_tau": null,
+        "cache_source": "cold",
+        "wall": 13.43444308300002,
+        "content_preview": "```python\nclass CheckoutCoordinator:\n    \"\"\"Handles validation, pricing, and fulfillment for incoming customer orders.\"\"\"\n\n    def __init__(self, inventory_service, payment_gateway, tax_calculator, logger):\n        self.inventory_service = inventory_service\n        self.payment_gateway = payment_gat",
+        "reasoning_len": 0
+      }
+    ],
+    "edit_median_tps": 37.85
+  }
+}

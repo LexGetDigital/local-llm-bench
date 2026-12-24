@@ -1,0 +1,44 @@
+# Lab Changelog — Apple M2 Ultra 128 GB
+
+Chronological record of benchmark milestones, engine upgrades, and model evaluations for the `m2-ultra-128gb` hardware profile. Newest entries first.
+
+## 2026-12-23
+
+- **Benchmarked `DeepSeek-V4.1-Flash-1214` (`341 GiB` GGUF) via `ds4 3ac9b79` (`EXP-002` Part 2)**
+  - Achieved `110.2 / 183.4` tok/s prefill (2K/4K), `18.6 / 17.4` tok/s steady decode, peak `4.54 GB/s` NVMe streaming reads, and passed a 120-line executable Python `TTLLRUCache` coding sanity check (`exit 0`, `15.49` tok/s).
+- **Evaluated `Muse-Glimmer-1.5-30B-oQ8e` (8-bit, `33.2 GiB`) + 4-bit DFlash2 on `oMLX 0.8.9`**
+  - Solo HTTP medians: `47.7` code / `56.5` JSON / `37.3` prose tok/s; hit `84.4` tok/s (`93.3%` accept, `6.07` tok/cycle) on a 1,134-token Python coding task (`All tests passed`, `exit 0`).
+  - Verified co-residency guard behavior with `Qwen4-35B-A3B-oQ8e-mtp` (`96.51 GiB` est exceeds `balanced` soft target `91.9–95.0 GiB` → swap-tier recommendation).
+- **Completed OpenEvals Local LLM Leaderboard cross-check**
+  - Mapped live `OpenEvals/local-llm-leaderboard` scores (DeepSWE-113, TB 2.1, TB 4.1, PLE) against our 128 GB catalog; identified `Muse-Glimmer-1.5-30B` 8-bit (`#4` overall) and `DeepSeek-V4.1-Flash-1214` (`#2/#3`) as top quality tiers.
+- **Head-to-head: Mistral 5 NemoChonk Nano (95B-A7B) on `oMLX 0.8.9` (`oQ4e-mtp`) vs `ds4` (`Q8_0-MXFP4.gguf`)**
+  - `oMLX 0.8.9` outperformed `ds4` across every decode workload (`69.0` vs `52.8` raw; `75.2` vs `60.4` codegen; `106.4` vs `63.0` code edit; `118.3` 2× shared Lightning MTP; `151.1` 4× concurrent) and passed the executable Python coding check (`85.7` tok/s, `exit 0`).
+- **A/B benchmarked DFlash2 (`RadixArk/Qwen4-35B-A3B-Dflash2`) vs Native MTP on `Qwen4-35B-A3B-oQ8e-mtp` + re-benched 4-bit Muse-Glimmer-1.5**
+  - Native MTP beat DFlash2 on 8-bit `Qwen4` for codegen (`147.3` vs `135.8` tok/s) and 4× batches (`221.0` vs `195.3` tok/s); DFlash2 4-bit led on copy-heavy code edits (`241.6` vs `219.4` tok/s, lossless SHA-256 parity).
+  - 4-bit `Muse-Glimmer-1.5-30B` + DFlash2 jumped `+18.5%` to `+35.7%` on `oMLX 0.8.9` (`62.5 / 69.6 / 73.9` tok/s in `bench.py`, bit-identical digests vs `0.8.7`).
+- **Switched `oMLX 0.8.9` to RAM-only KV cache (`hot_cache_only: true`, `gdn_ssd_split_enabled: false`, `hot_cache_max_size: "16GB"`)**
+  - Verified `99.2%` warm RAM prefix-cache hits (`TTFT 2.12s → 0.17s`) with zero SSD writes.
+- **Established M2 Ultra baseline for Fermion `Neutrino-2` (26.4B looped, `4.84 GB`) via `fermion-research 0.3.7` (`EXP-003`)**
+  - Measured `38.2` tok/s raw, `70.5` codegen / `80.4` edit / `59.7` math with draft head at `5.47 GB` resident RAM; confirmed Metal 4 kernels are not yet M2-optimized.
+- **Upgraded `oMLX 0.8.7 → 0.8.9` (`--with-custom-kernel`)**
+  - Measured `+2.8–3.6%` single-stream and `+20.6%` 4× concurrent decode improvements on `Qwen4-35B-A3B-oQ8e-mtp`.
+
+## 2026-12-19
+
+- **Completed `EXP-001` (`DeepSeek-V4.1-Flash-1017`, `341 GiB`, `ds4 68112aa` `--ssd-streaming`)**
+  - Measured `14.22` tok/s steady 512-tok decode (`15.34` tok/s @ 4K in `ds4-bench`), `73–82` tok/s prefill, avg `1.68 GB/s` / peak `3.44 GB/s` NVMe reads.
+
+## 2026-12-18
+
+- **Upgraded `oMLX 0.8.6rc1 → 0.8.7` (`--with-custom-kernel`) and reproduced `Muse-Glimmer-1.5-30B` + DFlash-2**
+  - Measured `35.6` tok/s baseline → `52.7 / 58.7 / 54.4` tok/s (4-bit draft, `+48–65%`) with 100% lossless SHA-256 digests.
+
+## 2026-12-11
+
+- **Benchmarked `Swift-Qwen4-35B-A3B` (`oQ8e` / `oQ4e` + MTP) vs base `Qwen4-35B-A3B-oQ8e-mtp`**
+  - Warm decode parity across all three (`113` / `117` / `120` tok/s on `oMLX 0.8.6rc1`).
+
+## 2026-12-10
+
+- **Established M2 Ultra 128 GB baseline (`oMLX 0.8.6rc1`, `Qwen4-35B-A3B-oQ8e-mtp` + `d3-oQ8e` decision model)**
+  - Verified concurrent operation (`58.1 GiB` + `26.4 GiB` = `84.5 GiB` resident) and `~2.4s` warm System One decisions (`0` output tokens).

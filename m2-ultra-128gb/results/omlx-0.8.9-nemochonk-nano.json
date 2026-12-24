@@ -1,0 +1,38 @@
+{
+  "omlx_mtp_on": {
+    "mtp_enabled": true,
+    "actual_size_gb": 58.85,
+    "actual_size_formatted": "54.81 GB",
+    "prefill_2k_tokens": 3417,
+    "prefill_2k_tps": 680.09,
+    "prefill_2k_ttft": 5.02,
+    "prefill_2k_gen_tps": 69.67,
+    "single_codegen_median_tps": 75.22,
+    "single_code_edit_median_tps": 106.36,
+    "concurrent2_mean_agg_gen": 118.31241775773125,
+    "concurrent2_mean_agg_wall": 109.92047140495941,
+    "concurrent2_mean_wall_s": 5.468565166999998,
+    "concurrent2_mean_per_req": 60.042500000000004,
+    "concurrent4_mean_agg_gen": 151.1337409883652,
+    "concurrent4_mean_agg_wall": 142.79158440092482,
+    "concurrent4_mean_wall_s": 8.403913187499995,
+    "concurrent4_mean_per_req": 38.646249999999995,
+    "quality_test": {
+      "completion_tokens": 2048,
+      "gen_tps": 85.69,
+      "python_exit": 0,
+      "python_output": ""
+    }
+  },
+  "omlx_mtp_off": {
+    "mtp_enabled": false,
+    "actual_size_gb": 56.96,
+    "actual_size_formatted": "53.05 GB",
+    "prefill_2k_tokens": 3417,
+    "prefill_2k_tps": 802.87,
+    "prefill_2k_ttft": 4.26,
+    "prefill_2k_gen_tps": 65.11,
+    "single_codegen_median_tps": 69.04,
+    "single_code_edit_median_tps": 67.42
+  }
+}
