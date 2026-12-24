@@ -2,6 +2,15 @@
 
 Chronological record of benchmark milestones, engine upgrades, and model evaluations for the `m2-ultra-128gb` hardware profile. Newest entries first.
 
+## 2026-12-24
+
+- **Completed 5-model executable coding accuracy matrix (`EXP-005`: 164 HumanEval + 30 LiveCodeBench = 970 sandboxed tasks)**
+  - Added reproducible [`scripts/eval_coding_suite.py`](scripts/eval_coding_suite.py) and raw per-task JSON results in `results/coding-eval-*.json`.
+  - Verified zero MLX quant degradation across Muse Glimmer 1.5 (`8-bit oQ8e` `97.0%` HE / `93.3%` LCB; `6-bit oQ6e` `96.3%` HE / `96.7%` LCB; `4-bit QAD-INT4` `95.7%` HE / `96.7%` LCB), strong speed/quality from `Qwen4-35B-A3B-oQ8e-mtp` (`95.7%` HE / `90.0%` LCB @ `209 / 165` tok/s 4×), and verbose-thinking truncation on `NemoChonk-Nano-95B-A7B-oQ4e-mtp` (`90.2%` HE / `83.3%` LCB, 15 truncations).
+- **Evaluated `seudonym/Muse-Glimmer-1.5-30B-oQ6e-MLX-6bit` (`27.2 GB`) + 4-bit DFlash2 and verified eviction-free Qwen4 co-residency**
+  - Solo HTTP: `44.0` code / `57.4` JSON / `40.1` prose tok/s (`29.6 GB` loaded).
+  - Co-resided alongside `Qwen4-35B-A3B-oQ8e-mtp` (`91.5 GB` combined actual, `0 MB` swap, `24%` free RAM) with **zero evictions** across alternating turns.
+
 ## 2026-12-23
 
 - **Benchmarked `DeepSeek-V4.1-Flash-1214` (`341 GiB` GGUF) via `ds4 3ac9b79` (`EXP-002` Part 2)**
