@@ -4,6 +4,40 @@ Chronological runbooks and measured results for local inference experiments on t
 
 ---
 
+## EXP-005 — Coding Accuracy & Quant Parity Matrix (`HumanEval` 164 + `LiveCodeBench` det-30) + `Muse-Glimmer-1.5-30B-oQ6e` Co-Residency
+
+**Status:** COMPLETE (2026-12-24)
+**Raw artifacts:** `results/coding-eval-qwen4-oq8e.json`, `results/coding-eval-glimmer-oq8e.json`, `results/coding-eval-glimmer-oq6e.json`, `results/coding-eval-glimmer-4bit.json`, `results/coding-eval-nemochonk-nano-oq4e.json`, `results/omlx-0.8.9-glimmer-oq6e.json`
+
+### Goal
+1. Verify directly on our M2 Ultra (`oMLX 0.8.9`) that our selected MLX quantizations (`4-bit QAD-INT4`, `6-bit oQ6e`, `8-bit oQ8e`, `oQ4e-mtp`) are not silently underperforming on real executable coding tasks (`HumanEval` 164 + `LiveCodeBench` det-30: 11 Easy / 12 Medium / 7 Hard).
+2. Test `seudonym/Muse-Glimmer-1.5-30B-oQ6e-MLX-6bit` (`27.20 GB`) + 4-bit DFlash2 as a **zero-eviction co-resident partner** alongside `Qwen4-35B-A3B-oQ8e-mtp`.
+
+### 1. Coding Accuracy Results (`temperature=0`, `cc=4`, `X-oMLX-Cache: off`, `max_tokens=2048` HE / `16384` LCB)
+
+| Model | RAM | HumanEval (164) | LiveCodeBench (30) | LCB Easy / Med / Hard | LCB Mean Tokens | 4× Eval Agg `tok/s` (HE / LCB) | Truncated (HE / LCB) |
+|---|---:|---:|---:|---|---:|---:|---:|
+| **`Muse-Glimmer-1.5-30B-oQ8e`** (`effort=low/med`) | `35.7 GB` | **`96.95%`** (`159/164`) | `93.33%` (`28/30`) | `11/11` · `12/12` · `5/7` | **`1,089`** | `59.6` / `69.0` | `0` / `0` |
+| **`Muse-Glimmer-1.5-30B-oQ6e`** (`effort=low/med`) | `29.6 GB` | `96.34%` (`158/164`) | **`96.67%`** (`29/30`) | `11/11` · `12/12` · **`6/7`** | `1,243` | `63.5` / `71.2` | `0` / `0` |
+| **`Muse-Glimmer-1.5-30B` 4-bit QAD** (`effort=low/med`) | **`17.4 GB`** | `95.73%` (`157/164`) | **`96.67%`** (`29/30`) | `11/11` · `12/12` · **`6/7`** | `1,143` | `75.0` / `82.6` | `1` / `0` |
+| **`Qwen4-35B-A3B-oQ8e-mtp`** (`effort=low/high`) | `62.1 GB` | `95.73%` (`157/164`) | `90.00%` (`27/30`) | `11/11` · `11/12` · `5/7` | `2,036` | **`209.4` / `164.6`** | `2` / `2` |
+| **`NemoChonk-Nano-95B-A7B-oQ4e-mtp`** (default) | `58.9 GB` | `90.24%` (`148/164`) | `83.33%` (`25/30`) | `10/11` · `11/12` · `4/7` | `3,990` | `139.1` / `130.5` | `11` / `4` |
+
+### 2. `Muse-Glimmer-1.5-30B-oQ6e-MLX-6bit` Solo Speed & Qwen4 Co-Residency
+- **Solo HTTP medians (`27.54 GiB` / `29.6 GB` loaded, 4-bit DFlash2, `effort=low`, 128 tok):** `code` **`44.0` tok/s** · `json` **`57.4` tok/s** · `prose` **`40.1` tok/s**.
+- **Co-residency with `Qwen4-35B-A3B-oQ8e-mtp` (`90.4 GiB` est / `91.5 GB` actual combined under `112.1 GB` ceiling):**
+  - **Zero evictions across all 4 alternating sequential turns** (`Glimmer6` TTFT `0.83s / 0.83s` @ `44.2–48.7` tok/s; `Qwen4` TTFT `0.25s / 0.13s` @ `142.9–153.1` tok/s).
+  - Simultaneous parallel pair succeeded cleanly (`39.1` + `38.1` tok/s) with **`0 MB` swap** and **`24%` system free memory**.
+
+### Verdict
+- **No MLX quant degradation:** All three Muse Glimmer 1.5 builds (`4-bit QAD-INT4`, `6-bit oQ6e`, `8-bit oQ8e`) sit at the top of our coding leaderboard (`95.7–97.0%` HumanEval, `93.3–96.7%` LiveCodeBench) with compact reasoning traces (~1.1K tokens/task).
+- **Clear role split:**
+  - **Fastest interactive coder:** `Qwen4-35B-A3B-oQ8e-mtp` (`209 tok/s` 4×, `95.7%` HE / `90.0%` LCB, fastest total wall time: `10.6 min` for all 194 tasks).
+  - **Best co-resident heavy coder:** `Muse-Glimmer-1.5-30B-QAD-INT4` (`17.4 GB`, fastest Glimmer at `75–83 tok/s` 4×, `96.7%` LCB) or **`Muse-Glimmer-1.5-30B-oQ6e`** (`29.6 GB`, `96.3%` HE / `96.7%` LCB, verified eviction-free alongside Qwen4).
+  - **NemoChonk Nano caveat:** Verbose default reasoning (`3,990` tok/task on LCB, `11` HE + `4` LCB truncations) dragged down its scores here relative to its OpenEvals agentic rank.
+
+---
+
 ## EXP-004 — `oMLX 0.8.7 → 0.8.9`, Qwen4 DFlash2 A/B, Muse-Glimmer-1.5 (4-bit & 8-bit), Co-Residency Guard & RAM-Only KV Cache
 
 **Status:** COMPLETE (2026-12-23)
