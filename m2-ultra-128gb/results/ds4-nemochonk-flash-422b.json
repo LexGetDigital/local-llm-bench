@@ -1,0 +1,49 @@
+{
+  "gguf": "NemoChonk-Flash-422B-A24B-Preview-Q8_0-Q2_K.gguf",
+  "engine": "ds4-3ac9b79",
+  "ssd_streaming": true,
+  "ctx": 32768,
+  "essay_512": {
+    "exit": 0,
+    "wall_s": 46.73,
+    "iostat_avg_mb_s": 1732.3,
+    "iostat_peak_mb_s": 6690.3,
+    "stderr_stats": [
+      "ds4:   expert budget before prefill reserve: 11478 (77.24 GiB)",
+      "ds4: metal SSD streaming cache target 77.24 GiB; effective 77.24 GiB = 6.89 GiB prefill headroom + 70.35 GiB dynamic cache (10454 experts, 6.89 MiB each)",
+      "ds4: memory: KV 1.08 GiB (raw 0.81 + compressed 0.26) + buffers 2.65 GiB + resident model 16.76 GiB + expert cache 70.35 GiB + prefill expert reserve 6.89 GiB = 97.72 GiB planned",
+      "ds4: memory detail: ctx=32768 prefill_cap=4096 raw_kv_rows=32768 compressed_kv_rows=32768 backend=metal",
+      "ds4: memory: KV 1.08 GiB (raw 0.81 + compressed 0.26) + buffers 2.65 GiB = 3.73 GiB context",
+      "ds4: memory detail: ctx=32768 prefill_cap=4096 raw_kv_rows=32768 compressed_kv_rows=32768 backend=metal",
+      "ds4: Mistral 5 SSD expert cache: 10454 slots (70.35 GiB GPU pool, zero-copy parallel NVMe)",
+      "ds4: prefill: 5.47 t/s, generation: 14.37 t/s"
+    ],
+    "output_chars": 2599
+  },
+  "long_prefill_2k": {
+    "exit": 0,
+    "wall_s": 33.07,
+    "stderr_stats": [
+      "ds4:   expert budget before prefill reserve: 11627 (78.24 GiB)",
+      "ds4: metal SSD streaming cache target 78.24 GiB; effective 78.24 GiB = 6.89 GiB prefill headroom + 71.35 GiB dynamic cache (10603 experts, 6.89 MiB each)",
+      "ds4: memory: KV 0.32 GiB (raw 0.20 + compressed 0.11) + buffers 2.65 GiB + resident model 16.76 GiB + expert cache 71.35 GiB + prefill expert reserve 6.89 GiB = 97.96 GiB planned",
+      "ds4: memory detail: ctx=8192 prefill_cap=4096 raw_kv_rows=8192 compressed_kv_rows=8192 backend=metal",
+      "ds4: memory detail: ctx=8192 prefill_cap=4096 raw_kv_rows=8192 compressed_kv_rows=8192 backend=metal",
+      "ds4: prefill: 151.67 t/s, generation: 13.22 t/s"
+    ]
+  },
+  "quality_check": {
+    "wall_s": 79.82,
+    "code_lines": 11,
+    "python_exit": 1,
+    "output": "  File \"/var/folders/y1/5xmhgf690978cmyrlsmzs5_r0000gn/T/tmp7s8ai_3q/check.py\", line 1\n    [THINK]I need craft response only raw Python code inside ```python block. Should implement self-contained Python3 script thread-safe LRU cache TTL expiration class TTLLRUCache(capacity:int, default_ttl:float) ",
+    "stderr_stats": [
+      "ds4:   expert budget before prefill reserve: 11478 (77.24 GiB)",
+      "ds4: metal SSD streaming cache target 77.24 GiB; effective 77.24 GiB = 6.89 GiB prefill headroom + 70.35 GiB dynamic cache (10454 experts, 6.89 MiB each)",
+      "ds4: memory: KV 0.57 GiB (raw 0.41 + compressed 0.16) + buffers 2.65 GiB + resident model 16.76 GiB + expert cache 70.35 GiB + prefill expert reserve 6.89 GiB = 97.22 GiB planned",
+      "ds4: memory detail: ctx=16384 prefill_cap=4096 raw_kv_rows=16384 compressed_kv_rows=16384 backend=metal",
+      "ds4: memory detail: ctx=16384 prefill_cap=4096 raw_kv_rows=16384 compressed_kv_rows=16384 backend=metal",
+      "ds4: prefill: 9.62 t/s, generation: 15.28 t/s"
+    ]
+  }
+}

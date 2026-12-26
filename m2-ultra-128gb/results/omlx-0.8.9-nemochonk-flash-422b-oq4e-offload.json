@@ -1,0 +1,90 @@
+{
+  "model": "NemoChonk-Flash-422B-A24B-Preview-oQ4e-mtp",
+  "engine": "omlx-0.8.9",
+  "omlx_info": {
+    "actual_size_formatted": "64.55 GB",
+    "estimated_size_formatted": "237.51 GB",
+    "moe_expert_offload_enabled": true,
+    "moe_expert_offload_resident_fraction": 0.22,
+    "mtp_enabled": false
+  },
+  "single_codegen_median_tps": 6.53,
+  "single_code_edit_median_tps": 6.0,
+  "concurrent_4x": {
+    "total_out": 512,
+    "wall": 60.86,
+    "agg_tps_wall": 8.41,
+    "agg_tps_gen": 10.05,
+    "mean_per_req_tps": 2.61
+  },
+  "single_runs": [
+    {
+      "prompt_tokens": 59,
+      "completion_tokens": 256,
+      "ttft": 6.28,
+      "gen_duration": 39.22,
+      "gen_tps": 6.53,
+      "prompt_tps": 9.4,
+      "wall": 45.51106300000538,
+      "digest": "e3b0c44298fc"
+    },
+    {
+      "prompt_tokens": 59,
+      "completion_tokens": 256,
+      "ttft": 6.51,
+      "gen_duration": 39.01,
+      "gen_tps": 6.56,
+      "prompt_tps": 9.06,
+      "wall": 45.519088665998424,
+      "digest": "e3b0c44298fc"
+    },
+    {
+      "prompt_tokens": 59,
+      "completion_tokens": 256,
+      "ttft": 6.52,
+      "gen_duration": 39.18,
+      "gen_tps": 6.53,
+      "prompt_tps": 9.05,
+      "wall": 45.701295999999274,
+      "digest": "e3b0c44298fc"
+    }
+  ],
+  "edit_runs": [
+    {
+      "prompt_tokens": 474,
+      "completion_tokens": 300,
+      "ttft": 14.77,
+      "gen_duration": 49.7,
+      "gen_tps": 6.04,
+      "prompt_tps": 32.09,
+      "wall": 64.4756354170022,
+      "digest": "1ab1d7828c04"
+    },
+    {
+      "prompt_tokens": 474,
+      "completion_tokens": 300,
+      "ttft": 14.49,
+      "gen_duration": 49.96,
+      "gen_tps": 6.0,
+      "prompt_tps": 32.71,
+      "wall": 64.46192400000291,
+      "digest": "1ab1d7828c04"
+    },
+    {
+      "prompt_tokens": 474,
+      "completion_tokens": 300,
+      "ttft": 14.43,
+      "gen_duration": 49.97,
+      "gen_tps": 6.0,
+      "prompt_tps": 32.85,
+      "wall": 64.4049490000034,
+      "digest": "1ab1d7828c04"
+    }
+  ],
+  "quality_check": {
+    "completion_tokens": 1024,
+    "gen_tps": 6.01,
+    "python_exit": 1,
+    "output": "  File \"/var/folders/y1/5xmhgf690978cmyrlsmzs5_r0000gn/T/tmpsiw_npnp.py\", line 10\n    if capacity <=\n                  ^\nSyntaxError: invalid syntax\n"
+  }
+}

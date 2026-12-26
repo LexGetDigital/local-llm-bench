@@ -1,0 +1,99 @@
+{
+  "model": "Hy4.1-flash-MLX-4bit",
+  "single_codegen_median_tps": 24.8,
+  "single_code_edit_median_tps": 24.58,
+  "concurrent_mean_agg_gen": 52.261133586742474,
+  "concurrent_mean_agg_wall": 49.818769442586735,
+  "single_runs": [
+    {
+      "prompt_tokens": 68,
+      "completion_tokens": 400,
+      "ttft": 0.62,
+      "gen_duration": 16.63,
+      "gen_tps": 24.06,
+      "prompt_tps": 110.36,
+      "wall": 17.244895333002205,
+      "digest": "748bb69dc9d9"
+    },
+    {
+      "prompt_tokens": 68,
+      "completion_tokens": 400,
+      "ttft": 0.6,
+      "gen_duration": 16.04,
+      "gen_tps": 24.94,
+      "prompt_tps": 113.61,
+      "wall": 16.64031558300485,
+      "digest": "748bb69dc9d9"
+    },
+    {
+      "prompt_tokens": 68,
+      "completion_tokens": 400,
+      "ttft": 0.59,
+      "gen_duration": 16.13,
+      "gen_tps": 24.8,
+      "prompt_tps": 115.03,
+      "wall": 16.723130124999443,
+      "digest": "748bb69dc9d9"
+    }
+  ],
+  "edit_runs": [
+    {
+      "prompt_tokens": 505,
+      "completion_tokens": 450,
+      "ttft": 2.42,
+      "gen_duration": 18.37,
+      "gen_tps": 24.49,
+      "prompt_tps": 208.66,
+      "wall": 20.797314250005,
+      "digest": "1476eb937a2e"
+    },
+    {
+      "prompt_tokens": 505,
+      "completion_tokens": 450,
+      "ttft": 1.74,
+      "gen_duration": 18.25,
+      "gen_tps": 24.66,
+      "prompt_tps": 290.27,
+      "wall": 19.992323500002385,
+      "digest": "1476eb937a2e"
+    },
+    {
+      "prompt_tokens": 505,
+      "completion_tokens": 450,
+      "ttft": 1.7,
+      "gen_duration": 18.3,
+      "gen_tps": 24.58,
+      "prompt_tps": 296.95,
+      "wall": 20.00970000000234,
+      "digest": "1476eb937a2e"
+    }
+  ],
+  "batch_results": [
+    {
+      "total_out": 1200,
+      "wall": 24.851260374998674,
+      "agg_tps_wall": 48.2872893323047,
+      "agg_tps_gen": 50.78290308929327,
+      "mean_per_req_tps": 12.9175
+    },
+    {
+      "total_out": 1200,
+      "wall": 23.36892245800118,
+      "agg_tps_wall": 51.35024955286877,
+      "agg_tps_gen": 53.73936408419168,
+      "mean_per_req_tps": 13.6075
+    }
+  ],
+  "quality_check": {
+    "completion_tokens": 988,
+    "gen_tps": 23.94,
+    "python_exit": 0,
+    "output": ""
+  },
+  "omlx_info": {
+    "actual_size_formatted": "86.10 GB",
+    "estimated_size_formatted": "128.84 GB",
+    "hy4_engram_ssd_offload": true,
+    "mtp_enabled": false
+  }
+}
