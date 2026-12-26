@@ -10,7 +10,7 @@ Tracking local model candidates, memory budgets, measured speeds, and leaderboar
 - **Placement tiers:**
   - **Parallel tier (`≤30 GiB`):** Co-resides cleanly alongside a ~60 GiB flagship (`Qwen4-35B-A3B-oQ8e-mtp`) with zero eviction thrashing.
   - **Swap tier (`31–85 GiB`):** Runs solo with generous KV headroom (`~25–65 GiB`), or requires unloading the resident flagship.
-  - **NVMe streaming tier (`>100 GiB`):** Runs solo via DwarfStar `ds4 --ssd-streaming` with oMLX stopped (utilizes `~98 GiB` RAM dynamic expert cache + NVMe streaming).
+  - **NVMe streaming tier (`>100 GiB`):** Runs solo via `oMLX 0.8.9` native Engram / MoE Expert SSD offload (`hy4_engram_ssd_offload`, `deepseek_v41_engram_ssd_offload`, `moe_expert_offload_enabled`) or DwarfStar `ds4 --ssd-streaming` with oMLX stopped (`~98 GiB` RAM dynamic expert cache + NVMe streaming).
 
 ## Candidate Discovery Rules
 
@@ -28,10 +28,13 @@ Tracking local model candidates, memory budgets, measured speeds, and leaderboar
 | `M2` | **Muse-Glimmer-1.5-30B `oQ8e` + DFlash2** | `merge-pt/Muse-Glimmer-1.5-30B-oQ8e` + `kaisers/Muse-Glimmer-1.5-30B-DFlash2-MLX-4bit` | `31.1 GiB` + `1.6 GiB` | Swap tier (`96.5 GiB` est w/ Qwen4) | `47.7` code · `56.5` JSON · `37.3` prose · **`84.4` long code** | Tested · **`97.0%` HE** / `93.3%` LCB |
 | `M2b` | **Muse-Glimmer-1.5-30B `oQ6e` + DFlash2** | `seudonym/Muse-Glimmer-1.5-30B-oQ6e-MLX-6bit` + 4-bit DFlash2 | `25.3 GiB` + `1.6 GiB` | **Parallel tier** (`90.4 GiB` est w/ Qwen4, **0 evictions**) | `44.0` code · `57.4` JSON · `40.1` prose · `71.2` (LCB 4×) | Tested · `96.3%` HE / **`96.7%` LCB** |
 | `M3` | **Muse-Glimmer-1.5-30B 4-bit + DFlash2** | `Shiftedx/Muse-Glimmer-1.5-30B-QAD-INT4-Vision-MLX` + 4-bit DFlash2 | `15.4 GiB` + `1.6 GiB` | Parallel tier (`19.0 GB` peak) | `62.5 / 69.6 / 73.9` (`bench.py`) · `74.6 / 72.3 / 78.8` (HTTP) | Tested · `95.7%` HE / **`96.7%` LCB** |
-| `M4` | **Mistral 5 NemoChonk Nano 95B-A7B `oQ4e` + MTP** | `mlx-community/NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp` | `54.4 GiB` | Swap tier (`54.8 GiB` loaded) | `69.0` raw · `75.2` codegen · `106.4` edit · `118.3` (2×) · `151.1` (4×) tok/s | Tested · `90.2%` HE / `83.3%` LCB (verbose thinking) |
+| `M4` | **Mistral 5 NemoChonk Nano 95B-A7B `oQ4e` + MTP** | `mlx-community/NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp` | `54.4 GiB` | Swap tier (`54.8 GiB` loaded) | `69.0` raw · `75.2` codegen · `106.4` edit · `118.3` (2×) · `151.1` (4×) tok/s | Tested · `90.2%` HE / `83.3%` LCB (verbose thinking); also `67.2/98.7/134.7` on `Genie v0.9.0` |
+| `M4b` | **Nemotron-Labs-Cascade-3-30B-A3B `oQ8e`** | `dsif2012/Nemotron-Labs-Cascade-3-30B-A3B-oQ8e` | `31.3 GiB` | Parallel / Swap (`31.4 GiB` loaded) | `99.1` codegen · `96.3` edit · **`206.4` (4×)** tok/s | Tested · `72.0%` HE / `50.0%` LCB greedy (`98.3%` / `93.8%` non-truncated; severe `temp=0` loops) |
 | `M5` | **Swift-Qwen4-35B-A3B (`oQ8e` / `oQ4e` + MTP)** | `mlx-community/Swift-Qwen4-35B-A3B-oQ8e-mtp` / `scottlowry/Swift-Qwen4-35B-A3B-oQ4e-mtp` | `57.8 GiB` / `32.8 GB` | Swap / Parallel | `113` (`oQ8e`) / `117` (`oQ4e`) tok/s (pre-`0.8.9` speed pass) | Speed tested · Token-efficiency eval pending |
-| `M6` | **Qwen3.8-Flash-Next iQ 4.7bpw** | `ddalcu/Qwen3.8-Flash-Next-MLX-Serve-iQ-MLX-4.7bpw` | `70.1 GB` | Swap tier | Pending | On disk · Untested |
-| `M7` | **GLM-5.3-Flash (REAP-pruned + MTP)** | `Sauhard74/GLM-5.3-Flash-sauhard-MLX` | `71.8 GiB` | Swap tier | Pending | On disk · Untested |
+| `M6` | **Qwen3.8-Flash-Next `oQ4e-mtp`** | `Jundot/Qwen3.8-Flash-Next-oQ4e-mtp` | `~105 GB` est | Swap tier (`70.9 GB` RAM w/ PLE SSD offload) | `96.5` codegen · `112.5` edit · `117.9` (4×) · `100.2` sanity (`exit 0`) | Tested (`oMLX 0.8.9`); note `ddalcu/...-4.7bpw` fails load (missing 128 PLE shards) |
+| `M7` | **Hy4.1-flash 4-bit (220B MoE + Engram SSD offload)** | `Xylolabs/Hy4.1-flash-MLX-4bit` | `122.7 GiB` | Solo NVMe-Engram tier (`86.1 GB` RAM) | `24.8` codegen · `24.6` edit · `52.3` (4×) · `23.9` sanity (`exit 0`) | Tested (raw decode; DFly2.1 awaits `oMLX PR #7000`; `oQ4e-mtp` incompatible w/ stock `0.8.9`) |
+| `M7b` | **DeepSeek-V4.1-Flash-1214 `oQ2.5h-ngram-mtp`** | `Jundot/DeepSeek-V4.1-Flash-1214-oQ2.5h-ngram-mtp` | `392.9 GiB` | Solo NVMe Expert (`33%`) + Engram offload (`80.2 GB` RAM) | `13.5` codegen · `14.1` edit · `12.2` (4×) · **`16.8` sanity (`exit 0`)** | Tested (`oMLX 0.8.9`, MTP ON); strong OpenAI-API alternative to `ds4` (`S1`) |
+| `M7c` | **NemoChonk-Flash-422B `oQ4e-mtp`** | `mlx-community/NemoChonk-Flash-422B-A24B-Preview-oQ4e-mtp` | `226.2 GiB` | Solo NVMe Expert offload (`22%`, `64.6 GB` RAM) | `6.5` codegen · `6.0` edit · `10.1` (4×) | Tested (`oMLX 0.8.9`, MTP off); `ds4` `Q2_K` (`S4`) is ~2.3× faster single-stream |
 | `M8` | **Qwen3.5-122B-A10B 6-bit** | `mlx-community/Qwen3.5-122B-A10B-6bit` | `93.2 GiB` | Solo only (tight) | Pending | On disk · Untested |
 | `M9` | **Inkling-2-Mini `oQ4e`** | `mlx-community/Inkling-2-Mini-oQ4e-mtp` | `15.7 GiB` | Parallel tier | Pending (note: config-only MTP; no MTP head tensors) | On disk · Untested |
 | `M10` | **Qwen3.8-27B `oQ8` + MTP** | `mlx-community/Qwen3.8-27B-oQ8-mtp` | `26.2 GiB` | Parallel tier | Pending | On disk · Untested |
@@ -57,24 +60,40 @@ Tracking local model candidates, memory budgets, measured speeds, and leaderboar
 |---|---|---|---|---:|---|---|
 | `S1` | **DeepSeek-V4.1-Flash-1214 (Q2)** | `antirez/deepseek-v4.1-flash-gguf` (`341 GiB`) | `ds4 3ac9b79` (`--ssd-streaming`) | `97.9 GiB` RAM + SSD | `18.6` (2K) / `17.4` (4K) steady · `110–183` prefill · `15.5` coding pass (`exit 0`) | **Strongest local quality on node**; solo offline sessions |
 | `S2` | **DeepSeek-V4.1-Flash-1017 (Q2)** | `antirez/deepseek-v4.1-flash-gguf` (`341 GiB`) | `ds4 68112aa` (`--ssd-streaming`) | `97.9 GiB` RAM + SSD | `9.2 → 15.3` steady · `73–82` prefill | Superseded by `1214` (`S1`) |
-| `S3` | **Mistral 5 NemoChonk Nano (MXFP4)** | `antirez/mistral-5-nano-gguf` (`54.5 GiB`) | `ds4 3ac9b79` (resident) | `52.6 GiB` RAM | `52.8` raw · `59.5–63.0` w/ `--mtp` · `725` 2K prefill | Superseded by `oMLX 0.8.9` (`M4`, `+25–69%` faster) |
-| `S4` | **Mistral 5 NemoChonk Flash (422B Q2)** | `antirez/mistral-5-flash-gguf` (`147.4 GiB`) | `ds4 3ac9b79` (`--ssd-streaming`) | Streaming | Pending (`EXP-002` Part 3) | On disk · Bench pending |
+| `S3` | **Mistral 5 NemoChonk Nano (MXFP4)** | `antirez/mistral-5-nano-gguf` (`54.5 GiB`) | `ds4 3ac9b79` (resident) | `52.6 GiB` RAM | `52.8` raw · `59.5–63.0` w/ `--mtp` · `725` 2K prefill | Superseded by `oMLX 0.8.9` (`M4`) and `Genie v0.9.0` (`S3b`) |
+| `S3b` | **Mistral 5 NemoChonk Nano (`oQ4e-mtp`)** | `mlx-community/NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp` | `GPUStack Genie v0.9.0` (native MTP) | `53.1 GiB` RAM | `67.2` codegen · `98.7` edit · `134.7` (4×) tok/s | Beats `ds4` decisively; trails `oMLX 0.8.9` by `~7–12%` on identical MLX weights |
+| `S4` | **Mistral 5 NemoChonk Flash (422B Q2)** | `antirez/mistral-5-flash-gguf` (`147.4 GiB`) | `ds4 3ac9b79` (`--ssd-streaming`) | `97.7 GiB` RAM + SSD | `14.4` (512-tok essay) · `15.3` (coding) · `151.7` (2.4K prefill) | Tested (`EXP-002` Part 3); peak `6.69 GB/s` NVMe; ~2.3× faster than `oMLX` 4-bit offload (`M7c`) |
 | `S5` | **Fermion Neutrino-2 (26.4B looped)** | `FermionResearch/Neutrino-2` (`4.84 GB`) + Draft (`131 MB`) | `fermion-research 0.3.7` | **`5.5 GiB` RAM** | `38.2` raw · `70.5` codegen · `80.4` edit · `59.7` math | Promising footprint/quality; Metal 4 kernels not yet M2-optimized — **watch HF for MLX port** |
 
 ---
 
-## OpenEvals Local LLM Leaderboard Cross-Check (2026-12-23)
+## OpenEvals Local LLM Leaderboard Cross-Check (2026-12-26)
 
-Snapshot pulled from `OpenEvals/local-llm-leaderboard` (`index.json` 64 rows, `tb41.json` 67 rows, `ple.json` 48 rows; Intelligence Index = 50% DeepSWE-113 + 50% Terminal-Bench 2.1):
+Snapshot pulled from `OpenEvals/local-llm-leaderboard` (`index.json` 94 rows, `tb41.json` 70 rows; Intelligence Index = 50% DeepSWE-113 + 50% Terminal-Bench 2.1):
 
-| Model (closest evaluated quant) | Index Rank | Index | DeepSWE | TB 2.1 | TB 4.1 | PLE | Status on M2 Ultra 128 GB |
-|---|---:|---:|---:|---:|---:|---:|---|
-| **DeepSeek-V4.1-Flash** (`UD-Q2_K_XL` / `UD-IQ2_XXS`) | **#2 / #3** | **82.7 / 79.4** | 82.3 / 77.0 | 83.0 / 81.8 | **38.0 / 36.0** | — (FP8: 36.1) | Tested (`S1`, `17.4–18.6` tok/s via `ds4`) |
-| **Muse-Glimmer-1.5-30B `Q8_0`** | **#4** | **77.1** | **73.5** | **80.7** | **28.0** | — | Tested (`M2`, up to `84.4` tok/s on code via `oMLX`) |
-| **Muse-Glimmer-1.5-30B 4-bit** (`NVFP4` / `UD-Q4_K_XL`) | **#6 / #8** | **70.2 / 69.2** | 65.5 / 64.6 | 75.0 / 73.9 | **32.0 / 28.0** | — | Tested (`M3`, `62.5–78.8` tok/s via `oMLX`) |
-| **NemoChonk-Nano-95B-A7B** (`UD-Q4_K_XL` / `UD-Q8_K_XL`) | **#12 / #13** | **66.0 / 65.8** | 59.3 / 53.1 | 72.7 / 78.4 | **20.8** (max) | — | Tested (`M4`, `75.2–151.1` tok/s via `oMLX`) |
-| **Qwen3.8-Flash-Next** (`UD-Q4_K_XL` / `UD-Q2_K_XL`) | **#14 / #15** | **65.5 / 65.0** | 54.9 / 58.4 | 76.1 / 71.6 | — | 21.7 / 23.2 | On disk (`M6`), bench pending |
-| **Qwen4-35B-A3B** (`NVFP4` / `FP8 xhigh` / `Q8_0`) | **#16 / #18 / #21** | **62.5 / 61.5 / 60.9** | 52.2 / 54.9 / 59.3 | 72.7 / 68.2 / 62.5 | 10.0 / 8.0 | **25.2 / 24.3 / 23.3** | Daily driver (`M1`, `147.3–221.0` tok/s via `oMLX`) |
-| **Qwen4-ThinkingCap** (`FP8 xhigh` / `Q4_K_M`) | #20 / #36 | 60.9 / 57.8 | 51.3 / 49.6 | 70.5 / 65.9 | 12.2 / 6.1 | 24.6 / 25.2 | Watch candidate (`M13`) |
-| **Qwen4-Swift** (`FP8 xhigh`) | #28 | 59.3 | 50.4 | 68.2 | — | 22.2 | On disk (`M5`) |
-| **Inkling-2-Mini** (`UD-Q4_K_XL`) | #50 | 45.6 | 38.9 | 52.3 | — | — | On disk (`M9`) |
+| Model (top evaluated quant per family) | Index | DeepSWE | TB 2.1 | TB 4.1 | Status on M2 Ultra 128 GB |
+|---|---:|---:|---:|---:|---|
+| **DeepSeek-V4.1-Flash** (`UD-Q2_K_XL` / `UD-IQ2_XXS`) | **81.4 / 77.7** | 79.5 / 75.2 | 83.3 / 80.1 | **46.9** (FP8) | Tested via **`ds4`** (`S1`, `17.4–18.6` tok/s) & **`oMLX 0.8.9`** (`M7b`, `13.5–16.8` tok/s) |
+| **NemoChonk-Nano-95B-A7B** (`UD-Q4_K_XL` / `UD-Q8_K_XL`) | **75.9 / 75.4** | 67.0 / 66.7 | 84.8 / 84.1 | **40.8** (MXFP4) | Tested via **`oMLX`** (`M4`, `75.2–151.1`), **`Genie`** (`S3b`, `67.2–134.7`), **`ds4`** (`S3`) |
+| **Muse-Glimmer-1.5-30B** (`Q8_0` / `NVFP4`) | **75.3** | 69.2 | 81.4 | **32.0** (NVFP4) | Tested 4/6/8-bit (`M2`/`M2b`/`M3`); #1 on our local coding suite (`95.7–97.0%` HE, `93.3–96.7%` LCB) |
+| **Hy4.1-flash** (`INT4`, 220B MoE + Engram) | **71.8** | 70.0 | 73.6 | — | Tested (`M7`, `24.8` single / `52.3` 4× raw w/ Engram SSD offload; watching `oMLX PR #7000` DFly2.1) |
+| **GLM-5.4** (`MXFP8`, `glm_loop`, 727 GiB) | **68.7** | 58.5 | 78.8 | **30.0** | Watch (`glm_loop` not yet in `oMLX 0.8.9` or `ds4`; 221–399 GiB MLX quants) |
+| **Qwen3.8-Flash-Next** (`UD-Q4_K_XL`) | **68.0** | 59.8 | 76.1 | 10.2 | Tested (`M6`, `96.5–117.9` tok/s w/ PLE SSD offload) |
+| **Qwen4-35B-A3B / ThinkingCap** (`NVFP4 xhigh`) | **63.5** | 53.2 | 73.9 | 12.2 / 10.4 | Daily driver (`M1`, `147.3–221.0` tok/s, `95.7%` HE / `90.0%` LCB) |
+| **Loyal-Puli-1.5-30B** (Ternary Glimmer) | 17.1 | 3.5 | 30.7 | — | Skipped (severe ternary accuracy collapse vs full Glimmer `75.3`) |
+
+---
+
+## Graveyard / Skipped & Broken Checkpoints
+
+Checkpoints and model families tested (or pre-flight vetted) on M2 Ultra 128 GB that failed to load, hit runtime incompatibilities, or are blocked on missing architecture support. Logged here with exact failure modes and re-test triggers so future sweeps and automated scouts do not re-pull them prematurely.
+
+| Hugging Face Repo | Size | Status | Runtime(s) Tested | Exact Failure Mode / Skip Reason | Replacement / Re-Test Trigger |
+|---|---:|---|---|---|---|
+| `ziemkowski/Hy4.1-flash-oQ4e-mtp` | `123.5 GiB` | **Broken / Deleted** | `oMLX 0.8.9`, `Genie v0.9.0` | `oMLX 0.8.9` strict weight loader rejects `17` unexpected `language_model.dfly.logit_correction.*` tensors even with `mtp_enabled: false`. `Genie v0.9.0` rejects `group_size=32` Engram quant (`expected 64`). | **Working now:** `Xylolabs/Hy4.1-flash-MLX-4bit` (`0` dfly keys, `86.1 GB` RAM w/ Engram offload). **Re-test:** when `oMLX PR #7000` / `v0.8.10` ships DFly2.1 support. |
+| `Jundot/NemoChonk-Flash-422B-A24B-Preview-oQ3.5h-mtp` | `208.0 GiB` | **Broken / Deleted** | `oMLX 0.8.9`, `Genie v0.9.0` | Uses Trellis `tq_words` expert tensors (`routed_expert_up_proj.tq_words`); `oMLX 0.8.9`'s `mistral_large5` MoE expert offload requires affine `switch_mlp.w1.weight`. `Genie v0.9.0` rejects `Flash-422B`'s non-null `text_config.linear_decay_lower_bound`. | **Working now:** affine `mlx-community/NemoChonk-Flash-422B-A24B-Preview-oQ4e-mtp` (`oMLX` offload) or `antirez/mistral-5-flash-gguf` (`ds4 --ssd-streaming`, ~2.3× faster). **Re-test:** when `oMLX` adds Trellis `mistral_large5` offload or `Genie` supports `Flash-422B`. |
+| `ddalcu/Qwen3.8-Flash-Next-MLX-Serve-iQ-MLX-4.7bpw` | `70.1 GB` | **Broken / Deleted** | `oMLX 0.8.9` | Load fails with `Missing 128 parameters: language_model.model.layers.1.ple.ple_embedding.ngram_embedding.shards.{0..127}.weight`. | **Working now:** `Jundot/Qwen3.8-Flash-Next-oQ4e-mtp` (`70.9 GB` RAM w/ PLE SSD offload, `96.5–117.9` tok/s). Do not re-pull this checkpoint. |
+| `Sauhard74/GLM-5.3-Flash-sauhard-MLX` | `71.8 GiB` | **Broken / Deleted** | `oMLX 0.8.9` | Load fails with `Received 406 parameters not in model` (`gate_up_proj`, `fbg_a_proj`, `qkv_conv.conv.weight` — incompatible with `oMLX`'s `glm5_next` tensor layout). | Do not re-pull this checkpoint unless re-converted to upstream `mlx-vlm` `glm5_next` layout. |
+| `zai-org/GLM-5.4` (+ MLX quants) | `221–727 GiB` | **Skipped (Watch)** | `oMLX 0.8.9`, `ds4 3ac9b79` | Architecture `glm_loop` is not yet implemented in `oMLX 0.8.9` (`mlx_lm`/`mlx_vlm`) or `ds4`; 4-bit MLX (`393–399 GiB`) and 2.5-bit (`221 GiB`) exceed 128 GB RAM without SSD expert offload. | **Re-test:** when `glm_loop` + MoE SSD offload lands in `oMLX`, `Genie`, or `ds4`. |
+| `inclusionAI/Ling-3.3-flash` (+ MLX quants) | `240–528 GiB` | **Skipped (Watch)** | `oMLX 0.8.9` | Architecture `bailing_moe_v3_vl` is not yet in `oMLX 0.8.9`'s `mlx_vlm` or `moe_offload_compat.py`; 3/4-bit MLX (`240–303 GiB`) targets 256 GB+ Macs without expert offload. | **Re-test:** when `bailing_moe_v3_vl` + MoE SSD offload lands in `oMLX` or `Genie`. |
+| `LoyalAI/Loyal-Puli-1.5-30B` | `6.9 GB` | **Skipped** | Pre-flight vetted | Ternary Muse-Glimmer-1.5 build; OpenEvals scored `17.1` Index (`3.5` DeepSWE / `30.7` TB21) vs `75.3` for full Glimmer — severe quality collapse; CUDA/Triton focus. | Superseded on 128 GB by our 4/6/8-bit `Muse-Glimmer-1.5-30B` MLX builds (`95.7–97.0%` HE). |

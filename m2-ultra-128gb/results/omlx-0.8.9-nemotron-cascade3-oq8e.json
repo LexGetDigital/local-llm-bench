@@ -1,0 +1,93 @@
+{
+  "model": "Nemotron-Labs-Cascade-3-30B-A3B-oQ8e",
+  "single_codegen_median_tps": 99.13,
+  "single_code_edit_median_tps": 96.34,
+  "concurrent_mean_agg_gen": 206.40695713905404,
+  "concurrent_mean_agg_wall": 197.50928992775897,
+  "single_runs": [
+    {
+      "prompt_tokens": 63,
+      "completion_tokens": 400,
+      "ttft": 0.21,
+      "gen_duration": 4.02,
+      "gen_tps": 99.38,
+      "prompt_tps": 296.76,
+      "wall": 4.240824083004554,
+      "digest": "9db2f7971b0e"
+    },
+    {
+      "prompt_tokens": 63,
+      "completion_tokens": 400,
+      "ttft": 0.14,
+      "gen_duration": 4.03,
+      "gen_tps": 99.13,
+      "prompt_tps": 449.69,
+      "wall": 4.1785191249946365,
+      "digest": "9db2f7971b0e"
+    },
+    {
+      "prompt_tokens": 63,
+      "completion_tokens": 400,
+      "ttft": 0.14,
+      "gen_duration": 4.06,
+      "gen_tps": 98.63,
+      "prompt_tps": 443.92,
+      "wall": 4.20091454199428,
+      "digest": "9db2f7971b0e"
+    }
+  ],
+  "edit_runs": [
+    {
+      "prompt_tokens": 494,
+      "completion_tokens": 440,
+      "ttft": 0.51,
+      "gen_duration": 4.57,
+      "gen_tps": 96.34,
+      "prompt_tps": 960.11,
+      "wall": 5.086114500001713,
+      "digest": "92c6c8be1202"
+    },
+    {
+      "prompt_tokens": 494,
+      "completion_tokens": 440,
+      "ttft": 0.4,
+      "gen_duration": 4.56,
+      "gen_tps": 96.4,
+      "prompt_tps": 1239.23,
+      "wall": 4.967582291996223,
+      "digest": "92c6c8be1202"
+    },
+    {
+      "prompt_tokens": 494,
+      "completion_tokens": 440,
+      "ttft": 0.4,
+      "gen_duration": 4.59,
+      "gen_tps": 95.8,
+      "prompt_tps": 1240.79,
+      "wall": 4.995074667000154,
+      "digest": "92c6c8be1202"
+    }
+  ],
+  "batch_results": [
+    {
+      "total_out": 1200,
+      "wall": 6.171970208000857,
+      "agg_tps_wall": 194.4273804893637,
+      "agg_tps_gen": 203.38983050847457,
+      "mean_per_req_tps": 52.125
+    },
+    {
+      "total_out": 1200,
+      "wall": 5.982316292000178,
+      "agg_tps_wall": 200.5911993661542,
+      "agg_tps_gen": 209.42408376963348,
+      "mean_per_req_tps": 53.405
+    }
+  ],
+  "quality_check": {
+    "completion_tokens": 791,
+    "gen_tps": 97.66,
+    "python_exit": 0,
+    "output": "All tests passed\n"
+  }
+}

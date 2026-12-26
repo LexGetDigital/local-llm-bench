@@ -2,6 +2,17 @@
 
 Chronological record of benchmark milestones, engine upgrades, and model evaluations for the `m2-ultra-128gb` hardware profile. Newest entries first.
 
+## 2026-12-26
+
+- **Completed `EXP-006`: `Nemotron-Labs-Cascade-3`, `Hy4.1-flash` Engram SSD Offload, `oMLX 0.8.9` MoE Expert SSD Offload (`422B` & `552B`), `GPUStack Genie v0.9.0`, and `Qwen3.8-Flash-Next`**
+  - **`nvidia/Nemotron-Labs-Cascade-3-30B-A3B` (`oQ8e`, `31.4 GiB` RAM):** Measured `99.1` codegen / `96.3` edit / `206.4` 4× tok/s (`TTLLRUCache` pass, `exit 0`). Full 194-task coding eval ran at `201.9` / `184.7` tok/s 4×, hitting `71.95%` HE (`118/164`, `44` truncations; `98.3%` non-truncated) and `50.0%` LCB (`15/30`, `14` truncations; `93.8%` non-truncated) due to greedy `temperature=0` reasoning loops.
+  - **`tencent/Hy4.1-flash` (`Xylolabs/Hy4.1-flash-MLX-4bit`, 220B MoE):** Verified native `oMLX 0.8.9` Engram SSD offload (`122.7 GiB` disk → `86.1 GB` RAM), delivering `24.8` codegen / `24.6` edit / `52.3` 4× tok/s raw decode and passing `TTLLRUCache` (`23.9` tok/s, `exit 0`).
+  - **Oversized MoE SSD offload showdown (`oMLX 0.8.9` vs `ds4 3ac9b79`):**
+    - `DeepSeek-V4.1-Flash-1214` (`Jundot/...-oQ2.5h-ngram-mtp`, `393 GiB` → **`80.2 GB` RAM** @ `33%` residency + Engram SSD offload + MTP ON): **`13.5` codegen / `14.1` edit / `12.2` 4× / `16.8` long-code tok/s (`exit 0`)**, competing closely with `ds4` (`17.4–18.6` tok/s in `97.9 GiB` RAM) at higher 2.5-bit Trellis precision.
+    - `NemoChonk-Flash-422B`: completed `EXP-002` Part 3 on `ds4` (`147 GiB` `Q2_K`, `97.7 GiB` RAM: **`14.4–15.3` tok/s**, `151.7` tok/s 2.4K prefill, peak **`6.69 GB/s`** NVMe) vs `oMLX 0.8.9` (`226 GiB` `oQ4e-mtp`, `64.6 GB` RAM @ `22%` residency: `6.5` codegen / `6.0` edit / `10.1` 4× tok/s).
+  - **3-way runtime showdown on `NemoChonk-Nano-95B-A7B` (`oQ4e-mtp`):** `oMLX 0.8.9` (`75.2 / 106.4 / 151.1` tok/s) > `GPUStack Genie v0.9.0` (`67.2 / 98.7 / 134.7` tok/s, zero-conversion MLX load) > `ds4 3ac9b79` (`60.4 / 63.0` tok/s).
+  - **`Qwen3.8-Flash-Next-oQ4e-mtp` (`70.9 GB` RAM w/ PLE SSD offload):** `96.5` codegen / `112.5` edit / `117.9` 4× / `100.2` sanity (`exit 0`).
+
 ## 2026-12-24
 
 - **Completed 5-model executable coding accuracy matrix (`EXP-005`: 164 HumanEval + 30 LiveCodeBench = 970 sandboxed tasks)**
