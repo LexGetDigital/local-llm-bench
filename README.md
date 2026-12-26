@@ -8,7 +8,7 @@ We benchmark open-weight models and local inference engines on real consumer and
 
 | Profile | Machine | Memory / Bandwidth | Primary Engines | Notes |
 |---|---|---|---|---|
-| [`m2-ultra-128gb/`](m2-ultra-128gb/README.md) | Mac Studio (Apple M2 Ultra, 60-core GPU) | 128 GB Unified Memory (~800 GB/s), 8 TB NVMe | `oMLX`, `ds4` (DwarfStar), `fermion-research` | Active baseline node; wired GPU limit 112 GiB |
+| [`m2-ultra-128gb/`](m2-ultra-128gb/README.md) | Mac Studio (Apple M2 Ultra, 60-core GPU) | 128 GB Unified Memory (~800 GB/s), 8 TB NVMe | `oMLX`, `ds4` (DwarfStar), `Genie`, `fermion-research` | Active baseline node; wired GPU limit 112 GiB · [Graveyard / Skipped & Broken Checkpoints](m2-ultra-128gb/MODEL_EVAL.md#graveyard--skipped--broken-checkpoints) |
 
 ## Methodology
 
@@ -27,7 +27,7 @@ local-llm-bench/
 ├── README.md                  # Repository overview and hardware index
 └── m2-ultra-128gb/            # Apple M2 Ultra 128 GB benchmark suite
     ├── README.md              # Hardware profile & headline findings
-    ├── MODEL_EVAL.md          # Model evaluation matrix & OpenEvals cross-check
+    ├── MODEL_EVAL.md          # Model evaluation matrix, OpenEvals cross-check & Graveyard
     ├── EXPERIMENTS.md         # Reproducible experiment runbooks & logs
     ├── CHANGELOG.md           # Lab milestone changelog
     ├── scripts/               # Parameterized benchmark scripts (no hardcoded paths/keys)

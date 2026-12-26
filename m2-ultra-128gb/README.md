@@ -61,7 +61,7 @@ Evaluated six local coding candidates across **194 sandboxed Python coding tasks
 
 ## Documents in This Profile
 
-- [`MODEL_EVAL.md`](MODEL_EVAL.md) — Model evaluation matrix, memory-fit budgets, and OpenEvals Local LLM Leaderboard cross-check.
+- [`MODEL_EVAL.md`](MODEL_EVAL.md) — Model evaluation matrix, memory-fit budgets, OpenEvals Local LLM Leaderboard cross-check, and [**Graveyard / Skipped & Broken Checkpoints**](MODEL_EVAL.md#graveyard--skipped--broken-checkpoints).
 - [`EXPERIMENTS.md`](EXPERIMENTS.md) — Detailed experiment plans, runbooks, and measured results (`EXP-001` through `EXP-006`).
 - [`CHANGELOG.md`](CHANGELOG.md) — Chronological lab milestone log.
 - [`scripts/`](scripts/) — Parameterized, reproducible benchmark scripts.
