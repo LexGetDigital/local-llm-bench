@@ -4,6 +4,11 @@ Chronological record of benchmark milestones, engine upgrades, and model evaluat
 
 ## 2026-12-26
 
+- **Completed `EXP-007` (Peer-Review Follow-Up): `Cascade-3` @ NVIDIA spec, `Inkling-2-Mini` eval, high-residency MoE SSD-offload sweep, `GiB` standardization & updated charts**
+  - **`Nemotron-Labs-Cascade-3-30B-A3B-oQ8e` @ `temp=1.0, top_p=0.95`:** LiveCodeBench-30 jumped from `50.0%` (greedy off-spec, 14 trunc) → **`76.67%` (`23/30`: `11/11` E, `7/12` M, `5/7` H; 4 trunc; `88.5%` non-truncated)** @ `185.3` tok/s 4×.
+  - **`Inkling-2-Mini-oQ4e-mtp` (`16.8 GiB` RAM, `26.4B-A3.4B` looped MoE + DSpark MTP):** Measured `87.4` codegen / `111.4` edit / `101.6` 4× tok/s; scored **`88.41%` HE (`145/164`) / `86.67%` LCB (`26/30`; `100.0%` non-truncated)** @ `110.2 / 105.6` tok/s 4×.
+  - **High-residency `oMLX 0.8.9` MoE SSD-offload sweep:** `DeepSeek-V4.1-Flash-1214` (`0.33 → 0.40`, `93.3 GiB`) jumped `+13–23%` to **`15.3` codegen / `17.3` edit / `18.8` long-code tok/s (`19.3` @ `0.44`)**, surpassing `ds4` (`15.5` tok/s) on real Python coding; `NemoChonk-Flash-422B` (`0.22 → 0.34`, `88.1 GiB`) jumped `+15–22%` to **`7.7` codegen / `6.9` edit / `12.2` 4× tok/s**.
+  - Standardized all memory footprints across tables & charts to binary **`GiB`**, explicitly marked `Hy4.1-flash` (`24.8` tok/s) as `no drafter`, updated Graveyard PR triggers (`#6946`, `#6928`, `#6362`/`#7096`), and regenerated all 3 charts.
 - **Added reproducible dark-theme charting pipeline ([`scripts/plot_frontier.py`](scripts/plot_frontier.py)) and embedded high-DPI frontier & memory-wall charts in `README.md`**
   - Generates `charts/m2-ultra-coding-frontier.png`, `charts/m2-ultra-memory-wall.png`, and the 2-panel hero `charts/m2-ultra-frontier-overview.png` directly from `results/*.json`.
 - **Completed `EXP-006`: `Nemotron-Labs-Cascade-3`, `Hy4.1-flash` Engram SSD Offload, `oMLX 0.8.9` MoE Expert SSD Offload (`422B` & `552B`), `GPUStack Genie v0.9.0`, and `Qwen3.8-Flash-Next`**

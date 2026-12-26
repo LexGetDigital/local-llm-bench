@@ -4,6 +4,38 @@ Chronological runbooks and measured results for local inference experiments on t
 
 ---
 
+## EXP-007 — Peer-Review Follow-Up: `Cascade-3` Recommended Sampling, `Inkling-2-Mini` Eval & `oMLX 0.8.9` High-Residency MoE SSD-Offload Sweep
+
+**Status:** COMPLETE (2026-12-26)
+**Raw artifacts:** `results/coding-eval-nemotron-cascade3-oq8e-t1.json`, `results/omlx-0.8.9-inkling-2-mini-oq4e.json`, `results/coding-eval-inkling-2-mini-oq4e.json`, `results/omlx-0.8.9-moe-offload-sweep.json`
+
+### 1. `Nemotron-Labs-Cascade-3-30B-A3B-oQ8e`: NVIDIA Recommended Sampling (`temp=1.0, top_p=0.95`) vs Greedy Off-Spec (`temp=0`)
+- **LiveCodeBench-30 (`max_tokens=16384`, `cc=4`):**
+  - Greedy off-spec (`temp=0`): `50.00%` (`15/30`, `14` truncations, `9,719` mean tok/task, `1,579s` wall, `1.14` tasks/min @ `184.7` tok/s).
+  - **NVIDIA spec (`temp=1.0, top_p=0.95`):** **`76.67%` (`23/30`: `11/11` Easy, `7/12` Med, `5/7` Hard; only `4` truncations; `23/26 = 88.5%` non-truncated)**, `7,487` mean tok/task, `1,212s` wall, `1.49` tasks/min @ **`185.3` tok/s**.
+- **HumanEval (`max_tokens=2048`, `cc=4`):** `58.54%` (`96/164`) at `temp=1.0, top_p=0.95` with **`63` truncations** (`1,413` mean tok/task; `96/101 = 95.0%` non-truncated) vs `71.95%` (`118/164`, `44` truncations) at `temp=0` — confirming Cascade-3's verbose default thinking chain regularly overflows a `2,048`-token cap.
+
+### 2. Sleeper Candidate: `Inkling-2-Mini-oQ4e-mtp` (`26.4B-A3.4B` Looped MoE + Bundled DSpark MTP)
+- **Footprint & Throughput (`oMLX 0.8.9`, MTP ON):** **`16.82 GiB` actual RAM** (co-resident parallel tier) · **`87.4` tok/s** single codegen (`ttft 0.24s`) · **`111.4` tok/s** single code edit · **`101.6` tok/s** 4× agg (`116.9` tok/s batch #2).
+- **194-task Coding Accuracy (`temp=1.0, top_p=0.95`, `cc=4`):**
+  - **LiveCodeBench-30 (`max_tokens=16384`):** **`86.67%` (`26/30`: `11/11` Easy, `11/12` Med, `4/7` Hard)**, `4` truncations (**`26/26 = 100.0%` non-truncated**), `4,690` mean tok/task, `1,332s` wall (`1.35` tasks/min) @ **`105.6` tok/s**. Outscores both `NemoChonk-Nano-95B` (`83.3%`, `54.8 GiB`) and `Cascade-3` (`76.7%`, `31.4 GiB`) in just `16.8 GiB` RAM.
+  - **HumanEval (`max_tokens=2048`):** **`88.41%` (`145/164`)**, `16` truncations (**`145/148 = 98.0%` non-truncated**) @ **`110.2` tok/s**.
+
+### 3. `oMLX 0.8.9` Higher `resident_fraction` MoE SSD-Offload Sweep (Target `~93–101 GiB`, `0–1.4 MiB` Swap)
+
+| Model (`oMLX 0.8.9`) | `resident_fraction` | Loaded RAM | Single Codegen | Single Code Edit | Long Code (`1024` tok) / 4× | Swap |
+|---|---:|---:|---:|---:|---|---:|
+| **`DeepSeek-V4.1-Flash-1214`** (`oQ2.5h`, MTP ON) | `0.33` (auto-fit) | `80.2 GiB` | `13.53` tok/s | `14.08` tok/s | `16.77` (`exit 0`) / `12.2` (4×) | `0.0 MiB` |
+| **`DeepSeek-V4.1-Flash-1214`** (`oQ2.5h`, MTP ON) | **`0.40` (sweet spot)** | **`93.3 GiB`** | **`15.30` tok/s** (`+13.1%`) | **`17.27` tok/s** (`+22.7%`) | **`18.83` (`exit 0`, `+12.3%`)** | `0.2 MiB` |
+| `DeepSeek-V4.1-Flash-1214` (`oQ2.5h`, MTP ON) | `0.44` (max safe) | `100.6 GiB` | `14.87` tok/s (higher TTFT) | `15.72` tok/s | **`19.26` (`exit 0`, `+14.8%`)** | `1.4 MiB` |
+| `NemoChonk-Flash-422B` (`oQ4e`, MTP off) | `0.22` (auto-fit) | `64.6 GiB` | `6.53` tok/s | `6.00` tok/s | `10.05` (4×) | `0.0 MiB` |
+| **`NemoChonk-Flash-422B`** (`oQ4e`, MTP off) | **`0.34` (sweet spot)** | **`88.1 GiB`** | **`7.72` tok/s** (`+18.2%`) | **`6.91` tok/s** (`+15.2%`) | **`12.21` (4×, `+21.5%`)** | `1.4 MiB` |
+| `NemoChonk-Flash-422B` (`oQ4e`, MTP off) | `0.40` | `111.2 GiB` est | Rejected (`HTTP 507`, exceeds `110.7 GiB` ceiling) | — | — | — |
+
+- **Key finding:** Raising `DeepSeek-V4.1-Flash-1214`'s `resident_fraction` from `0.33 → 0.40` (`93.3 GiB`, `0.2 MiB` swap) lifts `oMLX 0.8.9` to **`15.3` codegen / `17.3` edit / `18.8` long-code tok/s (`19.3` @ `0.44`)**, **beating `ds4` on the identical `TTLLRUCache` Python coding test (`18.8–19.3` vs `15.5` tok/s)** at higher 2.5-bit Trellis precision with native MTP and full OpenAI API serving. Pushing further to `0.44` (`100.6 GiB`) crowds macOS page cache and increases short-prompt TTFT (`2.63s → 6.39s`), making **`0.40`** the clear M2 Ultra 128 GiB sweet spot.
+
+---
+
 ## EXP-006 — `Nemotron-Labs-Cascade-3`, `Hy4.1-flash` Engram Offload, `oMLX 0.8.9` MoE Expert SSD Offload (`422B` & `552B`), `GPUStack Genie v0.9.0`, and `Qwen3.8-Flash-Next`
 
 **Status:** COMPLETE (2026-12-26)

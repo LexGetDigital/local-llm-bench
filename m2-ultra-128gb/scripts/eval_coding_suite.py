@@ -30,13 +30,22 @@ def make_headers(api_key: str) -> dict:
     return h
 
 
-def call_chat(base_url: str, headers: dict, model: str, messages: list, max_tokens: int, extra: dict | None = None) -> dict:
+def call_chat(
+    base_url: str,
+    headers: dict,
+    model: str,
+    messages: list,
+    max_tokens: int,
+    extra: dict | None = None,
+    temperature: float = 0.0,
+    top_p: float = 1.0,
+) -> dict:
     payload = {
         "model": model,
         "messages": messages,
         "max_tokens": max_tokens,
-        "temperature": 0.0,
-        "top_p": 1.0,
+        "temperature": temperature,
+        "top_p": top_p,
         "stream": False,
     }
     if extra:
@@ -66,7 +75,18 @@ def call_chat(base_url: str, headers: dict, model: str, messages: list, max_toke
     }
 
 
-def eval_benchmark(bench, items: list[dict], base_url: str, headers: dict, model: str, max_tokens: int, concurrency: int, extra: dict | None):
+def eval_benchmark(
+    bench,
+    items: list[dict],
+    base_url: str,
+    headers: dict,
+    model: str,
+    max_tokens: int,
+    concurrency: int,
+    extra: dict | None,
+    temperature: float = 0.0,
+    top_p: float = 1.0,
+):
     t_start = time.perf_counter()
     per_item = []
 
@@ -74,7 +94,7 @@ def eval_benchmark(bench, items: list[dict], base_url: str, headers: dict, model
         idx, item = idx_item
         msgs = bench.format_prompt(item)
         try:
-            res = call_chat(base_url, headers, model, msgs, max_tokens, extra)
+            res = call_chat(base_url, headers, model, msgs, max_tokens, extra, temperature=temperature, top_p=top_p)
             predicted = bench.extract_answer(res["content"], item)
             passed = bool(bench.check_answer(predicted, item))
             err = ""
@@ -176,26 +196,40 @@ def main():
     ap.add_argument("--lcb-n", type=int, default=40)
     ap.add_argument("--lcb-max-tokens", type=int, default=12288)
     ap.add_argument("--lcb-effort", default="", help="Optional reasoning_effort for LiveCodeBench")
+    ap.add_argument("--temperature", type=float, default=0.0)
+    ap.add_argument("--top-p", type=float, default=1.0)
     ap.add_argument("--out", default="")
     args = ap.parse_args()
 
     headers = make_headers(args.api_key)
     he, he_items, lcb, lcb_items = asyncio.run(load_items(args.humaneval_n, args.lcb_n))
 
-    out = {"model": args.model, "concurrency": args.concurrency, "benchmarks": {}}
+    out = {
+        "model": args.model,
+        "concurrency": args.concurrency,
+        "temperature": args.temperature,
+        "top_p": args.top_p,
+        "benchmarks": {},
+    }
 
     # Warmup
-    call_chat(args.base_url, headers, args.model, [{"role": "user", "content": "Say ok."}], 16, None)
+    call_chat(args.base_url, headers, args.model, [{"role": "user", "content": "Say ok."}], 16, None, temperature=args.temperature, top_p=args.top_p)
 
     if he_items:
         extra = {"chat_template_kwargs": {"reasoning_effort": args.humaneval_effort}} if args.humaneval_effort else None
-        print(f"=== {args.model}: HumanEval ({len(he_items)} tasks, cc={args.concurrency}, max_tok={args.humaneval_max_tokens}, effort={args.humaneval_effort or 'default'}) ===", flush=True)
-        out["benchmarks"]["humaneval"] = eval_benchmark(he, he_items, args.base_url, headers, args.model, args.humaneval_max_tokens, args.concurrency, extra)
+        print(f"=== {args.model}: HumanEval ({len(he_items)} tasks, cc={args.concurrency}, max_tok={args.humaneval_max_tokens}, temp={args.temperature}, top_p={args.top_p}, effort={args.humaneval_effort or 'default'}) ===", flush=True)
+        out["benchmarks"]["humaneval"] = eval_benchmark(
+            he, he_items, args.base_url, headers, args.model, args.humaneval_max_tokens, args.concurrency, extra,
+            temperature=args.temperature, top_p=args.top_p,
+        )
 
     if lcb_items:
         extra = {"chat_template_kwargs": {"reasoning_effort": args.lcb_effort}} if args.lcb_effort else None
-        print(f"=== {args.model}: LiveCodeBench ({len(lcb_items)} tasks, cc={args.concurrency}, max_tok={args.lcb_max_tokens}, effort={args.lcb_effort or 'default'}) ===", flush=True)
-        out["benchmarks"]["livecodebench"] = eval_benchmark(lcb, lcb_items, args.base_url, headers, args.model, args.lcb_max_tokens, args.concurrency, extra)
+        print(f"=== {args.model}: LiveCodeBench ({len(lcb_items)} tasks, cc={args.concurrency}, max_tok={args.lcb_max_tokens}, temp={args.temperature}, top_p={args.top_p}, effort={args.lcb_effort or 'default'}) ===", flush=True)
+        out["benchmarks"]["livecodebench"] = eval_benchmark(
+            lcb, lcb_items, args.base_url, headers, args.model, args.lcb_max_tokens, args.concurrency, extra,
+            temperature=args.temperature, top_p=args.top_p,
+        )
 
     summary = {
         k: {sk: sv for sk, sv in v.items() if sk != "tasks"}

@@ -1,0 +1,243 @@
+{
+  "deepseek_v41": [
+    {
+      "resident_fraction": 0.4,
+      "actual_gib": 93.3,
+      "swap_before_mb": 0.0,
+      "swap_after_mb": 0.2,
+      "single_codegen_median_tps": 15.3,
+      "single_code_edit_median_tps": 17.27,
+      "quality_check": {
+        "completion_tokens": 1024,
+        "gen_tps": 18.83,
+        "python_exit": 0
+      },
+      "single_runs": [
+        {
+          "prompt_tokens": 49,
+          "completion_tokens": 256,
+          "ttft": 3.59,
+          "gen_duration": 21.49,
+          "gen_tps": 11.91,
+          "prompt_tps": 13.67,
+          "wall": 25.0800319580012,
+          "digest": "7db9a7ffdc4a"
+        },
+        {
+          "prompt_tokens": 49,
+          "completion_tokens": 256,
+          "ttft": 2.69,
+          "gen_duration": 16.73,
+          "gen_tps": 15.3,
+          "prompt_tps": 18.23,
+          "wall": 19.419222625001566,
+          "digest": "7db9a7ffdc4a"
+        },
+        {
+          "prompt_tokens": 49,
+          "completion_tokens": 256,
+          "ttft": 2.63,
+          "gen_duration": 16.21,
+          "gen_tps": 15.79,
+          "prompt_tps": 18.62,
+          "wall": 18.844079249996867,
+          "digest": "7db9a7ffdc4a"
+        }
+      ],
+      "edit_runs": [
+        {
+          "prompt_tokens": 496,
+          "completion_tokens": 300,
+          "ttft": 11.29,
+          "gen_duration": 18.56,
+          "gen_tps": 16.16,
+          "prompt_tps": 43.94,
+          "wall": 29.857271957997,
+          "digest": "337db4f3a5a0"
+        },
+        {
+          "prompt_tokens": 496,
+          "completion_tokens": 300,
+          "ttft": 8.57,
+          "gen_duration": 17.37,
+          "gen_tps": 17.27,
+          "prompt_tps": 57.86,
+          "wall": 25.952016292001645,
+          "digest": "337db4f3a5a0"
+        },
+        {
+          "prompt_tokens": 496,
+          "completion_tokens": 300,
+          "ttft": 8.59,
+          "gen_duration": 17.1,
+          "gen_tps": 17.54,
+          "prompt_tps": 57.72,
+          "wall": 25.701043875000323,
+          "digest": "337db4f3a5a0"
+        }
+      ]
+    },
+    {
+      "resident_fraction": 0.44,
+      "actual_gib": 100.59,
+      "swap_before_mb": 0.2,
+      "swap_after_mb": 1.4,
+      "single_codegen_median_tps": 14.87,
+      "single_code_edit_median_tps": 15.72,
+      "quality_check": {
+        "completion_tokens": 1024,
+        "gen_tps": 19.26,
+        "python_exit": 0
+      },
+      "single_runs": [
+        {
+          "prompt_tokens": 49,
+          "completion_tokens": 256,
+          "ttft": 3.58,
+          "gen_duration": 20.79,
+          "gen_tps": 12.31,
+          "prompt_tps": 13.67,
+          "wall": 26.41657112500252,
+          "digest": "7db9a7ffdc4a"
+        },
+        {
+          "prompt_tokens": 49,
+          "completion_tokens": 256,
+          "ttft": 7.34,
+          "gen_duration": 17.22,
+          "gen_tps": 14.87,
+          "prompt_tps": 6.68,
+          "wall": 30.865484458008723,
+          "digest": "7db9a7ffdc4a"
+        },
+        {
+          "prompt_tokens": 49,
+          "completion_tokens": 256,
+          "ttft": 6.39,
+          "gen_duration": 16.98,
+          "gen_tps": 15.08,
+          "prompt_tps": 7.67,
+          "wall": 29.679251249996014,
+          "digest": "7db9a7ffdc4a"
+        }
+      ],
+      "edit_runs": [
+        {
+          "prompt_tokens": 496,
+          "completion_tokens": 300,
+          "ttft": 15.67,
+          "gen_duration": 18.8,
+          "gen_tps": 15.96,
+          "prompt_tps": 31.65,
+          "wall": 40.74479041599261,
+          "digest": "337db4f3a5a0"
+        },
+        {
+          "prompt_tokens": 496,
+          "completion_tokens": 300,
+          "ttft": 13.25,
+          "gen_duration": 19.77,
+          "gen_tps": 15.18,
+          "prompt_tps": 37.43,
+          "wall": 39.31107250000059,
+          "digest": "337db4f3a5a0"
+        },
+        {
+          "prompt_tokens": 496,
+          "completion_tokens": 300,
+          "ttft": 13.27,
+          "gen_duration": 19.09,
+          "gen_tps": 15.72,
+          "prompt_tps": 37.38,
+          "wall": 38.65937745801057,
+          "digest": "337db4f3a5a0"
+        }
+      ]
+    }
+  ],
+  "nemochonk_flash_422b": [
+    {
+      "resident_fraction": 0.34,
+      "actual_gib": 88.05,
+      "swap_before_mb": 1.4,
+      "swap_after_mb": 1.4,
+      "single_codegen_median_tps": 7.72,
+      "single_code_edit_median_tps": 6.91,
+      "concurrent_4x": {
+        "total_out": 512,
+        "wall": 50.18,
+        "agg_tps_wall": 10.2,
+        "agg_tps_gen": 12.21
+      },
+      "single_runs": [
+        {
+          "prompt_tokens": 59,
+          "completion_tokens": 256,
+          "ttft": 5.26,
+          "gen_duration": 34.16,
+          "gen_tps": 7.49,
+          "prompt_tps": 11.21,
+          "wall": 39.42683841699909,
+          "digest": "e3b0c44298fc"
+        },
+        {
+          "prompt_tokens": 59,
+          "completion_tokens": 256,
+          "ttft": 5.68,
+          "gen_duration": 33.17,
+          "gen_tps": 7.72,
+          "prompt_tps": 10.4,
+          "wall": 38.85235629200179,
+          "digest": "e3b0c44298fc"
+        },
+        {
+          "prompt_tokens": 59,
+          "completion_tokens": 256,
+          "ttft": 5.52,
+          "gen_duration": 33.15,
+          "gen_tps": 7.72,
+          "prompt_tps": 10.69,
+          "wall": 38.671928916999605,
+          "digest": "e3b0c44298fc"
+        }
+      ],
+      "edit_runs": [
+        {
+          "prompt_tokens": 474,
+          "completion_tokens": 300,
+          "ttft": 18.08,
+          "gen_duration": 43.41,
+          "gen_tps": 6.91,
+          "prompt_tps": 26.21,
+          "wall": 61.494974999994156,
+          "digest": "1ab1d7828c04"
+        },
+        {
+          "prompt_tokens": 474,
+          "completion_tokens": 300,
+          "ttft": 17.74,
+          "gen_duration": 43.65,
+          "gen_tps": 6.87,
+          "prompt_tps": 26.71,
+          "wall": 61.39478533399233,
+          "digest": "1ab1d7828c04"
+        },
+        {
+          "prompt_tokens": 474,
+          "completion_tokens": 300,
+          "ttft": 12.08,
+          "gen_duration": 42.6,
+          "gen_tps": 7.04,
+          "prompt_tps": 39.23,
+          "wall": 54.68318191599974,
+          "digest": "1ab1d7828c04"
+        }
+      ]
+    },
+    {
+      "resident_fraction": 0.4,
+      "status": "load_failed",
+      "error": "{\"detail\":\"Model 'NemoChonk-Flash-422B-A24B-Preview-oQ4e-mtp' (111.20GB) does not fit under the dynamic memory ceiling (110.69GB). Close other apps to free RAM (macOS and other apps leave oMLX 110.69GB of the 120.00GB static cap, and oMLX itself uses 1.84GB of that), raise memory_guard_tier (safe \u2192 "
+    }
+  ]
+}
