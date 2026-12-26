@@ -1,0 +1,101 @@
+{
+  "model": "Inkling-2-Mini-oQ4e-mtp",
+  "single_codegen_median_tps": 87.37,
+  "single_code_edit_median_tps": 111.36,
+  "concurrent_mean_agg_gen": 101.61913434461758,
+  "concurrent_mean_agg_wall": 95.42293995520015,
+  "single_runs": [
+    {
+      "prompt_tokens": 62,
+      "completion_tokens": 400,
+      "ttft": 0.28,
+      "gen_duration": 4.58,
+      "gen_tps": 87.37,
+      "prompt_tps": 223.32,
+      "wall": 4.859547666994331,
+      "digest": "e3b0c44298fc"
+    },
+    {
+      "prompt_tokens": 62,
+      "completion_tokens": 400,
+      "ttft": 0.24,
+      "gen_duration": 4.57,
+      "gen_tps": 87.51,
+      "prompt_tps": 261.0,
+      "wall": 4.811906874994747,
+      "digest": "e3b0c44298fc"
+    },
+    {
+      "prompt_tokens": 62,
+      "completion_tokens": 400,
+      "ttft": 0.24,
+      "gen_duration": 4.58,
+      "gen_tps": 87.29,
+      "prompt_tps": 261.78,
+      "wall": 4.822461125004338,
+      "digest": "e3b0c44298fc"
+    }
+  ],
+  "edit_runs": [
+    {
+      "prompt_tokens": 663,
+      "completion_tokens": 450,
+      "ttft": 0.76,
+      "gen_duration": 4.96,
+      "gen_tps": 90.71,
+      "prompt_tps": 874.69,
+      "wall": 5.722697166005673,
+      "digest": "e3b0c44298fc"
+    },
+    {
+      "prompt_tokens": 663,
+      "completion_tokens": 450,
+      "ttft": 0.71,
+      "gen_duration": 4.02,
+      "gen_tps": 111.97,
+      "prompt_tps": 939.62,
+      "wall": 4.728686500006006,
+      "digest": "e3b0c44298fc"
+    },
+    {
+      "prompt_tokens": 663,
+      "completion_tokens": 450,
+      "ttft": 0.71,
+      "gen_duration": 4.04,
+      "gen_tps": 111.36,
+      "prompt_tps": 939.86,
+      "wall": 4.7506452500019805,
+      "digest": "e3b0c44298fc"
+    }
+  ],
+  "batch_results": [
+    {
+      "total_out": 1200,
+      "wall": 15.122889708000002,
+      "agg_tps_wall": 79.34991414803486,
+      "agg_tps_gen": 86.39308855291576,
+      "mean_per_req_tps": 23.270000000000003
+    },
+    {
+      "total_out": 1200,
+      "wall": 10.76272125000105,
+      "agg_tps_wall": 111.49596576236543,
+      "agg_tps_gen": 116.84518013631939,
+      "mean_per_req_tps": 29.7925
+    }
+  ],
+  "quality_check": {
+    "completion_tokens": 2048,
+    "gen_tps": 88.67,
+    "python_exit": 1,
+    "output": "  File \"/var/folders/y1/5xmhgf690978cmyrlsmzs5_r0000gn/T/tmpb8pi012c.py\", line 82\n    except Exception as exc:\nIndentationError: expected an indented block after 'except' statement on line 82\n"
+  },
+  "omlx_info": {
+    "id": "Inkling-2-Mini-oQ4e-mtp",
+    "loaded": true,
+    "actual_size_formatted": "16.82 GB",
+    "estimated_size_formatted": "16.47 GB",
+    "config_model_type": "inkling2_loop",
+    "engine_type": "vlm"
+  }
+}
