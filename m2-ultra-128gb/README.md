@@ -2,6 +2,10 @@
 
 Benchmark results, model evaluations, and engine experiments on an **Apple M2 Ultra Mac Studio (60-core GPU, 128 GB Unified Memory, ~800 GB/s memory bandwidth, 8 TB NVMe SSD)**.
 
+![Apple M2 Ultra 128 GB — Local LLM Coding Frontier & 128 GB Memory-Wall Benchmarks](charts/m2-ultra-frontier-overview.png)
+
+*High-DPI standalone panels (generated directly from `results/*.json` via [`scripts/plot_frontier.py`](scripts/plot_frontier.py)): [Coding Frontier](charts/m2-ultra-coding-frontier.png) · [128 GB Memory Wall](charts/m2-ultra-memory-wall.png)*
+
 ## Hardware & Runtime Profile
 
 | Parameter | Configuration |
@@ -64,5 +68,6 @@ Evaluated six local coding candidates across **194 sandboxed Python coding tasks
 - [`MODEL_EVAL.md`](MODEL_EVAL.md) — Model evaluation matrix, memory-fit budgets, OpenEvals Local LLM Leaderboard cross-check, and [**Graveyard / Skipped & Broken Checkpoints**](MODEL_EVAL.md#graveyard--skipped--broken-checkpoints).
 - [`EXPERIMENTS.md`](EXPERIMENTS.md) — Detailed experiment plans, runbooks, and measured results (`EXP-001` through `EXP-006`).
 - [`CHANGELOG.md`](CHANGELOG.md) — Chronological lab milestone log.
-- [`scripts/`](scripts/) — Parameterized, reproducible benchmark scripts.
+- [`charts/`](charts/) — Publication-grade PNGs (`m2-ultra-frontier-overview.png`, `m2-ultra-coding-frontier.png`, `m2-ultra-memory-wall.png`).
+- [`scripts/`](scripts/) — Parameterized, reproducible benchmark and charting scripts (`plot_frontier.py`, `eval_coding_suite.py`, `bench_omlx_chat.py`, `bench_ds4_streaming.py`).
 - [`results/`](results/) — Raw measured `.json` and `.jsonl` outputs.
