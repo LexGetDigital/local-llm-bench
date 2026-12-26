@@ -4,6 +4,54 @@ Chronological runbooks and measured results for local inference experiments on t
 
 ---
 
+## EXP-006 — `Nemotron-Labs-Cascade-3`, `Hy4.1-flash` Engram Offload, `oMLX 0.8.9` MoE Expert SSD Offload (`422B` & `552B`), `GPUStack Genie v0.9.0`, and `Qwen3.8-Flash-Next`
+
+**Status:** COMPLETE (2026-12-26)
+**Raw artifacts:** `results/omlx-0.8.9-nemotron-cascade3-oq8e.json`, `results/coding-eval-nemotron-cascade3-oq8e.json`, `results/omlx-0.8.9-qwen38-flash-next-oq4e.json`, `results/omlx-0.8.9-hy41-flash-4bit.json`, `results/ds4-nemochonk-flash-422b.json`, `results/omlx-0.8.9-nemochonk-flash-422b-oq4e-offload.json`, `results/omlx-0.8.9-deepseek-v41-flash-oq25h-offload.json`, `results/genie-0.9.0-nemochonk-nano.json`
+
+### 1. `nvidia/Nemotron-Labs-Cascade-3-30B-A3B` (`dsif2012/...-oQ8e`, `31.43 GiB` loaded, `nemotron_h`)
+- **Throughput (`oMLX 0.8.9`, thinking off, no spec):** codegen **`99.1` tok/s** (`ttft 0.14s`) · code edit **`96.3` tok/s** (`ttft 0.40s`) · **4× concurrent `206.4` tok/s** gen / **`197.5` tok/s** wall · `TTLLRUCache` sanity **`97.7` tok/s**, `exit 0`.
+- **194-task Coding Accuracy (`temperature=0`, `cc=4`, default reasoning):**
+  - HumanEval: **`71.95%`** (`118/164`), **`44` truncations** at `max_tokens=2048` (`mean 1,160` tok/task; **non-truncated `118/120` = `98.3%`**). 4× eval throughput **`201.9` tok/s**.
+  - LiveCodeBench (det-30): **`50.00%`** (`15/30`: `9/11` E, `5/12` M, `1/7` H), **`14` truncations** at `max_tokens=16384` (`mean 9,719` tok/task, `98.3%` reasoning tokens; **non-truncated `15/16` = `93.8%`**). 4× eval throughput **`184.7` tok/s**.
+  - **Finding:** Blazing fast raw hybrid architecture at half Qwen4's RAM, but default greedy `temperature=0` induces severe overthinking/repetition loops.
+
+### 2. `tencent/Hy4.1-flash` (`Xylolabs/Hy4.1-flash-MLX-4bit`, 220B MoE + Native Engram SSD Offload)
+- **Setup:** Stock `oMLX 0.8.9`, `hy4_engram_ssd_offload: true`, `mtp_enabled: false`. (`122.7 GiB` disk / `128.84 GB` est → **`86.10 GB` actual resident RAM**; `~42.7 GB` Engram n-gram tables streamed sparsely from NVMe.)
+- **Results (raw decode; DFly2.1 speculative drafting awaits `oMLX PR #7000`):**
+  - Single codegen (`400` tok, median of 3): **`24.8` tok/s** (`ttft 0.60s`).
+  - Single code edit (`450` tok, median of 3): **`24.6` tok/s** (`ttft 1.72s`).
+  - 4× concurrent (`1,200` tok, 2-batch mean): **`52.3` tok/s** gen / **`49.8` tok/s** wall (`2.1×` scaling).
+  - Coding sanity (`TTLLRUCache`): `988` tok @ **`23.9` tok/s**, **`python3` exit `0`**.
+- **Compatibility note:** `Hy4.1-flash-oQ4e-mtp` checkpoints containing `language_model.dfly.logit_correction.*` tensors fail strict loading on stock `oMLX 0.8.9` even with `mtp_enabled: false` (require `PR #7000`); clean non-`dfly` MLX builds like `Xylolabs/Hy4.1-flash-MLX-4bit` run natively today.
+
+### 3. Oversized MoE Expert SSD Offload Showdown (`oMLX 0.8.9` vs `ds4 3ac9b79`)
+
+| Model | Engine & Mode | Disk | Resident RAM | Single Decode (`codegen` / `edit` / `long`) | 4× Conc Agg | Coding Sanity |
+|---|---|---:|---:|---|---:|---|
+| **`DeepSeek-V4.1-Flash-1214`** (552B) | `ds4 3ac9b79` · `--ssd-streaming` (`Q2` GGUF) | `341 GiB` | `97.9 GiB` | **`17.4–18.6`** steady · `14.6` essay · `15.5` code | — | **Pass (`exit 0`)** |
+| **`DeepSeek-V4.1-Flash-1214`** (`oQ2.5h-ngram-mtp`) | `oMLX 0.8.9` · Expert (`33%`) + Engram SSD offload + **MTP ON** | `393 GiB` | **`80.2 GB`** | `13.5` codegen (`13.9` warm) · `14.1` edit · **`16.8`** long code | `12.2` tok/s | **Pass (`exit 0`)** |
+| **`NemoChonk-Flash-422B`** (422B) | `ds4 3ac9b79` · `--ssd-streaming` (`Q2_K` GGUF) | `147 GiB` | `97.7 GiB` | **`14.4`** essay · `13.2` (2.4K ctx) · **`15.3`** code | — | `15.3` tok/s |
+| **`NemoChonk-Flash-422B`** (`oQ4e-mtp`) | `oMLX 0.8.9` · Expert SSD offload (`22%`, MTP off) | `226 GiB` | **`64.6 GB`** | `6.5` codegen · `6.0` edit | `10.1` tok/s | Truncated @ 1K |
+
+- **`EXP-002` Part 3 (`ds4` `NemoChonk-Flash-422B` `Q2_K`):** `97.72 GiB` planned @ 32K ctx (`16.76 GiB` locked + `70.35 GiB` dynamic pool = `10,454` experts @ `6.89 MiB`), **`151.7` tok/s** 2.4K prefill, **`14.4–15.3` tok/s** decode, NVMe avg `1,732 MB/s` / **peak `6,690 MB/s`**.
+- **Takeaway:** `oMLX 0.8.9`'s native `deepseek_v41` offload (`oQ2.5h-ngram-mtp` with MTP ON + Engram SSD offload + 33% expert residency in `80.2 GB` RAM) hits **`13.5–16.8` tok/s** and passes `TTLLRUCache` (`exit 0`) — nearly matching `ds4` at higher 2.5-bit Trellis precision and `~18 GB` lower RAM, with full OpenAI API serving. For `NemoChonk-Flash-422B`, `ds4` `Q2_K` is ~2.3× faster single-stream than `oMLX` `oQ4e` offload (due to smaller 2-bit expert slabs and larger dynamic cache; note `oQ3.5h` Trellis builds are not yet supported by `oMLX`'s `mistral_large5` offload layout).
+
+### 4. Three-Way Runtime Showdown on `NemoChonk-Nano-95B-A7B` (`oMLX 0.8.9` vs `GPUStack Genie v0.9.0` vs `ds4 3ac9b79`)
+
+| Runtime | Checkpoint | Resident RAM | Single Codegen | Single Code Edit | 4× Conc Agg (Gen / Wall) |
+|---|---|---:|---:|---:|---:|
+| **`oMLX 0.8.9`** (`--with-custom-kernel`) | `oQ4e-mtp` (MLX, native MTP) | `54.8 GiB` | **`75.2` tok/s** | **`106.4` tok/s** | **`151.1` / `142.7` tok/s** |
+| **`GPUStack Genie v0.9.0`** (`--no-expert-streaming`) | `oQ4e-mtp` (identical MLX, native MTP) | `53.1 GiB` | `67.2` tok/s | `98.7` tok/s | `134.7` / `126.5` tok/s |
+| **`ds4 3ac9b79`** (`--mtp`) | `Q8_0-MXFP4.gguf` | `52.6 GiB` | `60.4` tok/s | `63.0` tok/s | — |
+
+- `Genie v0.9.0` loaded our existing `mlx-community/NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp` directory with zero conversion (`9.75s` boot, `53.1 GiB` UMA) and decisively beat `ds4` (+11% codegen, +57% code edit, plus native 4× batching), while `oMLX 0.8.9` stayed `+7–12%` faster across all workloads.
+
+### 5. `Qwen3.8-Flash-Next-oQ4e-mtp` (`qwen4_exp`, PLE SSD Offload)
+- Loaded at **`70.93 GB` actual RAM** (`105.29 GB` est with PLE on SSD): **`96.5` tok/s** codegen · **`112.5` tok/s** code edit · **`117.9` tok/s** 4× agg (`110.2` wall) · `TTLLRUCache` sanity `928` tok @ **`100.2` tok/s**, **`exit 0`**.
+
+---
+
 ## EXP-005 — Coding Accuracy & Quant Parity Matrix (`HumanEval` 164 + `LiveCodeBench` det-30) + `Muse-Glimmer-1.5-30B-oQ6e` Co-Residency
 
 **Status:** COMPLETE (2026-12-24)
@@ -111,8 +159,8 @@ Chronological runbooks and measured results for local inference experiments on t
 
 ## EXP-002 — Mistral 5 Nano (95B) & DeepSeek-V4.1-Flash `1214` (552B) via `ds4` (`3ac9b79`) & `oMLX 0.8.9`
 
-**Status:** 2/3 COMPLETE (2026-12-23) — `mistral5-nano` and `DeepSeek-V4.1-Flash-1214` done; `mistral5-flash-balanced` (422B) pending.
-**Raw artifacts:** `results/omlx-0.8.9-nemochonk-nano.json`, `results/ds4-deepseek-v4.1-flash-1214.json`
+**Status:** COMPLETE (3/3 — 2026-12-23 / 2026-12-26) — `mistral5-nano`, `DeepSeek-V4.1-Flash-1214`, and `mistral5-flash` (`422B`, see also `EXP-006`) all complete.
+**Raw artifacts:** `results/omlx-0.8.9-nemochonk-nano.json`, `results/ds4-deepseek-v4.1-flash-1214.json`, `results/ds4-nemochonk-flash-422b.json`
 
 ### Part 1: Mistral 5 NemoChonk Nano (95B-A7B) — `ds4` (`Q8_0-MXFP4.gguf`) vs `oMLX 0.8.9` (`oQ4e-mtp`)
 

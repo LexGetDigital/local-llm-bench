@@ -1,0 +1,101 @@
+{
+  "model": "Qwen3.8-Flash-Next-oQ4e-mtp",
+  "single_codegen_median_tps": 96.5,
+  "single_code_edit_median_tps": 112.48,
+  "concurrent_mean_agg_gen": 117.92085995241689,
+  "concurrent_mean_agg_wall": 110.18310805534149,
+  "single_runs": [
+    {
+      "prompt_tokens": 55,
+      "completion_tokens": 400,
+      "ttft": 0.27,
+      "gen_duration": 5.01,
+      "gen_tps": 79.89,
+      "prompt_tps": 201.97,
+      "wall": 5.282997416994476,
+      "digest": "14a086e7c76e"
+    },
+    {
+      "prompt_tokens": 55,
+      "completion_tokens": 400,
+      "ttft": 0.24,
+      "gen_duration": 4.15,
+      "gen_tps": 96.5,
+      "prompt_tps": 227.36,
+      "wall": 4.390629916997568,
+      "digest": "14a086e7c76e"
+    },
+    {
+      "prompt_tokens": 55,
+      "completion_tokens": 400,
+      "ttft": 0.24,
+      "gen_duration": 4.09,
+      "gen_tps": 97.85,
+      "prompt_tps": 225.37,
+      "wall": 4.336044207993837,
+      "digest": "14a086e7c76e"
+    }
+  ],
+  "edit_runs": [
+    {
+      "prompt_tokens": 492,
+      "completion_tokens": 438,
+      "ttft": 1.29,
+      "gen_duration": 4.8,
+      "gen_tps": 91.34,
+      "prompt_tps": 381.51,
+      "wall": 6.090008375002071,
+      "digest": "544a5c56b281"
+    },
+    {
+      "prompt_tokens": 492,
+      "completion_tokens": 438,
+      "ttft": 0.81,
+      "gen_duration": 3.82,
+      "gen_tps": 114.66,
+      "prompt_tps": 608.25,
+      "wall": 4.6351803750003455,
+      "digest": "544a5c56b281"
+    },
+    {
+      "prompt_tokens": 492,
+      "completion_tokens": 438,
+      "ttft": 0.81,
+      "gen_duration": 3.89,
+      "gen_tps": 112.48,
+      "prompt_tps": 609.74,
+      "wall": 4.7071515419956995,
+      "digest": "544a5c56b281"
+    }
+  ],
+  "batch_results": [
+    {
+      "total_out": 1200,
+      "wall": 11.867639666998002,
+      "agg_tps_wall": 101.1153046158797,
+      "agg_tps_gen": 108.99182561307902,
+      "mean_per_req_tps": 28.01
+    },
+    {
+      "total_out": 1200,
+      "wall": 10.062816165998811,
+      "agg_tps_wall": 119.25091149480329,
+      "agg_tps_gen": 126.84989429175475,
+      "mean_per_req_tps": 32.4175
+    }
+  ],
+  "quality_check": {
+    "completion_tokens": 928,
+    "gen_tps": 100.23,
+    "python_exit": 0,
+    "output": "All tests passed!\n"
+  },
+  "omlx_info": {
+    "id": "Qwen3.8-Flash-Next-oQ4e-mtp",
+    "loaded": true,
+    "actual_size_formatted": "70.93 GB",
+    "estimated_size_formatted": "105.29 GB",
+    "config_model_type": "qwen4_exp",
+    "engine_type": "vlm"
+  }
+}

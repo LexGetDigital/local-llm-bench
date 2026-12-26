@@ -1,0 +1,91 @@
+{
+  "model": "DeepSeek-V4.1-Flash-1214-oQ2.5h-ngram-mtp",
+  "engine": "omlx-0.8.9",
+  "omlx_info": {
+    "actual_size_formatted": "80.22 GB",
+    "estimated_size_formatted": "412.55 GB",
+    "deepseek_v41_engram_ssd_offload": true,
+    "moe_expert_offload_enabled": true,
+    "moe_expert_offload_resident_fraction": 0.33,
+    "mtp_enabled": true
+  },
+  "single_codegen_median_tps": 13.53,
+  "single_code_edit_median_tps": 14.08,
+  "concurrent_4x": {
+    "total_out": 512,
+    "wall": 47.59,
+    "agg_tps_wall": 10.76,
+    "agg_tps_gen": 12.2,
+    "mean_per_req_tps": 3.3
+  },
+  "single_runs": [
+    {
+      "prompt_tokens": 49,
+      "completion_tokens": 256,
+      "ttft": 4.49,
+      "gen_duration": 23.62,
+      "gen_tps": 10.84,
+      "prompt_tps": 10.91,
+      "wall": 28.12993925000046,
+      "digest": "7db9a7ffdc4a"
+    },
+    {
+      "prompt_tokens": 49,
+      "completion_tokens": 256,
+      "ttft": 3.31,
+      "gen_duration": 18.93,
+      "gen_tps": 13.53,
+      "prompt_tps": 14.79,
+      "wall": 22.242065083999478,
+      "digest": "7db9a7ffdc4a"
+    },
+    {
+      "prompt_tokens": 49,
+      "completion_tokens": 256,
+      "ttft": 3.26,
+      "gen_duration": 18.41,
+      "gen_tps": 13.91,
+      "prompt_tps": 15.03,
+      "wall": 21.670876833995862,
+      "digest": "7db9a7ffdc4a"
+    }
+  ],
+  "edit_runs": [
+    {
+      "prompt_tokens": 496,
+      "completion_tokens": 300,
+      "ttft": 14.15,
+      "gen_duration": 22.78,
+      "gen_tps": 13.17,
+      "prompt_tps": 35.06,
+      "wall": 36.930739959003404,
+      "digest": "337db4f3a5a0"
+    },
+    {
+      "prompt_tokens": 496,
+      "completion_tokens": 300,
+      "ttft": 10.34,
+      "gen_duration": 21.31,
+      "gen_tps": 14.08,
+      "prompt_tps": 47.95,
+      "wall": 31.66385545799858,
+      "digest": "337db4f3a5a0"
+    },
+    {
+      "prompt_tokens": 496,
+      "completion_tokens": 300,
+      "ttft": 10.22,
+      "gen_duration": 20.81,
+      "gen_tps": 14.41,
+      "prompt_tps": 48.55,
+      "wall": 31.033669917000225,
+      "digest": "337db4f3a5a0"
+    }
+  ],
+  "quality_check": {
+    "completion_tokens": 1024,
+    "gen_tps": 16.77,
+    "python_exit": 0,
+    "output": ""
+  }
+}
