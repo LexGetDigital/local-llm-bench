@@ -4,6 +4,10 @@ Reproducible local LLM inference benchmarks, model evaluations, and engine exper
 
 We benchmark open-weight models and local inference engines on real consumer and workstation hardware — measuring decode throughput, prefill speed, concurrent batching, speculative decoding (`MTP` / `DFlash2`), memory residency, NVMe streaming behavior, and executable coding sanity checks.
 
+![Apple M2 Ultra 128 GB — Local LLM Coding Frontier & 128 GB Memory-Wall Benchmarks](m2-ultra-128gb/charts/m2-ultra-frontier-overview.png)
+
+*Individual high-DPI panels: [Coding Frontier (`m2-ultra-coding-frontier.png`)](m2-ultra-128gb/charts/m2-ultra-coding-frontier.png) · [128 GB Memory Wall (`m2-ultra-memory-wall.png`)](m2-ultra-128gb/charts/m2-ultra-memory-wall.png) · Regenerate via [`m2-ultra-128gb/scripts/plot_frontier.py`](m2-ultra-128gb/scripts/plot_frontier.py).*
+
 ## Hardware Profiles
 
 | Profile | Machine | Memory / Bandwidth | Primary Engines | Notes |
@@ -30,7 +34,8 @@ local-llm-bench/
     ├── MODEL_EVAL.md          # Model evaluation matrix, OpenEvals cross-check & Graveyard
     ├── EXPERIMENTS.md         # Reproducible experiment runbooks & logs
     ├── CHANGELOG.md           # Lab milestone changelog
-    ├── scripts/               # Parameterized benchmark scripts (no hardcoded paths/keys)
+    ├── charts/                # Publication-grade frontier & memory-wall PNGs (generated from results/)
+    ├── scripts/               # Parameterized benchmark & charting scripts (no hardcoded paths/keys)
     └── results/               # Raw measured JSON & JSONL outputs
 ```
 

@@ -4,6 +4,8 @@ Chronological record of benchmark milestones, engine upgrades, and model evaluat
 
 ## 2026-12-26
 
+- **Added reproducible dark-theme charting pipeline ([`scripts/plot_frontier.py`](scripts/plot_frontier.py)) and embedded high-DPI frontier & memory-wall charts in `README.md`**
+  - Generates `charts/m2-ultra-coding-frontier.png`, `charts/m2-ultra-memory-wall.png`, and the 2-panel hero `charts/m2-ultra-frontier-overview.png` directly from `results/*.json`.
 - **Completed `EXP-006`: `Nemotron-Labs-Cascade-3`, `Hy4.1-flash` Engram SSD Offload, `oMLX 0.8.9` MoE Expert SSD Offload (`422B` & `552B`), `GPUStack Genie v0.9.0`, and `Qwen3.8-Flash-Next`**
   - **`nvidia/Nemotron-Labs-Cascade-3-30B-A3B` (`oQ8e`, `31.4 GiB` RAM):** Measured `99.1` codegen / `96.3` edit / `206.4` 4× tok/s (`TTLLRUCache` pass, `exit 0`). Full 194-task coding eval ran at `201.9` / `184.7` tok/s 4×, hitting `71.95%` HE (`118/164`, `44` truncations; `98.3%` non-truncated) and `50.0%` LCB (`15/30`, `14` truncations; `93.8%` non-truncated) due to greedy `temperature=0` reasoning loops.
   - **`tencent/Hy4.1-flash` (`Xylolabs/Hy4.1-flash-MLX-4bit`, 220B MoE):** Verified native `oMLX 0.8.9` Engram SSD offload (`122.7 GiB` disk → `86.1 GB` RAM), delivering `24.8` codegen / `24.6` edit / `52.3` 4× tok/s raw decode and passing `TTLLRUCache` (`23.9` tok/s, `exit 0`).
