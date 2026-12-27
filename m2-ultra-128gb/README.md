@@ -1,10 +1,26 @@
-# Apple M2 Ultra 128 GB Benchmarks
+# Apple M2 Ultra 128 GiB Benchmarks
 
-Benchmark results, model evaluations, and engine experiments on an **Apple M2 Ultra Mac Studio (60-core GPU, 128 GB Unified Memory, ~800 GB/s memory bandwidth, 8 TB NVMe SSD)**.
+Benchmark results, model evaluations, and engine experiments on an **Apple M2 Ultra Mac Studio (60-core GPU, 128 GiB Unified Memory, ~800 GB/s memory bandwidth, 8 TB NVMe SSD)**.
 
-![Apple M2 Ultra 128 GB — Local LLM Coding Frontier & 128 GB Memory-Wall Benchmarks](charts/m2-ultra-frontier-overview.png)
+## Quick Navigation (Humans & AI Agents)
 
-*High-DPI standalone panels (generated directly from `results/*.json` via [`scripts/plot_frontier.py`](scripts/plot_frontier.py)): [Coding Frontier](charts/m2-ultra-coding-frontier.png) · [128 GB Memory Wall](charts/m2-ultra-memory-wall.png)*
+- **Machine-readable index (AI agents):** [`leaderboard.json`](leaderboard.json) — complete coding accuracy, throughput, SSD-offload sweep, recommended stack, and Graveyard in one structured file.
+- **Standalone 16:9 charts:** [1. Coding Frontier](charts/m2-ultra-coding-frontier.png) · [2. Accuracy vs. Resident RAM](charts/m2-ultra-accuracy-vs-ram.png) · [3. 128 GiB Memory Wall](charts/m2-ultra-memory-wall.png) (generated via [`scripts/plot_frontier.py`](scripts/plot_frontier.py)).
+- **Docs & artifacts:** [Model Eval Matrix & Graveyard](MODEL_EVAL.md#graveyard--skipped--broken-checkpoints) · [Experiments (`EXP-001`–`EXP-007`)](EXPERIMENTS.md) · [Changelog](CHANGELOG.md) · [Raw `results/`](results/).
+
+## Visual Highlights
+
+**1. Coding Frontier — Accuracy vs. Wall-Clock Speed:** Compact ~`1.1K`-token reasoning lets `Muse-Glimmer-1.5` (4-bit `17.4 GiB`, `96.7%` LCB @ `4.34` tasks/min) nearly match `Qwen4-35B` (`58.1 GiB`, `90.0%` LCB @ `4.85` tasks/min) in real tasks/min; switching `Cascade-3` to NVIDIA's recommended `temp=1.0` lifts LCB from `50.0% → 76.7%`.
+
+![Coding Frontier: LiveCodeBench-30 Accuracy vs. Effective Tasks/Min](charts/m2-ultra-coding-frontier.png)
+
+**2. Accuracy vs. Resident RAM (GiB):** The `<32 GiB` co-residency sweet spot (`Muse-Glimmer-1.5` 4/6-bit + `Inkling-2-Mini 26B`) hits `86.7–96.7%` LCB with zero MLX quant degradation across `4→6→8-bit`, while NVMe SSD offload pulls `220B–552B` checkpoints back inside `86–93 GiB` RAM.
+
+![Accuracy vs. Resident RAM (GiB)](charts/m2-ultra-accuracy-vs-ram.png)
+
+**3. Breaking the 128 GiB Memory Wall (26B → 552B):** Tuned `oMLX 0.8.9` MoE Expert + Engram SSD offload streams `DeepSeek-V4.1-Flash 552B` (`393 GiB` → `93.3 GiB` RAM @ `40%` + MTP) at `15.3–18.8` tok/s, beating `ds4` on real Python coding at higher 2.5-bit Trellis precision.
+
+![Breaking the 128 GiB Memory Wall: Model Scale vs. Decode Speed](charts/m2-ultra-memory-wall.png)
 
 ## Hardware & Runtime Profile
 
@@ -68,9 +84,10 @@ Evaluated seven local coding candidates across **194 sandboxed Python coding tas
 
 ## Documents in This Profile
 
+- [`leaderboard.json`](leaderboard.json) — Machine-readable single-read benchmark & Graveyard index for AI agents and scripts.
 - [`MODEL_EVAL.md`](MODEL_EVAL.md) — Model evaluation matrix, memory-fit budgets, OpenEvals Local LLM Leaderboard cross-check, and [**Graveyard / Skipped & Broken Checkpoints**](MODEL_EVAL.md#graveyard--skipped--broken-checkpoints).
 - [`EXPERIMENTS.md`](EXPERIMENTS.md) — Detailed experiment plans, runbooks, and measured results (`EXP-001` through `EXP-007`).
 - [`CHANGELOG.md`](CHANGELOG.md) — Chronological lab milestone log.
-- [`charts/`](charts/) — Publication-grade PNGs (`m2-ultra-frontier-overview.png`, `m2-ultra-coding-frontier.png`, `m2-ultra-memory-wall.png`).
+- [`charts/`](charts/) — 3 standalone 16:9 PNGs (`m2-ultra-coding-frontier.png`, `m2-ultra-accuracy-vs-ram.png`, `m2-ultra-memory-wall.png`).
 - [`scripts/`](scripts/) — Parameterized, reproducible benchmark and charting scripts (`plot_frontier.py`, `eval_coding_suite.py`, `bench_omlx_chat.py`, `bench_ds4_streaming.py`).
 - [`results/`](results/) — Raw measured `.json` and `.jsonl` outputs.
