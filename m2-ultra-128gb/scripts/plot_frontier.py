@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Generate publication-grade dark-theme benchmark charts for Apple M2 Ultra 128 GiB.
+"""Generate publication-grade dark-theme benchmark charts and machine-readable leaderboard.
 
 Reads measured values directly from `m2-ultra-128gb/results/*.json` (no hardcoded
 stale benchmark numbers; all memory footprints standardized in binary GiB) and
-outputs three high-DPI PNGs into `m2-ultra-128gb/charts/`:
+outputs three standalone 16:9 high-DPI PNGs into `m2-ultra-128gb/charts/` plus a
+compact, agent-friendly `m2-ultra-128gb/leaderboard.json`:
   1. m2-ultra-coding-frontier.png   (LiveCodeBench-30 accuracy vs. effective tasks/min)
-  2. m2-ultra-memory-wall.png       (Model scale 26B->552B vs. decode tok/s across engines/offload)
-  3. m2-ultra-frontier-overview.png (Side-by-side 2-panel hero graphic for README & social)
+  2. m2-ultra-accuracy-vs-ram.png   (LiveCodeBench-30 accuracy vs. resident RAM in GiB)
+  3. m2-ultra-memory-wall.png       (Model scale 26B->552B vs. decode tok/s across engines/offload)
+  4. leaderboard.json               (Structured single-read index for humans & AI agents)
 
 Usage:
     python3 m2-ultra-128gb/scripts/plot_frontier.py
@@ -42,7 +44,7 @@ C_CYAN = "#38BDF8"      # Full-RAM oMLX 0.8.9
 C_EMERALD = "#34D399"   # MoE Expert SSD Offload (oMLX) / Pareto frontier
 C_VIOLET = "#A78BFA"    # Engram / PLE SSD Offload (oMLX)
 C_AMBER = "#F59E0B"     # GPUStack Genie v0.9.0 / Cascade-3 highlight
-C_ROSE = "#FB7185"      # DwarfStar ds4 (--ssd-streaming / resident)
+C_ROSE = "#FB7185"      # DwarfStar ds4 / 128 GiB wall
 C_PINK = "#F472B6"      # Inkling-2-Mini sleeper highlight
 
 SUBTITLE = "Apple M2 Ultra 128 GiB (60c GPU · ~800 GB/s · 8 TB NVMe) · oMLX 0.8.9 / Genie v0.9.0 / ds4 · Dec 2026"
@@ -50,59 +52,153 @@ FOOTER = "Source: LexGetDigital/local-llm-bench (generated directly from m2-ultr
 
 
 # ---------------------------------------------------------------------------
-# Non-benchmark model metadata (static facts; memory in binary GiB)
+# Static architectural & Graveyard metadata (facts not present in JSON runs)
 # ---------------------------------------------------------------------------
 CODING_EVAL_META: list[dict[str, Any]] = [
     {
         "file": "coding-eval-glimmer-4bit.json",
+        "repo": "Shiftedx/Muse-Glimmer-1.5-30B-QAD-INT4-Vision-MLX",
+        "family": "Muse-Glimmer-1.5-30B",
+        "quant": "4-bit QAD-INT4 + DFlash2",
         "short": "Glimmer-1.5 4-bit",
         "ram_gib": 17.4,  # 18,641,203,704 B / 1024^3
         "color": C_EMERALD,
         "pareto": True,
+        "sampling": "temp=0.0, top_p=1.0",
     },
     {
         "file": "coding-eval-glimmer-oq6e.json",
+        "repo": "seudonym/Muse-Glimmer-1.5-30B-oQ6e-MLX-6bit",
+        "family": "Muse-Glimmer-1.5-30B",
+        "quant": "6-bit oQ6e + DFlash2",
         "short": "Glimmer-1.5 6-bit",
         "ram_gib": 27.5,  # 29.57 GB decimal -> 27.5 GiB
         "color": C_EMERALD,
         "pareto": True,
+        "sampling": "temp=0.0, top_p=1.0",
     },
     {
         "file": "coding-eval-glimmer-oq8e.json",
+        "repo": "merge-pt/Muse-Glimmer-1.5-30B-oQ8e",
+        "family": "Muse-Glimmer-1.5-30B",
+        "quant": "8-bit oQ8e + DFlash2",
         "short": "Glimmer-1.5 8-bit",
         "ram_gib": 33.2,  # 35.68 GB decimal -> 33.2 GiB
         "color": C_CYAN,
         "pareto": False,
+        "sampling": "temp=0.0, top_p=1.0",
     },
     {
         "file": "coding-eval-qwen4-oq8e.json",
+        "repo": "mlx-community/Qwen4-35B-A3B-oQ8e-mtp",
+        "family": "Qwen4-35B-A3B",
+        "quant": "8-bit oQ8e + Native MTP",
         "short": "Qwen4-35B oQ8e",
         "ram_gib": 58.1,  # 62,349,685,200 B / 1024^3
         "color": C_CYAN,
         "pareto": True,
+        "sampling": "temp=0.0, top_p=1.0",
     },
     {
         "file": "coding-eval-inkling-2-mini-oq4e.json",
+        "repo": "mlx-community/Inkling-2-Mini-oQ4e-mtp",
+        "family": "Inkling-2-Mini",
+        "quant": "oQ4e + DSpark MTP",
         "short": "Inkling-2-Mini 26B",
         "ram_gib": 16.8,  # oMLX actual_size_formatted (GiB)
         "color": C_PINK,
         "pareto": False,
         "sampling_tag": "t=1.0",
+        "sampling": "temp=1.0, top_p=0.95",
     },
     {
         "file": "coding-eval-nemochonk-nano-oq4e.json",
+        "repo": "mlx-community/NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp",
+        "family": "NemoChonk-Nano-95B-A7B",
+        "quant": "oQ4e + Lightning MTP",
         "short": "NemoChonk-Nano 95B",
         "ram_gib": 54.8,  # oMLX actual_size_formatted (GiB)
         "color": C_VIOLET,
         "pareto": False,
+        "sampling": "temp=0.0, top_p=1.0",
     },
     {
         "file": "coding-eval-nemotron-cascade3-oq8e-t1.json",
+        "repo": "dsif2012/Nemotron-Labs-Cascade-3-30B-A3B-oQ8e",
+        "family": "Nemotron-Labs-Cascade-3-30B-A3B",
+        "quant": "8-bit oQ8e (raw)",
         "short": "Nemotron-Cascade-3 30B",
         "ram_gib": 31.4,  # 33,746,656,752 B / 1024^3
         "color": C_AMBER,
         "pareto": False,
         "sampling_tag": "t=1.0",
+        "sampling": "temp=1.0, top_p=0.95 (NVIDIA spec)",
+    },
+]
+
+GRAVEYARD_ENTRIES: list[dict[str, Any]] = [
+    {
+        "repo": "ziemkowski/Hy4.1-flash-oQ4e-mtp",
+        "size_gib": 123.5,
+        "status": "broken_deleted",
+        "runtimes_tested": ["oMLX 0.8.9", "Genie v0.9.0"],
+        "failure_mode": "oMLX 0.8.9 strict load rejects 17 unexpected language_model.dfly.logit_correction.* tensors even with mtp_enabled=False; Genie v0.9.0 rejects group_size=32 Engram quant (expected 64).",
+        "replacement": "Xylolabs/Hy4.1-flash-MLX-4bit",
+        "retest_trigger": "jundot/omlx#7000 (v0.8.10 DFly2.1 support)",
+    },
+    {
+        "repo": "Jundot/NemoChonk-Flash-422B-A24B-Preview-oQ3.5h-mtp",
+        "size_gib": 208.0,
+        "status": "broken_deleted",
+        "runtimes_tested": ["oMLX 0.8.9", "Genie v0.9.0"],
+        "failure_mode": "Trellis tq_words expert tensors unsupported by oMLX 0.8.9 mistral_large5 MoE offload (requires affine switch_mlp.w1.weight); Genie v0.9.0 rejects non-null text_config.linear_decay_lower_bound.",
+        "replacement": "mlx-community/NemoChonk-Flash-422B-A24B-Preview-oQ4e-mtp (oMLX) or antirez/mistral-5-flash-gguf (ds4)",
+        "retest_trigger": "draft jundot/omlx#6928 (Trellis expert streaming for mistral_large5)",
+    },
+    {
+        "repo": "ddalcu/Qwen3.8-Flash-Next-MLX-Serve-iQ-MLX-4.7bpw",
+        "size_gib": 65.3,
+        "status": "broken_deleted",
+        "runtimes_tested": ["oMLX 0.8.9"],
+        "failure_mode": "Load fails with Missing 128 parameters: language_model.model.layers.1.ple.ple_embedding.ngram_embedding.shards.{0..127}.weight.",
+        "replacement": "Jundot/Qwen3.8-Flash-Next-oQ4e-mtp",
+        "retest_trigger": "open jundot/omlx#6946 (fixes ngram_embedding.shards / #6908)",
+    },
+    {
+        "repo": "Sauhard74/GLM-5.3-Flash-sauhard-MLX",
+        "size_gib": 71.8,
+        "status": "broken_deleted",
+        "runtimes_tested": ["oMLX 0.8.9"],
+        "failure_mode": "Load fails with Received 406 parameters not in model (gate_up_proj, fbg_a_proj, qkv_conv.conv.weight incompatible with glm5_next layout).",
+        "replacement": None,
+        "retest_trigger": "Re-conversion to upstream mlx-vlm glm5_next tensor layout",
+    },
+    {
+        "repo": "zai-org/GLM-5.4",
+        "size_gib": 726.7,
+        "status": "skipped_watch",
+        "runtimes_tested": ["oMLX 0.8.9", "ds4 3ac9b79"],
+        "failure_mode": "Architecture glm_loop not yet implemented in oMLX 0.8.9 or ds4; 2.5-bit/4-bit MLX quants (221-399 GiB) exceed 128 GiB RAM without SSD expert offload.",
+        "replacement": None,
+        "retest_trigger": "glm_loop + MoE SSD offload support in oMLX, Genie, or ds4",
+    },
+    {
+        "repo": "inclusionAI/Ling-3.3-flash",
+        "size_gib": 527.8,
+        "status": "skipped_watch",
+        "runtimes_tested": ["oMLX 0.8.9"],
+        "failure_mode": "bailing_moe_v3_vl merged in jundot/omlx#6362, but Ling 3.3 fails on layer_group_size + CSA attention; 3/4-bit MLX quants (240-303 GiB) also require expert offload on 128 GiB.",
+        "replacement": None,
+        "retest_trigger": "open jundot/omlx#7096 (layer_group_size + CSA attention) + MoE SSD offload",
+    },
+    {
+        "repo": "LoyalAI/Loyal-Puli-1.5-30B",
+        "size_gib": 6.4,
+        "status": "skipped",
+        "runtimes_tested": ["pre-flight vetted"],
+        "failure_mode": "Ternary Muse-Glimmer-1.5 build; OpenEvals Index 17.1 (3.5 DeepSWE / 30.7 TB21) vs 75.3 for full Glimmer — severe quality collapse; CUDA/Triton focus.",
+        "replacement": "Muse-Glimmer-1.5-30B 4/6/8-bit MLX builds",
+        "retest_trigger": "None (superseded on 128 GiB)",
     },
 ]
 
@@ -121,21 +217,30 @@ def parse_gib(formatted: str) -> float:
 def _summarize_eval(meta: dict[str, Any], d: dict[str, Any]) -> dict[str, Any]:
     he = d["benchmarks"]["humaneval"]
     lcb = d["benchmarks"]["livecodebench"]
-    nt = [t for t in lcb["tasks"] if t["finish_reason"] != "length"]
-    nt_ok = sum(1 for t in nt if t["passed"])
+    nt_lcb = [t for t in lcb["tasks"] if t["finish_reason"] != "length"]
+    nt_lcb_ok = sum(1 for t in nt_lcb if t["passed"])
+    nt_he = [t for t in he["tasks"] if t["finish_reason"] != "length"]
+    nt_he_ok = sum(1 for t in nt_he if t["passed"])
     eff_tpm = 60.0 * lcb["total"] / lcb["wall_s"]
     return {
         **meta,
         "he_pct": float(he["accuracy_pct"]),
+        "he_passed": int(he["passed"]),
+        "he_total": int(he["total"]),
+        "he_trunc": int(he["truncated_count"]),
+        "he_nt_pct": round((100.0 * nt_he_ok / len(nt_he)) if nt_he else 0.0, 1),
+        "he_agg_tps": float(he["agg_throughput_tps"]),
         "lcb_pct": float(lcb["accuracy_pct"]),
         "lcb_passed": int(lcb["passed"]),
         "lcb_total": int(lcb["total"]),
         "lcb_trunc": int(lcb["truncated_count"]),
-        "lcb_nt_pct": (100.0 * nt_ok / len(nt)) if nt else 0.0,
-        "lcb_nt_ok": nt_ok,
-        "lcb_nt_total": len(nt),
+        "lcb_nt_pct": round((100.0 * nt_lcb_ok / len(nt_lcb)) if nt_lcb else 0.0, 1),
+        "lcb_nt_ok": nt_lcb_ok,
+        "lcb_nt_total": len(nt_lcb),
         "lcb_agg_tps": float(lcb["agg_throughput_tps"]),
         "lcb_mean_tok": float(lcb["mean_tokens_per_task"]),
+        "lcb_wall_s": float(lcb["wall_s"]),
+        "lcb_by_difficulty": lcb.get("by_difficulty", {}),
         "eff_tpm": eff_tpm,
     }
 
@@ -143,7 +248,17 @@ def _summarize_eval(meta: dict[str, Any], d: dict[str, Any]) -> dict[str, Any]:
 def load_coding_frontier_data(results_dir: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     rows = [_summarize_eval(meta, load_json(results_dir, meta["file"])) for meta in CODING_EVAL_META]
     cascade_greedy = _summarize_eval(
-        {"short": "Cascade-3 greedy", "ram_gib": 31.4, "color": C_AMBER, "pareto": False},
+        {
+            "file": "coding-eval-nemotron-cascade3-oq8e.json",
+            "repo": "dsif2012/Nemotron-Labs-Cascade-3-30B-A3B-oQ8e",
+            "family": "Nemotron-Labs-Cascade-3-30B-A3B",
+            "quant": "8-bit oQ8e (greedy off-spec)",
+            "short": "Cascade-3 greedy",
+            "ram_gib": 31.4,
+            "color": C_AMBER,
+            "pareto": False,
+            "sampling": "temp=0.0, top_p=1.0 (off-spec)",
+        },
         load_json(results_dir, "coding-eval-nemotron-cascade3-oq8e.json"),
     )
     return rows, cascade_greedy
@@ -165,7 +280,6 @@ def load_memory_wall_data(results_dir: Path) -> list[dict[str, Any]]:
     ds41_ds4 = load_json(results_dir, "ds4-deepseek-v4.1-flash-1214.json")
     sweep = load_json(results_dir, "omlx-0.8.9-moe-offload-sweep.json")
 
-    # Tuned sweet-spot entries from EXP-007 sweep (0.40 DeepSeek, 0.34 NemoChonk-Flash)
     ds41_tuned = next(x for x in sweep["deepseek_v41"] if x.get("resident_fraction") == 0.40)
     nc422_tuned = next(x for x in sweep["nemochonk_flash_422b"] if x.get("resident_fraction") == 0.34)
 
@@ -188,132 +302,175 @@ def load_memory_wall_data(results_dir: Path) -> list[dict[str, Any]]:
     glimmer8_gib = glimmer_8["solo_actual_gb"] * 1e9 / (1024**3)
 
     return [
-        # --- Full-RAM oMLX 0.8.9 ---
         {
             "name": "Inkling-2-Mini 26B (+MTP)",
+            "engine": "oMLX 0.8.9",
             "params_b": 26.4,
             "x_plot": 24.5,
+            "ram_gib": round(parse_gib(inkling["omlx_info"]["actual_size_formatted"]), 1),
             "single_tps": float(inkling["single_codegen_median_tps"]),
+            "edit_tps": float(inkling["single_code_edit_median_tps"]),
             "batch4_tps": float(inkling["concurrent_mean_agg_gen"]),
             "ram_label": f"{parse_gib(inkling['omlx_info']['actual_size_formatted']):.1f} GiB",
             "category": "full_ram",
         },
         {
             "name": "Muse-Glimmer-1.5 8-bit (+DFlash2)",
+            "engine": "oMLX 0.8.9",
             "params_b": 30.0,
             "x_plot": 27.2,
+            "ram_gib": round(glimmer8_gib, 1),
             "single_tps": float(glimmer_8["solo_http_medians"]["code"]),
+            "edit_tps": float(glimmer_8["solo_http_medians"]["json"]),
             "batch4_tps": float(glimmer_8_eval["benchmarks"]["livecodebench"]["agg_throughput_tps"]),
             "ram_label": f"{glimmer8_gib:.1f} GiB",
             "category": "full_ram",
         },
         {
             "name": "Nemotron-Cascade-3 30B (oQ8e)",
+            "engine": "oMLX 0.8.9",
             "params_b": 30.0,
             "x_plot": 29.8,
+            "ram_gib": 31.4,
             "single_tps": float(cascade["single_codegen_median_tps"]),
+            "edit_tps": float(cascade["single_code_edit_median_tps"]),
             "batch4_tps": float(cascade["concurrent_mean_agg_gen"]),
             "ram_label": "31.4 GiB",
             "category": "full_ram",
         },
         {
             "name": "Muse-Glimmer-1.5 4-bit (+DFlash2)",
+            "engine": "oMLX 0.8.9",
             "params_b": 30.0,
             "x_plot": 31.8,
+            "ram_gib": round(glimmer4_gib, 1),
             "single_tps": float(qwen4_ab["muse_glimmer_089"]["medians"]["code"]),
+            "edit_tps": float(qwen4_ab["muse_glimmer_089"]["medians"]["json"]),
             "batch4_tps": float(glimmer_4_eval["benchmarks"]["livecodebench"]["agg_throughput_tps"]),
             "ram_label": f"{glimmer4_gib:.1f} GiB",
             "category": "full_ram",
         },
         {
             "name": "Qwen4-35B-A3B (oQ8e + MTP)",
+            "engine": "oMLX 0.8.9",
             "params_b": 35.0,
             "x_plot": 36.5,
+            "ram_gib": round(qwen4_gib, 1),
             "single_tps": float(qwen4_ab["native_mtp"]["single_codegen_median_tps"]),
+            "edit_tps": float(qwen4_ab["native_mtp"]["single_code_edit_median_tps"]),
             "batch4_tps": float(qwen4_ab["native_mtp"]["concurrent4_mean_agg_gen"]),
             "ram_label": f"{qwen4_gib:.1f} GiB",
             "category": "full_ram",
         },
         {
             "name": "NemoChonk-Nano 95B (oMLX)",
+            "engine": "oMLX 0.8.9",
             "params_b": 95.0,
             "x_plot": 94.0,
+            "ram_gib": round(parse_gib(nano_omlx["actual_size_formatted"]), 1),
             "single_tps": float(nano_omlx["single_codegen_median_tps"]),
+            "edit_tps": float(nano_omlx["single_code_edit_median_tps"]),
             "batch4_tps": float(nano_omlx["concurrent4_mean_agg_gen"]),
             "ram_label": f"{parse_gib(nano_omlx['actual_size_formatted']):.1f} GiB",
             "category": "full_ram",
         },
-        # --- Runtime Showdown on NemoChonk-Nano 95B ---
         {
             "name": "Genie v0.9.0 (95B MLX)",
+            "engine": "GPUStack Genie v0.9.0",
             "params_b": 95.0,
             "x_plot": 108.0,
+            "ram_gib": 53.1,
             "single_tps": float(nano_genie["single_codegen_median_tps"]),
+            "edit_tps": float(nano_genie["single_code_edit_median_tps"]),
             "batch4_tps": float(nano_genie["concurrent_mean_agg_gen"]),
             "ram_label": "53.1 GiB",
             "category": "genie",
         },
         {
             "name": "ds4 (95B MXFP4)",
+            "engine": "ds4 3ac9b79",
             "params_b": 95.0,
             "x_plot": 94.0,
-            "single_tps": 60.4,  # EXP-002 Part 1 measured ds4 --mtp baseline
+            "ram_gib": 52.6,
+            "single_tps": 60.4,
+            "edit_tps": 63.0,
             "batch4_tps": None,
             "ram_label": "52.6 GiB",
             "category": "ds4",
         },
-        # --- Engram / PLE SSD Offload (oMLX 0.8.9) ---
         {
             "name": "Qwen3.8-Flash-Next 80B (PLE SSD)",
+            "engine": "oMLX 0.8.9",
             "params_b": 80.0,
             "x_plot": 75.0,
+            "ram_gib": round(parse_gib(q38["omlx_info"]["actual_size_formatted"]), 1),
             "single_tps": float(q38["single_codegen_median_tps"]),
+            "edit_tps": float(q38["single_code_edit_median_tps"]),
             "batch4_tps": float(q38["concurrent_mean_agg_gen"]),
             "ram_label": f"{parse_gib(q38['omlx_info']['actual_size_formatted']):.1f} GiB",
             "category": "engram_ssd",
         },
         {
             "name": "Hy4.1-flash 220B (Engram SSD · no drafter)",
+            "engine": "oMLX 0.8.9",
             "params_b": 220.0,
             "x_plot": 220.0,
+            "ram_gib": round(parse_gib(hy41["omlx_info"]["actual_size_formatted"]), 1),
+            "disk_gib": 122.7,
             "single_tps": float(hy41["single_codegen_median_tps"]),
+            "edit_tps": float(hy41["single_code_edit_median_tps"]),
             "batch4_tps": float(hy41["concurrent_mean_agg_gen"]),
             "ram_label": f"123 → {parse_gib(hy41['omlx_info']['actual_size_formatted']):.1f} GiB",
             "category": "engram_ssd",
         },
-        # --- Oversized MoE Expert SSD Offload (>128 GiB Wall) ---
         {
             "name": "NemoChonk-Flash 422B (ds4 Q2)",
+            "engine": "ds4 3ac9b79",
             "params_b": 422.0,
             "x_plot": 405.0,
+            "ram_gib": 97.7,
+            "disk_gib": 147.4,
             "single_tps": flash422_ds4_tps,
+            "edit_tps": None,
             "batch4_tps": None,
             "ram_label": "147 → 97.7 GiB",
             "category": "ds4",
         },
         {
             "name": "NemoChonk-Flash 422B (oMLX 34%)",
+            "engine": "oMLX 0.8.9",
             "params_b": 422.0,
             "x_plot": 442.0,
+            "ram_gib": round(float(nc422_tuned["actual_gib"]), 1),
+            "disk_gib": 226.2,
             "single_tps": float(nc422_tuned["single_codegen_median_tps"]),
+            "edit_tps": float(nc422_tuned["single_code_edit_median_tps"]),
             "batch4_tps": float(nc422_tuned["concurrent_4x"]["agg_tps_gen"]),
             "ram_label": f"226 → {nc422_tuned['actual_gib']:.1f} GiB",
             "category": "moe_ssd",
         },
         {
             "name": "DeepSeek-V4.1 552B (ds4 Q2)",
+            "engine": "ds4 3ac9b79",
             "params_b": 552.0,
             "x_plot": 535.0,
+            "ram_gib": 97.9,
+            "disk_gib": 340.6,
             "single_tps": ds41_ds4_tps,
+            "edit_tps": None,
             "batch4_tps": None,
             "ram_label": "341 → 97.9 GiB",
             "category": "ds4",
         },
         {
             "name": "DeepSeek-V4.1 552B (oMLX 40%+MTP)",
+            "engine": "oMLX 0.8.9",
             "params_b": 552.0,
             "x_plot": 572.0,
+            "ram_gib": round(float(ds41_tuned["actual_gib"]), 1),
+            "disk_gib": 392.9,
             "single_tps": float(ds41_tuned["single_codegen_median_tps"]),
+            "edit_tps": float(ds41_tuned["single_code_edit_median_tps"]),
             "batch4_tps": float(ds41_tuned["quality_check"]["gen_tps"]),
             "batch4_is_longcode": True,
             "ram_label": f"393 → {ds41_tuned['actual_gib']:.1f} GiB",
@@ -323,13 +480,12 @@ def load_memory_wall_data(results_dir: Path) -> list[dict[str, Any]]:
 
 
 # ---------------------------------------------------------------------------
-# Panel 1 Renderer: The Real Coding Frontier (LiveCodeBench-30)
+# Panel 1: The Real Coding Frontier (Accuracy vs. Effective Tasks/Min)
 # ---------------------------------------------------------------------------
 def draw_coding_frontier(
     ax: plt.Axes,
     rows: list[dict[str, Any]],
     cascade_greedy: dict[str, Any],
-    compact: bool = False,
 ) -> None:
     ax.set_facecolor(BG_AX)
     for spine in ("top", "right"):
@@ -341,7 +497,6 @@ def draw_coding_frontier(
     ax.grid(True, which="major", color=GRID_COLOR, linewidth=0.7, alpha=0.65, linestyle="--")
     ax.set_axisbelow(True)
 
-    # Shaded Pareto frontier
     by_short = {r["short"]: r for r in rows}
     g6 = by_short["Glimmer-1.5 6-bit"]
     g4 = by_short["Glimmer-1.5 4-bit"]
@@ -356,13 +511,12 @@ def draw_coding_frontier(
         98.3,
         "PARETO FRONTIER (Accuracy × Wall-Clock Speed)",
         color=C_EMERALD,
-        fontsize=8.1 if compact else 8.9,
+        fontsize=8.9,
         fontweight="bold",
         alpha=0.92,
     )
 
-    # Plot Cascade-3 greedy off-spec ghost point + dashed arrow -> NVIDIA spec (temp=1.0, top_p=0.95)
-    scale = 11.2 if compact else 14.0
+    scale = 14.0
     cas = by_short["Nemotron-Cascade-3 30B"]
     ax.scatter(
         [cascade_greedy["eff_tpm"]],
@@ -386,13 +540,12 @@ def draw_coding_frontier(
         cascade_greedy["lcb_pct"],
         f"Cascade-3 greedy (off-spec t=0)\n{cascade_greedy['lcb_pct']:.1f}% ({cascade_greedy['lcb_trunc']}/30 trunc)",
         color=C_AMBER,
-        fontsize=7.1 if compact else 7.8,
+        fontsize=7.8,
         va="center",
         ha="left",
         fontweight="bold",
     )
 
-    # Plot all 7 primary models as GiB-scaled bubbles
     for r in rows:
         ax.scatter(
             [r["eff_tpm"]],
@@ -405,7 +558,6 @@ def draw_coding_frontier(
             zorder=5,
         )
 
-    # Collision-free explicit badge coordinates
     label_specs = {
         "Glimmer-1.5 6-bit":       dict(xytext=(2.60, 92.6), ha="center"),
         "Glimmer-1.5 4-bit":       dict(xytext=(4.32, 85.2), ha="center"),
@@ -416,7 +568,6 @@ def draw_coding_frontier(
         "Nemotron-Cascade-3 30B":  dict(xytext=(1.88, 60.5), ha="left"),
     }
 
-    fs_sub = 7.1 if compact else 7.9
     for r in rows:
         spec = label_specs[r["short"]]
         tx, ty = spec["xytext"]
@@ -431,62 +582,40 @@ def draw_coding_frontier(
             xytext=(tx, ty),
             ha=spec["ha"],
             va="center",
-            fontsize=fs_sub,
+            fontsize=7.9,
             color=TEXT_PRIMARY,
             linespacing=1.22,
-            bbox=dict(
-                boxstyle="round,pad=0.32",
-                facecolor=BG_CARD,
-                edgecolor=r["color"],
-                linewidth=1.0,
-                alpha=0.92,
-            ),
-            arrowprops=dict(
-                arrowstyle="-",
-                color=r["color"],
-                lw=1.0,
-                alpha=0.75,
-                shrinkA=3,
-                shrinkB=7,
-            ),
+            bbox=dict(boxstyle="round,pad=0.32", facecolor=BG_CARD, edgecolor=r["color"], linewidth=1.0, alpha=0.92),
+            arrowprops=dict(arrowstyle="-", color=r["color"], lw=1.0, alpha=0.75, shrinkA=3, shrinkB=7),
             zorder=7,
         )
 
-    # Dual-residency callout box in open bottom-right quadrant
-    callout_text = (
-        "0-EVICTION DUAL RESIDENCY VERIFIED\n"
-        "Qwen4-35B (58.1 GiB) + Glimmer-1.5 6-bit (27.5 GiB)\n"
-        "= 85.2 / 128 GiB · 0 evictions · 0 MiB swap · 24% RAM free"
-    )
     ax.text(
         0.975,
         0.042,
-        callout_text,
+        (
+            "0-EVICTION DUAL RESIDENCY VERIFIED\n"
+            "Qwen4-35B (58.1 GiB) + Glimmer-1.5 6-bit (27.5 GiB)\n"
+            "= 85.2 / 128 GiB · 0 evictions · 0 MiB swap · 24% RAM free"
+        ),
         transform=ax.transAxes,
         ha="right",
         va="bottom",
-        fontsize=7.3 if compact else 8.1,
+        fontsize=8.1,
         color=TEXT_PRIMARY,
         linespacing=1.32,
-        bbox=dict(
-            boxstyle="round,pad=0.48",
-            facecolor="#10253A",
-            edgecolor=C_CYAN,
-            linewidth=1.3,
-            alpha=0.95,
-        ),
+        bbox=dict(boxstyle="round,pad=0.48", facecolor="#10253A", edgecolor=C_CYAN, linewidth=1.3, alpha=0.95),
         zorder=8,
     )
 
-    # Bubble-size RAM legend in open bottom-center space
-    legend_x = 0.41 if compact else 0.44
+    legend_x = 0.44
     ax.text(
         legend_x + 0.085,
         0.215,
         "Bubble Area = Resident RAM",
         transform=ax.transAxes,
         ha="center",
-        fontsize=7.2 if compact else 7.9,
+        fontsize=7.9,
         color=TEXT_SECONDARY,
         fontweight="bold",
     )
@@ -502,45 +631,237 @@ def draw_coding_frontier(
             linewidths=1.1,
             zorder=6,
         )
-        ax.text(
-            lx,
-            0.050,
-            lbl,
-            transform=ax.transAxes,
-            ha="center",
-            fontsize=6.9 if compact else 7.6,
-            color=TEXT_SECONDARY,
-        )
+        ax.text(lx, 0.050, lbl, transform=ax.transAxes, ha="center", fontsize=7.6, color=TEXT_SECONDARY)
 
     ax.set_xlim(0.55, 5.45)
     ax.set_ylim(42.0, 102.5)
-    ax.set_xlabel(
-        "Effective Throughput (LiveCodeBench Tasks / Min @ 4× Concurrency  →  Faster)",
-        color=TEXT_PRIMARY,
-        fontsize=9.1 if compact else 10.1,
-        fontweight="bold",
-        labelpad=8,
-    )
-    ax.set_ylabel(
-        "LiveCodeBench-30 Pass@1 Accuracy (%)",
-        color=TEXT_PRIMARY,
-        fontsize=9.1 if compact else 10.1,
-        fontweight="bold",
-        labelpad=8,
-    )
-    ax.tick_params(colors=TEXT_SECONDARY, labelsize=8.4 if compact else 9.1)
-    ax.set_title(
-        "The Real Coding Frontier: Accuracy vs. Wall-Clock Tasks/Min",
-        color=TEXT_PRIMARY,
-        fontsize=11.4 if compact else 13.4,
-        fontweight="bold",
-        loc="left",
-        pad=10,
-    )
+    ax.set_xlabel("Effective Throughput (LiveCodeBench Tasks / Min @ 4× Concurrency  →  Faster)", color=TEXT_PRIMARY, fontsize=10.1, fontweight="bold", labelpad=8)
+    ax.set_ylabel("LiveCodeBench-30 Pass@1 Accuracy (%)", color=TEXT_PRIMARY, fontsize=10.1, fontweight="bold", labelpad=8)
+    ax.tick_params(colors=TEXT_SECONDARY, labelsize=9.1)
+    ax.set_title("The Real Coding Frontier: Accuracy vs. Wall-Clock Tasks/Min", color=TEXT_PRIMARY, fontsize=13.4, fontweight="bold", loc="left", pad=10)
 
 
 # ---------------------------------------------------------------------------
-# Panel 2 Renderer: Breaking the 128 GiB Memory Wall (26B -> 552B)
+# Panel 2 (NEW): Accuracy vs. Resident RAM (GiB) — OpenEvals-inspired
+# ---------------------------------------------------------------------------
+def draw_accuracy_vs_ram(
+    ax: plt.Axes,
+    rows: list[dict[str, Any]],
+    cascade_greedy: dict[str, Any],
+    wall_points: list[dict[str, Any]],
+) -> None:
+    ax.set_facecolor(BG_AX)
+    for spine in ("top", "right"):
+        ax.spines[spine].set_visible(False)
+    for spine in ("left", "bottom"):
+        ax.spines[spine].set_color(SPINE_COLOR)
+        ax.spines[spine].set_linewidth(1.1)
+
+    ax.set_xscale("log")
+    ax.grid(True, which="major", color=GRID_COLOR, linewidth=0.7, alpha=0.65, linestyle="--")
+    ax.grid(True, which="minor", color=GRID_COLOR, linewidth=0.35, alpha=0.28, linestyle=":")
+    ax.set_axisbelow(True)
+
+    # Shaded top-left "<32 GiB Co-Residency Sweet Spot" quadrant
+    ax.axvspan(12.0, 32.0, ymin=(80.0 - 42.0) / (104.5 - 42.0), ymax=1.0, color=C_EMERALD, alpha=0.08, zorder=0)
+    ax.axvline(32.0, color=C_EMERALD, linewidth=1.2, linestyle=":", alpha=0.55, zorder=1)
+    ax.text(
+        12.5,
+        103.4,
+        "<32 GiB CO-RESIDENCY SWEET SPOT\n(0-eviction partner for Qwen4-35B)",
+        color=C_EMERALD,
+        fontsize=8.2,
+        fontweight="bold",
+        va="top",
+        ha="left",
+        linespacing=1.22,
+        zorder=6,
+    )
+
+    # Vertical reference lines: 112 GiB GPU Wired Limit & 128 GiB Unified Memory
+    ax.axvline(112.0, color=C_AMBER, linewidth=1.6, linestyle="--", alpha=0.82, zorder=2)
+    ax.text(
+        109.5,
+        102.5,
+        "112 GiB GPU\nWired Limit",
+        color=C_AMBER,
+        fontsize=7.9,
+        fontweight="bold",
+        va="top",
+        ha="right",
+        zorder=6,
+    )
+    ax.axvline(128.0, color=C_ROSE, linewidth=1.8, linestyle="--", alpha=0.88, zorder=2)
+    ax.text(
+        130.5,
+        102.5,
+        "128 GiB\nUnified RAM",
+        color=C_ROSE,
+        fontsize=7.9,
+        fontweight="bold",
+        va="top",
+        ha="left",
+        zorder=6,
+    )
+
+    by_short = {r["short"]: r for r in rows}
+    ink = by_short["Inkling-2-Mini 26B"]
+    g4 = by_short["Glimmer-1.5 4-bit"]
+    g6 = by_short["Glimmer-1.5 6-bit"]
+    g8 = by_short["Glimmer-1.5 8-bit"]
+    cas = by_short["Nemotron-Cascade-3 30B"]
+
+    # Dashed Pareto frontier (lower RAM & higher accuracy = top-left!)
+    pareto_x = [ink["ram_gib"], g4["ram_gib"], 112.0]
+    pareto_y = [ink["lcb_pct"], g4["lcb_pct"], g4["lcb_pct"]]
+    ax.plot(pareto_x, pareto_y, color=C_EMERALD, linewidth=2.1, linestyle="--", alpha=0.85, zorder=2, label="Accuracy-vs-RAM Pareto frontier")
+
+    # Dashed per-family quant curve across Muse-Glimmer-1.5 (4-bit -> 6-bit -> 8-bit)
+    qx = [g4["ram_gib"], g6["ram_gib"], g8["ram_gib"]]
+    qy = [g4["lcb_pct"], g6["lcb_pct"], g8["lcb_pct"]]
+    ax.plot(qx, qy, color=C_CYAN, linewidth=2.4, linestyle="-", alpha=0.9, zorder=3, label="Muse-Glimmer-1.5 quant curve (4 → 6 → 8-bit)")
+
+    # Cascade-3 greedy off-spec ghost point + upward arrow to t=1.0
+    ax.scatter(
+        [cascade_greedy["ram_gib"]],
+        [cascade_greedy["lcb_pct"]],
+        s=220,
+        facecolors="none",
+        edgecolors=C_AMBER,
+        linewidths=1.8,
+        linestyle="--",
+        zorder=4,
+    )
+    ax.annotate(
+        "",
+        xy=(cas["ram_gib"], cas["lcb_pct"] - 2.0),
+        xytext=(cascade_greedy["ram_gib"], cascade_greedy["lcb_pct"] + 2.2),
+        arrowprops=dict(arrowstyle="->", color=C_AMBER, lw=1.6, ls="--", alpha=0.88),
+        zorder=3,
+    )
+    ax.text(
+        cascade_greedy["ram_gib"] * 1.07,
+        cascade_greedy["lcb_pct"],
+        f"Cascade-3 greedy (off-spec t=0)\n{cascade_greedy['lcb_pct']:.1f}% ({cascade_greedy['lcb_trunc']}/30 trunc)",
+        color=C_AMBER,
+        fontsize=7.8,
+        va="center",
+        ha="left",
+        fontweight="bold",
+    )
+
+    # Plot all 7 models (bubble size scaled by 4x LCB tok/s for an extra speed dimension!)
+    for r in rows:
+        ms = 120 + r["lcb_agg_tps"] * 1.65
+        ax.scatter(
+            [r["ram_gib"]],
+            [r["lcb_pct"]],
+            s=ms,
+            color=r["color"],
+            alpha=0.88,
+            edgecolors=TEXT_PRIMARY,
+            linewidths=1.4 if r["pareto"] else 1.0,
+            zorder=5,
+        )
+
+    # Collision-free explicit badge placements (in log-GiB data coords)
+    label_specs = {
+        "Inkling-2-Mini 26B":      dict(xytext=(12.6, 71.0), ha="left"),
+        "Glimmer-1.5 4-bit":       dict(xytext=(21.2, 87.0), ha="center"),
+        "Glimmer-1.5 6-bit":       dict(xytext=(46.0, 100.2), ha="center"),
+        "Glimmer-1.5 8-bit":       dict(xytext=(39.0, 86.2), ha="center"),
+        "Qwen4-35B oQ8e":          dict(xytext=(69.0, 93.8), ha="left"),
+        "NemoChonk-Nano 95B":      dict(xytext=(66.0, 79.0), ha="left"),
+        "Nemotron-Cascade-3 30B":  dict(xytext=(36.0, 69.5), ha="left"),
+    }
+
+    for r in rows:
+        spec = label_specs[r["short"]]
+        tx, ty = spec["xytext"]
+        tag = f" ({r['sampling_tag']})" if r.get("sampling_tag") else ""
+        detail = (
+            f"{r['lcb_pct']:.1f}% LCB · {r['ram_gib']:.1f} GiB\n"
+            f"{r['he_pct']:.1f}% HE · {r['lcb_agg_tps']:.0f} tok/s (4×)"
+        )
+        ax.annotate(
+            f"{r['short']}{tag}\n{detail}",
+            xy=(r["ram_gib"], r["lcb_pct"]),
+            xytext=(tx, ty),
+            ha=spec["ha"],
+            va="center",
+            fontsize=7.8,
+            color=TEXT_PRIMARY,
+            linespacing=1.22,
+            bbox=dict(boxstyle="round,pad=0.30", facecolor=BG_CARD, edgecolor=r["color"], linewidth=1.0, alpha=0.92),
+            arrowprops=dict(arrowstyle="-", color=r["color"], lw=1.0, alpha=0.75, shrinkA=3, shrinkB=7),
+            zorder=7,
+        )
+
+    # NVMe SSD-Offload callout box showing how 220B-552B checkpoints bend back left to 86-93 GiB
+    by_name = {p["name"]: p for p in wall_points}
+    hy = by_name["Hy4.1-flash 220B (Engram SSD · no drafter)"]
+    nc = by_name["NemoChonk-Flash 422B (oMLX 34%)"]
+    ds = by_name["DeepSeek-V4.1 552B (oMLX 40%+MTP)"]
+
+    offload_box = (
+        "NVMe SSD OFFLOAD BENDS THE 128 GiB WALL\n"
+        "220B–552B models (123–393 GiB disk) load at 86–93 GiB RAM:\n"
+        f"• Hy4.1-flash 220B (Engram): {hy['ram_gib']:.1f} GiB · {hy['single_tps']:.1f} tok/s (no drafter)\n"
+        f"• NemoChonk-Flash 422B (34%): {nc['ram_gib']:.1f} GiB · {nc['single_tps']:.1f} tok/s ({nc['batch4_tps']:.1f} 4×)\n"
+        f"• DeepSeek-V4.1 552B (40%+MTP): {ds['ram_gib']:.1f} GiB · {ds['single_tps']:.1f}–{ds['batch4_tps']:.1f} tok/s"
+    )
+    ax.text(
+        0.968,
+        0.045,
+        offload_box,
+        transform=ax.transAxes,
+        ha="right",
+        va="bottom",
+        fontsize=7.6,
+        color=TEXT_PRIMARY,
+        linespacing=1.32,
+        bbox=dict(boxstyle="round,pad=0.46", facecolor="#171636", edgecolor=C_VIOLET, linewidth=1.25, alpha=0.95),
+        zorder=8,
+    )
+
+    # Subtle bottom-axis markers at 86.1, 88.1, 93.3 GiB showing resident offload positions
+    for x_off, col in [(hy["ram_gib"], C_VIOLET), (nc["ram_gib"], C_EMERALD), (ds["ram_gib"], C_EMERALD)]:
+        ax.plot([x_off], [43.2], marker="^", markersize=7.5, color=col, markeredgecolor=TEXT_PRIMARY, markeredgewidth=0.7, zorder=6)
+
+    # Compact legend in bottom-left open space
+    handles = [
+        Line2D([0], [0], color=C_EMERALD, lw=2.1, ls="--", label="Accuracy-vs-RAM Pareto frontier"),
+        Line2D([0], [0], color=C_CYAN, lw=2.4, ls="-", label="Muse-Glimmer-1.5 quant curve (4→6→8-bit: zero degradation)"),
+        Line2D([0], [0], marker="o", color="none", markerfacecolor=TEXT_SECONDARY, markeredgecolor=TEXT_PRIMARY,
+               markersize=7.5, label="Bubble area ∝ 4× eval decode speed (tok/s)"),
+        Line2D([0], [0], marker="^", color="none", markerfacecolor=C_VIOLET, markeredgecolor=TEXT_PRIMARY,
+               markersize=7.0, label="▲ Bottom markers: NVMe-offloaded 220B–552B RAM fit"),
+    ]
+    ax.legend(
+        handles=handles,
+        loc="lower left",
+        frameon=True,
+        facecolor=BG_CARD,
+        edgecolor=SPINE_COLOR,
+        fontsize=7.5,
+        labelcolor=TEXT_PRIMARY,
+        borderpad=0.5,
+        labelspacing=0.36,
+    )
+
+    ax.set_xlim(12.0, 152.0)
+    ax.set_ylim(42.0, 104.5)
+    ax.set_xticks([16, 24, 32, 48, 64, 96, 112, 128])
+    ax.set_xticklabels(["16 GiB", "24 GiB", "32 GiB", "48 GiB", "64 GiB", "96 GiB", "112", "128"])
+    ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+    ax.tick_params(colors=TEXT_SECONDARY, labelsize=9.0)
+    ax.set_xlabel("Resident Unified Memory Footprint (GiB, Log Scale  ←  Smaller / Easier to Co-Reside)", color=TEXT_PRIMARY, fontsize=10.1, fontweight="bold", labelpad=8)
+    ax.set_ylabel("LiveCodeBench-30 Pass@1 Accuracy (%)", color=TEXT_PRIMARY, fontsize=10.1, fontweight="bold", labelpad=8)
+    ax.set_title("Accuracy vs. Resident RAM: Co-Residency Sweet Spot & Quant Parity", color=TEXT_PRIMARY, fontsize=13.4, fontweight="bold", loc="left", pad=10)
+
+
+# ---------------------------------------------------------------------------
+# Panel 3: Breaking the 128 GiB Memory Wall (26B -> 552B)
 # ---------------------------------------------------------------------------
 CAT_STYLE = {
     "full_ram":   dict(color=C_CYAN,    marker="o", label="Full-RAM Resident (oMLX 0.8.9)"),
@@ -551,7 +872,7 @@ CAT_STYLE = {
 }
 
 
-def draw_memory_wall(ax: plt.Axes, points: list[dict[str, Any]], compact: bool = False) -> None:
+def draw_memory_wall(ax: plt.Axes, points: list[dict[str, Any]]) -> None:
     ax.set_facecolor(BG_AX)
     for spine in ("top", "right"):
         ax.spines[spine].set_visible(False)
@@ -565,7 +886,6 @@ def draw_memory_wall(ax: plt.Axes, points: list[dict[str, Any]], compact: bool =
     ax.grid(True, which="minor", color=GRID_COLOR, linewidth=0.35, alpha=0.3, linestyle=":")
     ax.set_axisbelow(True)
 
-    # Shaded >128 GiB NVMe SSD-Offload Zone
     wall_x = 158.0
     ax.axvspan(wall_x, 920.0, color="#1E1B4B", alpha=0.34, zorder=0)
     ax.axvline(wall_x, color=C_ROSE, linewidth=1.8, linestyle="--", alpha=0.85, zorder=2)
@@ -574,7 +894,7 @@ def draw_memory_wall(ax: plt.Axes, points: list[dict[str, Any]], compact: bool =
         320.0,
         "128 GiB UNIFIED MEMORY WALL\nNVMe SSD-Offload Zone (>128 GiB checkpoints)",
         color=C_ROSE,
-        fontsize=7.6 if compact else 8.5,
+        fontsize=8.5,
         fontweight="bold",
         va="top",
         ha="left",
@@ -582,40 +902,16 @@ def draw_memory_wall(ax: plt.Axes, points: list[dict[str, Any]], compact: bool =
         zorder=6,
     )
 
-    ms_single = 7.8 if compact else 9.2
-    ms_batch = 6.8 if compact else 8.0
-
     for pt in points:
         st = CAT_STYLE[pt["category"]]
         x = pt["x_plot"]
         y1 = pt["single_tps"]
         y4 = pt["batch4_tps"]
-
         if y4 is not None:
             ax.plot([x, x], [y1, y4], color=st["color"], linewidth=1.7, alpha=0.75, zorder=3)
-            ax.plot(
-                x,
-                y4,
-                marker=st["marker"],
-                markersize=ms_batch,
-                markerfacecolor=BG_AX,
-                markeredgecolor=st["color"],
-                markeredgewidth=2.0,
-                zorder=5,
-            )
+            ax.plot(x, y4, marker=st["marker"], markersize=8.0, markerfacecolor=BG_AX, markeredgecolor=st["color"], markeredgewidth=2.0, zorder=5)
+        ax.plot(x, y1, marker=st["marker"], markersize=9.2, markerfacecolor=st["color"], markeredgecolor=TEXT_PRIMARY, markeredgewidth=1.0, zorder=6)
 
-        ax.plot(
-            x,
-            y1,
-            marker=st["marker"],
-            markersize=ms_single,
-            markerfacecolor=st["color"],
-            markeredgecolor=TEXT_PRIMARY,
-            markeredgewidth=1.0,
-            zorder=6,
-        )
-
-    # Collision-free explicit callout positions for all 14 points
     callout_coords: dict[str, tuple[float, float, str, str]] = {
         "Nemotron-Cascade-3 30B (oQ8e)":              (18.0, 315.0, "left", "batch4"),
         "Qwen4-35B-A3B (oQ8e + MTP)":                 (54.0, 295.0, "left", "batch4"),
@@ -633,46 +929,29 @@ def draw_memory_wall(ax: plt.Axes, points: list[dict[str, Any]], compact: bool =
         "DeepSeek-V4.1 552B (oMLX 40%+MTP)":          (875.0, 8.6, "right", "single"),
     }
 
-    fs_lbl = 6.8 if compact else 7.7
     for pt in points:
         st = CAT_STYLE[pt["category"]]
         tx, ty, ha, anchor_kind = callout_coords[pt["name"]]
         ay = pt["batch4_tps"] if (anchor_kind == "batch4" and pt["batch4_tps"] is not None) else pt["single_tps"]
-
         if pt["batch4_tps"] is not None:
-            if pt.get("batch4_is_longcode"):
-                speed_str = f"{pt['single_tps']:.1f} code / {pt['batch4_tps']:.1f} long"
-            else:
-                speed_str = f"{pt['single_tps']:.1f} → {pt['batch4_tps']:.1f} (4×)"
+            speed_str = (
+                f"{pt['single_tps']:.1f} code / {pt['batch4_tps']:.1f} long"
+                if pt.get("batch4_is_longcode")
+                else f"{pt['single_tps']:.1f} → {pt['batch4_tps']:.1f} (4×)"
+            )
         else:
             speed_str = f"{pt['single_tps']:.1f} tok/s"
-
-        txt = f"{pt['name']}\n{speed_str} · {pt['ram_label']}"
-
         ax.annotate(
-            txt,
+            f"{pt['name']}\n{speed_str} · {pt['ram_label']}",
             xy=(pt["x_plot"], ay),
             xytext=(tx, ty),
             ha=ha,
             va="center",
-            fontsize=fs_lbl,
+            fontsize=7.7,
             color=TEXT_PRIMARY,
             linespacing=1.20,
-            bbox=dict(
-                boxstyle="round,pad=0.25",
-                facecolor=BG_CARD,
-                edgecolor=st["color"],
-                linewidth=0.9,
-                alpha=0.91,
-            ),
-            arrowprops=dict(
-                arrowstyle="-",
-                color=st["color"],
-                lw=0.9,
-                alpha=0.72,
-                shrinkA=3,
-                shrinkB=5,
-            ),
+            bbox=dict(boxstyle="round,pad=0.25", facecolor=BG_CARD, edgecolor=st["color"], linewidth=0.9, alpha=0.91),
+            arrowprops=dict(arrowstyle="-", color=st["color"], lw=0.9, alpha=0.72, shrinkA=3, shrinkB=5),
             zorder=7,
         )
 
@@ -684,30 +963,10 @@ def draw_memory_wall(ax: plt.Axes, points: list[dict[str, Any]], compact: bool =
     ax.set_yticklabels(["5", "10", "20", "50", "100", "200"])
     ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
     ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
-    ax.tick_params(colors=TEXT_SECONDARY, labelsize=8.4 if compact else 9.1)
-
-    ax.set_xlabel(
-        "Total Model Parameters (Log Scale: 26B → 552B)",
-        color=TEXT_PRIMARY,
-        fontsize=9.1 if compact else 10.1,
-        fontweight="bold",
-        labelpad=8,
-    )
-    ax.set_ylabel(
-        "Decode Throughput (tok/s, Log Scale)",
-        color=TEXT_PRIMARY,
-        fontsize=9.1 if compact else 10.1,
-        fontweight="bold",
-        labelpad=8,
-    )
-    ax.set_title(
-        "Breaking the 128 GiB Memory Wall: Scale vs. Decode Speed",
-        color=TEXT_PRIMARY,
-        fontsize=11.4 if compact else 13.4,
-        fontweight="bold",
-        loc="left",
-        pad=10,
-    )
+    ax.tick_params(colors=TEXT_SECONDARY, labelsize=9.1)
+    ax.set_xlabel("Total Model Parameters (Log Scale: 26B → 552B)", color=TEXT_PRIMARY, fontsize=10.1, fontweight="bold", labelpad=8)
+    ax.set_ylabel("Decode Throughput (tok/s, Log Scale)", color=TEXT_PRIMARY, fontsize=10.1, fontweight="bold", labelpad=8)
+    ax.set_title("Breaking the 128 GiB Memory Wall: Scale vs. Decode Speed", color=TEXT_PRIMARY, fontsize=13.4, fontweight="bold", loc="left", pad=10)
 
     handles = [
         Line2D([0], [0], marker=v["marker"], color="none", markerfacecolor=v["color"],
@@ -724,7 +983,7 @@ def draw_memory_wall(ax: plt.Axes, points: list[dict[str, Any]], compact: bool =
         frameon=True,
         facecolor=BG_CARD,
         edgecolor=SPINE_COLOR,
-        fontsize=6.9 if compact else 7.8,
+        fontsize=7.8,
         labelcolor=TEXT_PRIMARY,
         borderpad=0.52,
         handletextpad=0.5,
@@ -733,87 +992,165 @@ def draw_memory_wall(ax: plt.Axes, points: list[dict[str, Any]], compact: bool =
 
 
 # ---------------------------------------------------------------------------
-# Figure Builders
+# Standalone 16:9 Figure Saver
 # ---------------------------------------------------------------------------
-def save_panel1(rows: list[dict[str, Any]], cascade_greedy: dict[str, Any], out_path: Path, dpi: int) -> None:
+def save_standalone(title: str, draw_fn, out_path: Path, dpi: int) -> None:
     fig, ax = plt.subplots(figsize=(14.4, 8.1), dpi=dpi)
     fig.patch.set_facecolor(BG_FIG)
     fig.subplots_adjust(left=0.07, right=0.97, top=0.84, bottom=0.125)
-
-    draw_coding_frontier(ax, rows, cascade_greedy, compact=False)
-    fig.suptitle(
-        "Apple M2 Ultra 128 GiB — Local Coding Frontier (194 Sandboxed Python Tasks)",
-        color=TEXT_PRIMARY,
-        fontsize=15.5,
-        fontweight="bold",
-        x=0.07,
-        y=0.955,
-        ha="left",
-    )
+    draw_fn(ax)
+    fig.suptitle(title, color=TEXT_PRIMARY, fontsize=15.5, fontweight="bold", x=0.07, y=0.955, ha="left")
     fig.text(0.07, 0.905, SUBTITLE, color=TEXT_SECONDARY, fontsize=9.8, ha="left")
     fig.text(0.07, 0.025, FOOTER, color=TEXT_MUTED, fontsize=8.5, ha="left")
-
     fig.savefig(out_path, dpi=dpi, facecolor=BG_FIG)
     plt.close(fig)
 
 
-def save_panel2(points: list[dict[str, Any]], out_path: Path, dpi: int) -> None:
-    fig, ax = plt.subplots(figsize=(14.4, 8.1), dpi=dpi)
-    fig.patch.set_facecolor(BG_FIG)
-    fig.subplots_adjust(left=0.07, right=0.97, top=0.84, bottom=0.125)
-
-    draw_memory_wall(ax, points, compact=False)
-    fig.suptitle(
-        "Apple M2 Ultra 128 GiB — Breaking the 128 GiB Unified Memory Wall (26B → 552B)",
-        color=TEXT_PRIMARY,
-        fontsize=15.5,
-        fontweight="bold",
-        x=0.07,
-        y=0.955,
-        ha="left",
-    )
-    fig.text(0.07, 0.905, SUBTITLE, color=TEXT_SECONDARY, fontsize=9.8, ha="left")
-    fig.text(0.07, 0.025, FOOTER, color=TEXT_MUTED, fontsize=8.5, ha="left")
-
-    fig.savefig(out_path, dpi=dpi, facecolor=BG_FIG)
-    plt.close(fig)
-
-
-def save_overview(
-    rows: list[dict[str, Any]],
+# ---------------------------------------------------------------------------
+# Machine-Readable Agent Index (`m2-ultra-128gb/leaderboard.json`)
+# ---------------------------------------------------------------------------
+def build_leaderboard_json(
+    results_dir: Path,
+    coding_rows: list[dict[str, Any]],
     cascade_greedy: dict[str, Any],
-    points: list[dict[str, Any]],
-    out_path: Path,
-    dpi: int,
-) -> None:
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(20.4, 9.0), dpi=dpi)
-    fig.patch.set_facecolor(BG_FIG)
-    fig.subplots_adjust(left=0.046, right=0.986, top=0.835, bottom=0.115, wspace=0.145)
-
-    draw_coding_frontier(ax1, rows, cascade_greedy, compact=True)
-    draw_memory_wall(ax2, points, compact=True)
-
-    fig.suptitle(
-        "Apple M2 Ultra 128 GiB — Local LLM Coding Frontier & 128 GiB Memory-Wall Benchmarks",
-        color=TEXT_PRIMARY,
-        fontsize=17.5,
-        fontweight="bold",
-        x=0.046,
-        y=0.958,
-        ha="left",
+    wall_points: list[dict[str, Any]],
+) -> dict[str, Any]:
+    sweep = load_json(results_dir, "omlx-0.8.9-moe-offload-sweep.json")
+    all_coding = sorted(
+        [*coding_rows, cascade_greedy],
+        key=lambda r: (r["lcb_pct"], r["he_pct"]),
+        reverse=True,
     )
-    fig.text(0.046, 0.910, SUBTITLE, color=TEXT_SECONDARY, fontsize=10.5, ha="left")
-    fig.text(0.046, 0.022, FOOTER, color=TEXT_MUTED, fontsize=8.8, ha="left")
-
-    fig.savefig(out_path, dpi=dpi, facecolor=BG_FIG)
-    plt.close(fig)
+    return {
+        "schema_version": "1.0",
+        "updated": "2026-12-27",
+        "generated_by": "m2-ultra-128gb/scripts/plot_frontier.py",
+        "units": {
+            "memory": "GiB (binary 1024^3 bytes)",
+            "throughput": "tokens/second (tok/s)",
+            "effective_speed": "LiveCodeBench-30 tasks/minute at 4x concurrency",
+        },
+        "hardware": {
+            "profile": "m2-ultra-128gb",
+            "chip": "Apple M2 Ultra (24-core CPU, 60-core GPU)",
+            "unified_memory_gib": 128,
+            "gpu_wired_limit_gib": 112,
+            "memory_bandwidth_gb_s": 800,
+            "storage": "8 TB Apple NVMe SSD (measured peak 6.69 GB/s streaming reads)",
+            "os": "macOS 27.2",
+            "engines": [
+                "oMLX 0.8.9 (--with-custom-kernel, RAM-only 16 GiB KV cache)",
+                "GPUStack Genie v0.9.0",
+                "DwarfStar ds4 (3ac9b79)",
+                "fermion-research 0.3.7",
+            ],
+        },
+        "recommended_stack": {
+            "daily_driver": {
+                "model": "mlx-community/Qwen4-35B-A3B-oQ8e-mtp",
+                "ram_gib": 58.1,
+                "reason": "Fastest interactive coder (147.3 single / 221.0 4x tok/s, 95.7% HE / 90.0% LCB, 4.85 tasks/min).",
+            },
+            "coresident_heavy_coder": {
+                "model": "seudonym/Muse-Glimmer-1.5-30B-oQ6e-MLX-6bit",
+                "ram_gib": 27.5,
+                "reason": "96.3% HE / 96.7% LCB; verified 0-eviction co-residency alongside Qwen4 (85.2 / 128 GiB combined, 0 MiB swap).",
+            },
+            "coresident_compact_coder": {
+                "model": "Shiftedx/Muse-Glimmer-1.5-30B-QAD-INT4-Vision-MLX",
+                "ram_gib": 17.4,
+                "reason": "95.7% HE / 96.7% LCB at 4.34 tasks/min (fastest Glimmer quant).",
+            },
+            "coresident_sleeper": {
+                "model": "mlx-community/Inkling-2-Mini-oQ4e-mtp",
+                "ram_gib": 16.8,
+                "reason": "26.4B-A3.4B looped MoE + DSpark MTP; 86.7% LCB (100% non-truncated) in 16.8 GiB.",
+            },
+            "ssd_offload_flagship": {
+                "model": "Jundot/DeepSeek-V4.1-Flash-1214-oQ2.5h-ngram-mtp",
+                "ram_gib": 93.3,
+                "disk_gib": 392.9,
+                "reason": "oMLX 0.8.9 @ resident_fraction=0.40 + Engram SSD offload + MTP hits 15.3-18.8 tok/s (beats ds4 on Python coding) with OpenAI API.",
+            },
+        },
+        "charts": {
+            "coding_frontier": "m2-ultra-128gb/charts/m2-ultra-coding-frontier.png",
+            "accuracy_vs_ram": "m2-ultra-128gb/charts/m2-ultra-accuracy-vs-ram.png",
+            "memory_wall": "m2-ultra-128gb/charts/m2-ultra-memory-wall.png",
+        },
+        "coding_leaderboard": [
+            {
+                "name": r["short"],
+                "repo": r["repo"],
+                "family": r["family"],
+                "quant": r["quant"],
+                "sampling": r["sampling"],
+                "ram_gib": r["ram_gib"],
+                "humaneval_pct": r["he_pct"],
+                "humaneval_passed": f"{r['he_passed']}/{r['he_total']}",
+                "humaneval_truncated": r["he_trunc"],
+                "humaneval_non_truncated_pct": r["he_nt_pct"],
+                "lcb30_pct": r["lcb_pct"],
+                "lcb30_passed": f"{r['lcb_passed']}/{r['lcb_total']}",
+                "lcb30_truncated": r["lcb_trunc"],
+                "lcb30_non_truncated_pct": r["lcb_nt_pct"],
+                "lcb30_mean_tokens": round(r["lcb_mean_tok"], 1),
+                "lcb30_agg_tps_4x": round(r["lcb_agg_tps"], 1),
+                "lcb30_effective_tasks_per_min": round(r["eff_tpm"], 2),
+                "source_json": f"m2-ultra-128gb/results/{r['file']}",
+            }
+            for r in all_coding
+        ],
+        "throughput_leaderboard": [
+            {
+                "name": p["name"],
+                "engine": p["engine"],
+                "category": p["category"],
+                "params_b": p["params_b"],
+                "ram_gib": p["ram_gib"],
+                "disk_gib": p.get("disk_gib"),
+                "single_codegen_tps": round(p["single_tps"], 2),
+                "single_edit_or_json_tps": round(p["edit_tps"], 2) if p.get("edit_tps") is not None else None,
+                "concurrent_4x_agg_tps": round(p["batch4_tps"], 2) if (p.get("batch4_tps") is not None and not p.get("batch4_is_longcode")) else None,
+                "warm_long_code_tps": round(p["batch4_tps"], 2) if p.get("batch4_is_longcode") else None,
+            }
+            for p in wall_points
+        ],
+        "ssd_offload_sweep": {
+            "deepseek_v41_omlx": [
+                {
+                    "resident_fraction": x["resident_fraction"],
+                    "ram_gib": x.get("actual_gib"),
+                    "single_codegen_tps": x.get("single_codegen_median_tps"),
+                    "single_edit_tps": x.get("single_code_edit_median_tps"),
+                    "long_code_1024_tps": (x.get("quality_check") or {}).get("gen_tps"),
+                    "swap_after_mib": x.get("swap_after_mb"),
+                }
+                for x in sweep["deepseek_v41"]
+            ],
+            "nemochonk_flash_422b_omlx": [
+                {
+                    "resident_fraction": x["resident_fraction"],
+                    "ram_gib": x.get("actual_gib"),
+                    "status": x.get("status", "ok"),
+                    "single_codegen_tps": x.get("single_codegen_median_tps"),
+                    "single_edit_tps": x.get("single_code_edit_median_tps"),
+                    "concurrent_4x_agg_tps": (x.get("concurrent_4x") or {}).get("agg_tps_gen"),
+                    "swap_after_mib": x.get("swap_after_mb"),
+                }
+                for x in sweep["nemochonk_flash_422b"]
+            ],
+        },
+        "graveyard": GRAVEYARD_ENTRIES,
+    }
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Generate M2 Ultra 128 GiB frontier benchmark charts.")
+    ap = argparse.ArgumentParser(description="Generate M2 Ultra 128 GiB benchmark charts and leaderboard.json.")
     default_root = Path(__file__).resolve().parent.parent
     ap.add_argument("--results-dir", type=Path, default=default_root / "results")
     ap.add_argument("--charts-dir", type=Path, default=default_root / "charts")
+    ap.add_argument("--leaderboard-out", type=Path, default=default_root / "leaderboard.json")
     ap.add_argument("--dpi", type=int, default=220)
     args = ap.parse_args()
 
@@ -822,14 +1159,32 @@ def main() -> None:
     wall_points = load_memory_wall_data(args.results_dir)
 
     p1 = args.charts_dir / "m2-ultra-coding-frontier.png"
-    p2 = args.charts_dir / "m2-ultra-memory-wall.png"
-    p3 = args.charts_dir / "m2-ultra-frontier-overview.png"
+    p2 = args.charts_dir / "m2-ultra-accuracy-vs-ram.png"
+    p3 = args.charts_dir / "m2-ultra-memory-wall.png"
 
-    save_panel1(coding_rows, cascade_greedy, p1, args.dpi)
-    save_panel2(wall_points, p2, args.dpi)
-    save_overview(coding_rows, cascade_greedy, wall_points, p3, args.dpi)
+    save_standalone(
+        "Apple M2 Ultra 128 GiB — Local Coding Frontier (194 Sandboxed Python Tasks)",
+        lambda ax: draw_coding_frontier(ax, coding_rows, cascade_greedy),
+        p1,
+        args.dpi,
+    )
+    save_standalone(
+        "Apple M2 Ultra 128 GiB — Coding Accuracy vs. Resident RAM (GiB)",
+        lambda ax: draw_accuracy_vs_ram(ax, coding_rows, cascade_greedy, wall_points),
+        p2,
+        args.dpi,
+    )
+    save_standalone(
+        "Apple M2 Ultra 128 GiB — Breaking the 128 GiB Unified Memory Wall (26B → 552B)",
+        lambda ax: draw_memory_wall(ax, wall_points),
+        p3,
+        args.dpi,
+    )
 
-    for p in (p1, p2, p3):
+    lb = build_leaderboard_json(args.results_dir, coding_rows, cascade_greedy, wall_points)
+    args.leaderboard_out.write_text(json.dumps(lb, indent=2) + "\n", encoding="utf-8")
+
+    for p in (p1, p2, p3, args.leaderboard_out):
         print(f"Generated {p.name} ({p.stat().st_size / 1024:.0f} KB)")
 
 

@@ -2,6 +2,12 @@
 
 Chronological record of benchmark milestones, engine upgrades, and model evaluations for the `m2-ultra-128gb` hardware profile. Newest entries first.
 
+## 2026-12-27
+
+- **Added 3rd standalone chart (`charts/m2-ultra-accuracy-vs-ram.png`), machine-readable [`leaderboard.json`](leaderboard.json), and Human/AI-Agent Quick Navigation**
+  - Updated [`scripts/plot_frontier.py`](scripts/plot_frontier.py) to generate 3 standalone 16:9 charts (`coding-frontier`, `accuracy-vs-ram` with `<32 GiB` co-residency sweet spot, Pareto curve, `Muse-Glimmer-1.5` quant curve, and `112/128 GiB` reference lines, and `memory-wall`) plus structured `leaderboard.json` directly from `results/*.json`.
+  - Replaced the squeezed 2-panel hero in both READMEs with the 3 clean standalone 16:9 visuals and added a Quick Navigation index for humans and AI agents.
+
 ## 2026-12-26
 
 - **Completed `EXP-007` (Peer-Review Follow-Up): `Cascade-3` @ NVIDIA spec, `Inkling-2-Mini` eval, high-residency MoE SSD-offload sweep, `GiB` standardization & updated charts**
