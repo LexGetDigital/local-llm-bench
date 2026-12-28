@@ -18,6 +18,7 @@
     "engines": [
       "oMLX 0.8.9 (--with-custom-kernel, RAM-only 16 GiB KV cache)",
       "GPUStack Genie v0.9.0",
+      "WarpGrid (Metal 4.0, FITQ 2.0)",
       "DwarfStar ds4 (3ac9b79)",
       "fermion-research 0.3.7"
     ]
@@ -135,6 +136,26 @@
       "lcb30_agg_tps_4x": 164.6,
       "lcb30_effective_tasks_per_min": 4.85,
       "source_json": "m2-ultra-128gb/results/coding-eval-qwen4-oq8e.json"
+    },
+    {
+      "name": "Glimmer-1.5 9.2G",
+      "repo": "PokeBench/Muse-Glimmer-1.5-30B-oQe-9.2G-MLX",
+      "family": "Muse-Glimmer-1.5-30B",
+      "quant": "~2.5bpw oQe + DFlash2",
+      "sampling": "temp=0.0, top_p=1.0",
+      "ram_gib": 10.9,
+      "humaneval_pct": 89.63,
+      "humaneval_passed": "147/164",
+      "humaneval_truncated": 3,
+      "humaneval_non_truncated_pct": 91.3,
+      "lcb30_pct": 86.67,
+      "lcb30_passed": "26/30",
+      "lcb30_truncated": 0,
+      "lcb30_non_truncated_pct": 86.7,
+      "lcb30_mean_tokens": 1291.3,
+      "lcb30_agg_tps_4x": 87.2,
+      "lcb30_effective_tasks_per_min": 4.05,
+      "source_json": "m2-ultra-128gb/results/coding-eval-glimmer-oqe-9.2g.json"
     },
     {
       "name": "Inkling-2-Mini 26B",
@@ -339,6 +360,30 @@
       "warm_long_code_tps": null
     },
     {
+      "name": "Hy4.1-flash 220B (WarpGrid FITQ2+DFly2.1)",
+      "engine": "WarpGrid (Metal 4.0)",
+      "category": "warpgrid",
+      "params_b": 220.0,
+      "ram_gib": 109.5,
+      "disk_gib": 83.6,
+      "single_codegen_tps": 20.19,
+      "single_edit_or_json_tps": 28.04,
+      "concurrent_4x_agg_tps": 28.71,
+      "warm_long_code_tps": null
+    },
+    {
+      "name": "GLM-5.3-Flash 355B (oMLX oQ5e 40%+MTP)",
+      "engine": "oMLX 0.8.9",
+      "category": "moe_ssd",
+      "params_b": 355.0,
+      "ram_gib": 93.0,
+      "disk_gib": 209.9,
+      "single_codegen_tps": 3.52,
+      "single_edit_or_json_tps": 3.59,
+      "concurrent_4x_agg_tps": 3.95,
+      "warm_long_code_tps": null
+    },
+    {
       "name": "NemoChonk-Flash 422B (ds4 Q2)",
       "engine": "ds4 3ac9b79",
       "category": "ds4",
@@ -360,6 +405,18 @@
       "single_codegen_tps": 7.72,
       "single_edit_or_json_tps": 6.91,
       "concurrent_4x_agg_tps": 12.21,
+      "warm_long_code_tps": null
+    },
+    {
+      "name": "DeepSeek-V4.1 552B (Genie GSQ-RCO IQ2)",
+      "engine": "GPUStack Genie v0.9.0",
+      "category": "genie",
+      "params_b": 552.0,
+      "ram_gib": 77.3,
+      "disk_gib": 232.3,
+      "single_codegen_tps": 17.57,
+      "single_edit_or_json_tps": 10.92,
+      "concurrent_4x_agg_tps": 22.46,
       "warm_long_code_tps": null
     },
     {

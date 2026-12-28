@@ -46,8 +46,9 @@ C_VIOLET = "#A78BFA"    # Engram / PLE SSD Offload (oMLX)
 C_AMBER = "#F59E0B"     # GPUStack Genie v0.9.0 / Cascade-3 highlight
 C_ROSE = "#FB7185"      # DwarfStar ds4 / 128 GiB wall
 C_PINK = "#F472B6"      # Inkling-2-Mini sleeper highlight
+C_TEAL = "#2DD4BF"      # WarpGrid Metal 4 (FITQ2 + DFly2.1)
 
-SUBTITLE = "Apple M2 Ultra 128 GiB (60c GPU · ~800 GB/s · 8 TB NVMe) · oMLX 0.8.9 / Genie v0.9.0 / ds4 · Dec 2026"
+SUBTITLE = "Apple M2 Ultra 128 GiB (60c GPU · ~800 GB/s · 8 TB NVMe) · oMLX 0.8.9 / Genie v0.9.0 / WarpGrid / ds4 · Dec 2026"
 FOOTER = "Source: LexGetDigital/local-llm-bench (generated directly from m2-ultra-128gb/results/*.json · all memory in binary GiB)"
 
 
@@ -55,6 +56,17 @@ FOOTER = "Source: LexGetDigital/local-llm-bench (generated directly from m2-ultr
 # Static architectural & Graveyard metadata (facts not present in JSON runs)
 # ---------------------------------------------------------------------------
 CODING_EVAL_META: list[dict[str, Any]] = [
+    {
+        "file": "coding-eval-glimmer-oqe-9.2g.json",
+        "repo": "PokeBench/Muse-Glimmer-1.5-30B-oQe-9.2G-MLX",
+        "family": "Muse-Glimmer-1.5-30B",
+        "quant": "~2.5bpw oQe + DFlash2",
+        "short": "Glimmer-1.5 9.2G",
+        "ram_gib": 10.9,  # 9.3 GiB weights + 1.6 GiB 4-bit DFlash2
+        "color": C_TEAL,
+        "pareto": True,
+        "sampling": "temp=0.0, top_p=1.0",
+    },
     {
         "file": "coding-eval-glimmer-4bit.json",
         "repo": "Shiftedx/Muse-Glimmer-1.5-30B-QAD-INT4-Vision-MLX",
@@ -278,6 +290,9 @@ def load_memory_wall_data(results_dir: Path) -> list[dict[str, Any]]:
     hy41 = load_json(results_dir, "omlx-0.8.9-hy41-flash-4bit.json")
     flash422_ds4 = load_json(results_dir, "ds4-nemochonk-flash-422b.json")
     ds41_ds4 = load_json(results_dir, "ds4-deepseek-v4.1-flash-1214.json")
+    ds41_genie = load_json(results_dir, "genie-0.9.0-deepseek-v41-gsq-rco-iq2xxs.json")["default_pool"]
+    hy41_wg = load_json(results_dir, "warpgrid-hy41-flash-fitq2.json")["dfly21_k3"]
+    glm53 = load_json(results_dir, "omlx-0.8.9-glm-5.3-flash-oq5e-offload.json")
     sweep = load_json(results_dir, "omlx-0.8.9-moe-offload-sweep.json")
 
     ds41_tuned = next(x for x in sweep["deepseek_v41"] if x.get("resident_fraction") == 0.40)
@@ -414,7 +429,7 @@ def load_memory_wall_data(results_dir: Path) -> list[dict[str, Any]]:
             "name": "Hy4.1-flash 220B (Engram SSD · no drafter)",
             "engine": "oMLX 0.8.9",
             "params_b": 220.0,
-            "x_plot": 220.0,
+            "x_plot": 212.0,
             "ram_gib": round(parse_gib(hy41["omlx_info"]["actual_size_formatted"]), 1),
             "disk_gib": 122.7,
             "single_tps": float(hy41["single_codegen_median_tps"]),
@@ -422,6 +437,32 @@ def load_memory_wall_data(results_dir: Path) -> list[dict[str, Any]]:
             "batch4_tps": float(hy41["concurrent_mean_agg_gen"]),
             "ram_label": f"123 → {parse_gib(hy41['omlx_info']['actual_size_formatted']):.1f} GiB",
             "category": "engram_ssd",
+        },
+        {
+            "name": "Hy4.1-flash 220B (WarpGrid FITQ2+DFly2.1)",
+            "engine": "WarpGrid (Metal 4.0)",
+            "params_b": 220.0,
+            "x_plot": 244.0,
+            "ram_gib": round(float(hy41_wg["rss_gib"]), 1),
+            "disk_gib": 83.6,
+            "single_tps": float(hy41_wg["single_codegen_median_tps"]),
+            "edit_tps": float(hy41_wg["single_code_edit_median_tps"]),
+            "batch4_tps": float(hy41_wg["concurrent_mean_agg_gen"]),
+            "ram_label": f"84 GiB (100% RAM)",
+            "category": "warpgrid",
+        },
+        {
+            "name": "GLM-5.3-Flash 355B (oMLX oQ5e 40%+MTP)",
+            "engine": "oMLX 0.8.9",
+            "params_b": 355.0,
+            "x_plot": 345.0,
+            "ram_gib": round(float(glm53["omlx_info"]["actual_gib"]), 1),
+            "disk_gib": float(glm53["disk_gib"]),
+            "single_tps": float(glm53["single_codegen_median_tps"]),
+            "edit_tps": float(glm53["single_code_edit_median_tps"]),
+            "batch4_tps": float(glm53["concurrent_4x"]["agg_tps_gen"]),
+            "ram_label": f"210 → {glm53['omlx_info']['actual_gib']:.1f} GiB",
+            "category": "moe_ssd",
         },
         {
             "name": "NemoChonk-Flash 422B (ds4 Q2)",
@@ -450,10 +491,23 @@ def load_memory_wall_data(results_dir: Path) -> list[dict[str, Any]]:
             "category": "moe_ssd",
         },
         {
+            "name": "DeepSeek-V4.1 552B (Genie GSQ-RCO IQ2)",
+            "engine": "GPUStack Genie v0.9.0",
+            "params_b": 552.0,
+            "x_plot": 510.0,
+            "ram_gib": round(float(ds41_genie["peak_uma_gib"]), 1),
+            "disk_gib": 232.3,
+            "single_tps": float(ds41_genie["single_codegen_median_tps"]),
+            "edit_tps": float(ds41_genie["single_code_edit_median_tps"]),
+            "batch4_tps": float(ds41_genie["concurrent_4x"]["agg_tps_gen"]),
+            "ram_label": f"232 → {ds41_genie['peak_uma_gib']:.1f} GiB",
+            "category": "genie",
+        },
+        {
             "name": "DeepSeek-V4.1 552B (ds4 Q2)",
             "engine": "ds4 3ac9b79",
             "params_b": 552.0,
-            "x_plot": 535.0,
+            "x_plot": 552.0,
             "ram_gib": 97.9,
             "disk_gib": 340.6,
             "single_tps": ds41_ds4_tps,
@@ -466,7 +520,7 @@ def load_memory_wall_data(results_dir: Path) -> list[dict[str, Any]]:
             "name": "DeepSeek-V4.1 552B (oMLX 40%+MTP)",
             "engine": "oMLX 0.8.9",
             "params_b": 552.0,
-            "x_plot": 572.0,
+            "x_plot": 592.0,
             "ram_gib": round(float(ds41_tuned["actual_gib"]), 1),
             "disk_gib": 392.9,
             "single_tps": float(ds41_tuned["single_codegen_median_tps"]),
@@ -560,12 +614,13 @@ def draw_coding_frontier(
 
     label_specs = {
         "Glimmer-1.5 6-bit":       dict(xytext=(2.60, 92.6), ha="center"),
-        "Glimmer-1.5 4-bit":       dict(xytext=(4.32, 85.2), ha="center"),
-        "Glimmer-1.5 8-bit":       dict(xytext=(3.28, 79.0), ha="center"),
-        "Qwen4-35B oQ8e":          dict(xytext=(4.62, 73.5), ha="center"),
+        "Glimmer-1.5 4-bit":       dict(xytext=(4.40, 88.2), ha="center"),
+        "Glimmer-1.5 8-bit":       dict(xytext=(3.18, 79.8), ha="center"),
+        "Glimmer-1.5 9.2G":        dict(xytext=(3.68, 66.8), ha="center"),
+        "Qwen4-35B oQ8e":          dict(xytext=(4.82, 74.2), ha="center"),
         "Inkling-2-Mini 26B":      dict(xytext=(1.12, 92.6), ha="center"),
-        "NemoChonk-Nano 95B":      dict(xytext=(2.58, 70.0), ha="center"),
-        "Nemotron-Cascade-3 30B":  dict(xytext=(1.88, 60.5), ha="left"),
+        "NemoChonk-Nano 95B":      dict(xytext=(2.35, 70.5), ha="center"),
+        "Nemotron-Cascade-3 30B":  dict(xytext=(1.82, 59.5), ha="left"),
     }
 
     for r in rows:
@@ -663,10 +718,10 @@ def draw_accuracy_vs_ram(
     ax.set_axisbelow(True)
 
     # Shaded top-left "<32 GiB Co-Residency Sweet Spot" quadrant
-    ax.axvspan(12.0, 32.0, ymin=(80.0 - 42.0) / (104.5 - 42.0), ymax=1.0, color=C_EMERALD, alpha=0.08, zorder=0)
+    ax.axvspan(8.8, 32.0, ymin=(80.0 - 42.0) / (104.5 - 42.0), ymax=1.0, color=C_EMERALD, alpha=0.08, zorder=0)
     ax.axvline(32.0, color=C_EMERALD, linewidth=1.2, linestyle=":", alpha=0.55, zorder=1)
     ax.text(
-        12.5,
+        9.2,
         103.4,
         "<32 GiB CO-RESIDENCY SWEET SPOT\n(0-eviction partner for Qwen4-35B)",
         color=C_EMERALD,
@@ -705,21 +760,21 @@ def draw_accuracy_vs_ram(
     )
 
     by_short = {r["short"]: r for r in rows}
-    ink = by_short["Inkling-2-Mini 26B"]
+    g9 = by_short["Glimmer-1.5 9.2G"]
     g4 = by_short["Glimmer-1.5 4-bit"]
     g6 = by_short["Glimmer-1.5 6-bit"]
     g8 = by_short["Glimmer-1.5 8-bit"]
     cas = by_short["Nemotron-Cascade-3 30B"]
 
     # Dashed Pareto frontier (lower RAM & higher accuracy = top-left!)
-    pareto_x = [ink["ram_gib"], g4["ram_gib"], 112.0]
-    pareto_y = [ink["lcb_pct"], g4["lcb_pct"], g4["lcb_pct"]]
-    ax.plot(pareto_x, pareto_y, color=C_EMERALD, linewidth=2.1, linestyle="--", alpha=0.85, zorder=2, label="Accuracy-vs-RAM Pareto frontier")
+    pareto_x = [g9["ram_gib"], g4["ram_gib"], 112.0]
+    pareto_y = [g9["lcb_pct"], g4["lcb_pct"], g4["lcb_pct"]]
+    ax.plot(pareto_x, pareto_y, color=C_EMERALD, linewidth=2.1, linestyle="--", alpha=0.85, zorder=2)
 
-    # Dashed per-family quant curve across Muse-Glimmer-1.5 (4-bit -> 6-bit -> 8-bit)
-    qx = [g4["ram_gib"], g6["ram_gib"], g8["ram_gib"]]
-    qy = [g4["lcb_pct"], g6["lcb_pct"], g8["lcb_pct"]]
-    ax.plot(qx, qy, color=C_CYAN, linewidth=2.4, linestyle="-", alpha=0.9, zorder=3, label="Muse-Glimmer-1.5 quant curve (4 → 6 → 8-bit)")
+    # Solid 4-point per-family quant curve across Muse-Glimmer-1.5 (9.2G -> 4-bit -> 6-bit -> 8-bit)
+    qx = [g9["ram_gib"], g4["ram_gib"], g6["ram_gib"], g8["ram_gib"]]
+    qy = [g9["lcb_pct"], g4["lcb_pct"], g6["lcb_pct"], g8["lcb_pct"]]
+    ax.plot(qx, qy, color=C_CYAN, linewidth=2.3, linestyle="-", alpha=0.9, zorder=3)
 
     # Cascade-3 greedy off-spec ghost point + upward arrow to t=1.0
     ax.scatter(
@@ -766,13 +821,14 @@ def draw_accuracy_vs_ram(
 
     # Collision-free explicit badge placements (in log-GiB data coords)
     label_specs = {
-        "Inkling-2-Mini 26B":      dict(xytext=(12.6, 71.0), ha="left"),
-        "Glimmer-1.5 4-bit":       dict(xytext=(21.2, 87.0), ha="center"),
-        "Glimmer-1.5 6-bit":       dict(xytext=(46.0, 100.2), ha="center"),
-        "Glimmer-1.5 8-bit":       dict(xytext=(39.0, 86.2), ha="center"),
-        "Qwen4-35B oQ8e":          dict(xytext=(69.0, 93.8), ha="left"),
-        "NemoChonk-Nano 95B":      dict(xytext=(66.0, 79.0), ha="left"),
-        "Nemotron-Cascade-3 30B":  dict(xytext=(36.0, 69.5), ha="left"),
+        "Glimmer-1.5 9.2G":        dict(xytext=(9.3, 66.5), ha="left"),
+        "Inkling-2-Mini 26B":      dict(xytext=(15.5, 76.5), ha="left"),
+        "Glimmer-1.5 4-bit":       dict(xytext=(21.2, 87.8), ha="center"),
+        "Glimmer-1.5 6-bit":       dict(xytext=(46.5, 100.2), ha="center"),
+        "Glimmer-1.5 8-bit":       dict(xytext=(39.5, 86.2), ha="center"),
+        "Qwen4-35B oQ8e":          dict(xytext=(69.5, 93.8), ha="left"),
+        "NemoChonk-Nano 95B":      dict(xytext=(66.5, 79.0), ha="left"),
+        "Nemotron-Cascade-3 30B":  dict(xytext=(36.0, 68.5), ha="left"),
     }
 
     for r in rows:
@@ -797,18 +853,18 @@ def draw_accuracy_vs_ram(
             zorder=7,
         )
 
-    # NVMe SSD-Offload callout box showing how 220B-552B checkpoints bend back left to 86-93 GiB
+    # NVMe SSD-Offload callout box showing how 220B-552B checkpoints bend back left to 77-93 GiB
     by_name = {p["name"]: p for p in wall_points}
     hy = by_name["Hy4.1-flash 220B (Engram SSD · no drafter)"]
-    nc = by_name["NemoChonk-Flash 422B (oMLX 34%)"]
+    ds_g = by_name["DeepSeek-V4.1 552B (Genie GSQ-RCO IQ2)"]
     ds = by_name["DeepSeek-V4.1 552B (oMLX 40%+MTP)"]
 
     offload_box = (
         "NVMe SSD OFFLOAD BENDS THE 128 GiB WALL\n"
-        "220B–552B models (123–393 GiB disk) load at 86–93 GiB RAM:\n"
+        "220B–552B models (123–393 GiB disk) load at 77–93 GiB RAM:\n"
+        f"• DeepSeek-V4.1 552B (Genie IQ2): {ds_g['ram_gib']:.1f} GiB · {ds_g['single_tps']:.1f} ({ds_g['batch4_tps']:.1f} 4×)\n"
         f"• Hy4.1-flash 220B (Engram): {hy['ram_gib']:.1f} GiB · {hy['single_tps']:.1f} tok/s (no drafter)\n"
-        f"• NemoChonk-Flash 422B (34%): {nc['ram_gib']:.1f} GiB · {nc['single_tps']:.1f} tok/s ({nc['batch4_tps']:.1f} 4×)\n"
-        f"• DeepSeek-V4.1 552B (40%+MTP): {ds['ram_gib']:.1f} GiB · {ds['single_tps']:.1f}–{ds['batch4_tps']:.1f} tok/s"
+        f"• DeepSeek-V4.1 552B (oMLX 40%+MTP): {ds['ram_gib']:.1f} GiB · {ds['single_tps']:.1f}–{ds['batch4_tps']:.1f} tok/s"
     )
     ax.text(
         0.968,
@@ -817,21 +873,19 @@ def draw_accuracy_vs_ram(
         transform=ax.transAxes,
         ha="right",
         va="bottom",
-        fontsize=7.6,
+        fontsize=7.5,
         color=TEXT_PRIMARY,
         linespacing=1.32,
-        bbox=dict(boxstyle="round,pad=0.46", facecolor="#171636", edgecolor=C_VIOLET, linewidth=1.25, alpha=0.95),
+        bbox=dict(boxstyle="round,pad=0.45", facecolor="#171636", edgecolor=C_VIOLET, linewidth=1.25, alpha=0.95),
         zorder=8,
     )
 
-    # Subtle bottom-axis markers at 86.1, 88.1, 93.3 GiB showing resident offload positions
-    for x_off, col in [(hy["ram_gib"], C_VIOLET), (nc["ram_gib"], C_EMERALD), (ds["ram_gib"], C_EMERALD)]:
+    for x_off, col in [(ds_g["ram_gib"], C_AMBER), (hy["ram_gib"], C_VIOLET), (ds["ram_gib"], C_EMERALD)]:
         ax.plot([x_off], [43.2], marker="^", markersize=7.5, color=col, markeredgecolor=TEXT_PRIMARY, markeredgewidth=0.7, zorder=6)
 
-    # Compact legend in bottom-left open space
     handles = [
         Line2D([0], [0], color=C_EMERALD, lw=2.1, ls="--", label="Accuracy-vs-RAM Pareto frontier"),
-        Line2D([0], [0], color=C_CYAN, lw=2.4, ls="-", label="Muse-Glimmer-1.5 quant curve (4→6→8-bit: zero degradation)"),
+        Line2D([0], [0], color=C_CYAN, lw=2.3, ls="-", label="Muse-Glimmer-1.5 quant curve (9.2G → 4 → 6 → 8-bit)"),
         Line2D([0], [0], marker="o", color="none", markerfacecolor=TEXT_SECONDARY, markeredgecolor=TEXT_PRIMARY,
                markersize=7.5, label="Bubble area ∝ 4× eval decode speed (tok/s)"),
         Line2D([0], [0], marker="^", color="none", markerfacecolor=C_VIOLET, markeredgecolor=TEXT_PRIMARY,
@@ -843,16 +897,16 @@ def draw_accuracy_vs_ram(
         frameon=True,
         facecolor=BG_CARD,
         edgecolor=SPINE_COLOR,
-        fontsize=7.5,
+        fontsize=7.4,
         labelcolor=TEXT_PRIMARY,
         borderpad=0.5,
-        labelspacing=0.36,
+        labelspacing=0.35,
     )
 
-    ax.set_xlim(12.0, 152.0)
+    ax.set_xlim(8.8, 152.0)
     ax.set_ylim(42.0, 104.5)
-    ax.set_xticks([16, 24, 32, 48, 64, 96, 112, 128])
-    ax.set_xticklabels(["16 GiB", "24 GiB", "32 GiB", "48 GiB", "64 GiB", "96 GiB", "112", "128"])
+    ax.set_xticks([10, 16, 24, 32, 48, 64, 96, 112, 128])
+    ax.set_xticklabels(["10 GiB", "16 GiB", "24 GiB", "32 GiB", "48 GiB", "64 GiB", "96 GiB", "112", "128"])
     ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
     ax.tick_params(colors=TEXT_SECONDARY, labelsize=9.0)
     ax.set_xlabel("Resident Unified Memory Footprint (GiB, Log Scale  ←  Smaller / Easier to Co-Reside)", color=TEXT_PRIMARY, fontsize=10.1, fontweight="bold", labelpad=8)
@@ -868,7 +922,8 @@ CAT_STYLE = {
     "engram_ssd": dict(color=C_VIOLET,  marker="h", label="Engram / PLE SSD Offload (oMLX 0.8.9)"),
     "moe_ssd":    dict(color=C_EMERALD, marker="D", label="MoE Expert SSD Offload (oMLX 0.8.9, tuned)"),
     "ds4":        dict(color=C_ROSE,    marker="s", label="DwarfStar ds4 (GGUF / --ssd-streaming)"),
-    "genie":      dict(color=C_AMBER,   marker="^", label="GPUStack Genie v0.9.0 (MLX Native MTP)"),
+    "genie":      dict(color=C_AMBER,   marker="^", label="GPUStack Genie v0.9.0 (MLX / GGUF NVMe)"),
+    "warpgrid":   dict(color=C_TEAL,    marker="p", label="WarpGrid Metal 4 (FITQ2 + DFly2.1)"),
 }
 
 
@@ -922,11 +977,14 @@ def draw_memory_wall(ax: plt.Axes, points: list[dict[str, Any]]) -> None:
         "NemoChonk-Nano 95B (oMLX)":                  (98.0, 202.0, "center", "batch4"),
         "Genie v0.9.0 (95B MLX)":                     (114.0, 114.0, "left", "batch4"),
         "ds4 (95B MXFP4)":                            (95.0, 36.0, "center", "single"),
-        "Hy4.1-flash 220B (Engram SSD · no drafter)": (255.0, 92.0, "left", "batch4"),
-        "NemoChonk-Flash 422B (ds4 Q2)":              (420.0, 31.0, "right", "single"),
-        "NemoChonk-Flash 422B (oMLX 34%)":            (360.0, 5.1, "right", "single"),
-        "DeepSeek-V4.1 552B (ds4 Q2)":                (875.0, 48.0, "right", "single"),
-        "DeepSeek-V4.1 552B (oMLX 40%+MTP)":          (875.0, 8.6, "right", "single"),
+        "Hy4.1-flash 220B (Engram SSD · no drafter)": (218.0, 112.0, "left", "batch4"),
+        "Hy4.1-flash 220B (WarpGrid FITQ2+DFly2.1)":  (254.0, 56.0, "left", "batch4"),
+        "GLM-5.3-Flash 355B (oMLX oQ5e 40%+MTP)":     (305.0, 3.9, "right", "single"),
+        "NemoChonk-Flash 422B (ds4 Q2)":              (385.0, 27.0, "right", "single"),
+        "NemoChonk-Flash 422B (oMLX 34%)":            (410.0, 5.5, "center", "single"),
+        "DeepSeek-V4.1 552B (Genie GSQ-RCO IQ2)":     (890.0, 168.0, "right", "batch4"),
+        "DeepSeek-V4.1 552B (ds4 Q2)":                (885.0, 44.0, "right", "single"),
+        "DeepSeek-V4.1 552B (oMLX 40%+MTP)":          (885.0, 8.8, "right", "single"),
     }
 
     for pt in points:
@@ -956,11 +1014,11 @@ def draw_memory_wall(ax: plt.Axes, points: list[dict[str, Any]]) -> None:
         )
 
     ax.set_xlim(17.0, 920.0)
-    ax.set_ylim(3.6, 385.0)
-    ax.set_xticks([26, 35, 50, 100, 200, 400, 552])
-    ax.set_xticklabels(["26B", "35B", "50B", "100B", "200B", "400B", "552B"])
-    ax.set_yticks([5, 10, 20, 50, 100, 200])
-    ax.set_yticklabels(["5", "10", "20", "50", "100", "200"])
+    ax.set_ylim(2.5, 385.0)
+    ax.set_xticks([26, 35, 50, 100, 200, 355, 552])
+    ax.set_xticklabels(["26B", "35B", "50B", "100B", "200B", "355B", "552B"])
+    ax.set_yticks([3, 5, 10, 20, 50, 100, 200])
+    ax.set_yticklabels(["3", "5", "10", "20", "50", "100", "200"])
     ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
     ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
     ax.tick_params(colors=TEXT_SECONDARY, labelsize=9.1)
@@ -1041,6 +1099,7 @@ def build_leaderboard_json(
             "engines": [
                 "oMLX 0.8.9 (--with-custom-kernel, RAM-only 16 GiB KV cache)",
                 "GPUStack Genie v0.9.0",
+                "WarpGrid (Metal 4.0, FITQ 2.0)",
                 "DwarfStar ds4 (3ac9b79)",
                 "fermion-research 0.3.7",
             ],

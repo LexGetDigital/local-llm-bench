@@ -4,6 +4,37 @@ Chronological runbooks and measured results for local inference experiments on t
 
 ---
 
+## EXP-008 — Ultra-Compact `Glimmer-1.5 9.2G`, `Hy4.1-flash FITQ2` (`WarpGrid`), `DeepSeek-V4.1` `GSQ-RCO IQ2_XXS` (`Genie v0.9.0`) & `GLM-5.3-Flash oQ5e`
+
+**Status:** COMPLETE (2026-12-27)
+**Raw artifacts:** `results/omlx-0.8.9-glimmer-oqe-9.2g.json`, `results/coding-eval-glimmer-oqe-9.2g.json`, `results/warpgrid-hy41-flash-fitq2.json`, `results/genie-0.9.0-deepseek-v41-gsq-rco-iq2xxs.json`, `results/omlx-0.8.9-glm-5.3-flash-oq5e-offload.json`
+
+### 1. Ultra-Compact `Muse-Glimmer-1.5` (`PokeBench/Muse-Glimmer-1.5-30B-oQe-9.2G-MLX`, `~10.9 GiB` w/ 4-bit DFlash2)
+- **Throughput (`oMLX 0.8.9`, 4-bit DFlash2):** **`52.9` tok/s** codegen · **`174.6` tok/s** code edit · **`82.6` tok/s** 4× agg (`86.2` peak) · `TTLLRUCache` pass (`69.6` tok/s, `exit 0`).
+- **194-task Coding Accuracy (`temp=0`, `effort=low/med`, matching `EXP-005`):**
+  - **HumanEval:** **`89.63%`** (`147/164`, `3` truncations) @ **`86.8` tok/s** 4× (`336` mean tok/task).
+  - **LiveCodeBench-30:** **`86.67%`** (`26/30`: `11/11` E, `11/12` M, `4/7` H; **`0` truncations**) in `444.4s` (**`4.05` tasks/min**) @ **`87.2` tok/s** 4× (`1,291` mean tok/task).
+- **4-point `Muse-Glimmer-1.5` quant curve (`10.9 → 33.2 GiB`):** `9.2G oQe` (`89.6% HE / 86.7% LCB`) → `4-bit QAD` (`95.7% / 96.7%`) → `6-bit oQ6e` (`96.3% / 96.7%`) → `8-bit oQ8e` (`97.0% / 93.3%`). Sharp `<12 GiB` Pareto knee: matches `Inkling-2-Mini` (`86.7%` LCB) at **3× faster wall-clock speed (`4.05` vs `1.35` tasks/min)** and `35%` less RAM, while `+6.5 GiB` to 4-bit QAD buys the full `+10 pp` jump to `96.7%` LCB.
+
+### 2. `Hy4.1-flash FITQ 2.0` (`cglab-org/Hy4.1-flash-FITQ2-3.05bpw`, `83.6 GiB` 100% RAM) on `WarpGrid` (Metal 4.0)
+- Built `cglab-public/warpgrid` from source with `metal4.0` on Apple M2 Ultra (passed all `hy4_metal_*`, `fitq2_*`, and `dfly_*` Metal kernel tests) and benchmarked both undrafted (`--draft-k 0`) and built-in **DFly2.1** (`--draft-k 3`, `--max-slots 4 --max-seq 32768 --kv-dtype fp8`):
+  - **Undrafted (`k=0`):** `15.2` codegen / `15.4` edit / `28.0` 4× agg tok/s (`exit 1` on `TTLLRUCache`).
+  - **Built-in DFly2.1 (`k=3`, `109.5 GiB` peak RSS):** `20.2` codegen (`21.6` peak, `+33%`) / **`28.0` edit (`+82%`)** / `28.7` 4× agg tok/s (`exit 1` on `TTLLRUCache`).
+- **M2 Ultra (Apple8) verdict:** DFly2.1 accelerates FITQ2 cleanly on M2, but `WarpGrid`'s Metal 4.0 FITQ2 dequant kernels are M5 (Apple10)-tuned — undrafted `oMLX 0.8.9` MLX-4bit + Engram SSD offload (`24.8` single / `52.3` 4×, `exit 0`) still leads by `+23%` on codegen and `+82%` on 4×.
+
+### 3. Three-Way `DeepSeek-V4.1-Flash-1214` (552B) NVMe-Offload Showdown (`Genie v0.9.0` vs `oMLX 0.8.9` vs `ds4`)
+- Benchmarked `GPUStack Genie v0.9.0` on `ISTA-DASLab/DeepSeek-V4.1-Flash-1214-GSQ-RCO-GGUF` (`IQ2_XXS` `129.3 GiB` + `Engram-IQ4_NL` `103.0 GiB` = `232.3 GiB` disk; OpenEvals `76.0` Index):
+  - **Factory auto-plan (`68.4 GiB` `MoeSlotPool`, `77.3 GiB` peak UMA, `61 MiB` swap):** **`17.57` tok/s** single codegen (`17.65` warm, `ttft 0.86s`) · `10.92` (`14.41` warm) code edit · **`22.46` tok/s** 4× agg (`21.06` wall — **nearly `2×` `oMLX`'s `12.2` tok/s 4×!**) · **`TTLLRUCache` pass (`15.50` tok/s, `exit 0`)**.
+  - **Safe-budget cliff warning:** Overriding `GENIE_EXPERT_CACHE_BYTES=86G` (`92.7 GiB` peak UMA > Genie's `82.7 GiB` safe budget) dropped concurrency to 1 and collapsed decode to `0.05–0.07` tok/s due to macOS page thrashing — always use Genie's factory auto-plan.
+- **Role split for 552B on 128 GiB M2 Ultra:** `Genie v0.9.0` (`GSQ-RCO IQ2_XXS`, `77.3 GiB`) wins **4× concurrency (`22.5` tok/s) & lowest RAM**; tuned `oMLX 0.8.9` (`oQ2.5h`, `40%` + MTP, `93.3 GiB`) wins **long Python code (`18.8–19.3` tok/s) & 2.5-bit precision**; `ds4 3ac9b79` (`97.9 GiB`) wins **single-stream steady decode (`17.4–18.6` tok/s) & long prefill (`110–183` tok/s)**.
+
+### 4. `GLM-5.3-Flash` (`Jundot/GLM-5.3-Flash-oQ5e-mtp`, `209.9 GiB`, `glm5_next`, 355B MoE)
+- Pre-flight verified `switch_mlp.gate=True` (`bad_sauhard=0`) and loaded cleanly on `oMLX 0.8.9` with `moe_expert_offload_enabled=True` (`resident_fraction=0.40`, `93.0 GiB` actual RAM) + **`mtp_enabled=True`**.
+- Measured **`3.52` tok/s** single codegen (`ttft 10.6s`) · **`3.59` tok/s** code edit · **`3.95` tok/s** 4× agg · **`TTLLRUCache` pass (`2,048` tok @ `3.27` tok/s, `exit 0`)**.
+- **Verdict:** Works cleanly and passes executable Python coding, but 5-bit expert slabs (`209.9 GiB`) at `40%` residency are heavily NVMe-read-bound (~offline-tier on 128 GiB; interactive use on 128 GiB requires full-RAM `oQ2e` `102.7 GiB` or REAP-pruned builds).
+
+---
+
 ## EXP-007 — Peer-Review Follow-Up: `Cascade-3` Recommended Sampling, `Inkling-2-Mini` Eval & `oMLX 0.8.9` High-Residency MoE SSD-Offload Sweep
 
 **Status:** COMPLETE (2026-12-26)

@@ -8,19 +8,19 @@ We benchmark open-weight models and local inference engines on real consumer and
 
 - **Single-read machine-readable index (AI agents):** [`m2-ultra-128gb/leaderboard.json`](m2-ultra-128gb/leaderboard.json) — full structured coding accuracy, throughput, SSD-offload sweep, recommended stack, and Graveyard in one JSON file.
 - **Standalone 16:9 charts:** [1. Coding Frontier](m2-ultra-128gb/charts/m2-ultra-coding-frontier.png) · [2. Accuracy vs. Resident RAM (GiB)](m2-ultra-128gb/charts/m2-ultra-accuracy-vs-ram.png) · [3. Breaking the 128 GiB Memory Wall](m2-ultra-128gb/charts/m2-ultra-memory-wall.png) (regenerated from `results/*.json` via [`plot_frontier.py`](m2-ultra-128gb/scripts/plot_frontier.py)).
-- **Deep dives:** [M2 Ultra 128 GiB README](m2-ultra-128gb/README.md) · [Model Eval Matrix & Graveyard](m2-ultra-128gb/MODEL_EVAL.md#graveyard--skipped--broken-checkpoints) · [Experiment Runbooks (`EXP-001`–`EXP-007`)](m2-ultra-128gb/EXPERIMENTS.md) · [Raw JSON/JSONL Results](m2-ultra-128gb/results/).
+- **Deep dives:** [M2 Ultra 128 GiB README](m2-ultra-128gb/README.md) · [Model Eval Matrix & Graveyard](m2-ultra-128gb/MODEL_EVAL.md#graveyard--skipped--broken-checkpoints) · [Experiment Runbooks (`EXP-001`–`EXP-008`)](m2-ultra-128gb/EXPERIMENTS.md) · [Raw JSON/JSONL Results](m2-ultra-128gb/results/).
 
 ## M2 Ultra 128 GiB Visual Highlights
 
-**1. Coding Frontier — Accuracy vs. Wall-Clock Speed:** Compact reasoning lets `Muse-Glimmer-1.5` (4-bit `17.4 GiB`, `96.7%` LCB @ `4.34` tasks/min) nearly match `Qwen4-35B` (`58.1 GiB`, `90.0%` LCB @ `4.85` tasks/min) in real tasks/min, while fixing `Cascade-3` sampling (`temp=1.0`) lifts LCB from `50.0% → 76.7%`.
+**1. Coding Frontier — Accuracy vs. Wall-Clock Speed:** Compact reasoning lets `Muse-Glimmer-1.5` (4-bit `17.4 GiB`, `96.7%` LCB @ `4.34` tasks/min; ultra-compact `9.2G` `10.9 GiB`, `86.7%` LCB @ `4.05` tasks/min) rival `Qwen4-35B` (`58.1 GiB`, `90.0%` LCB @ `4.85` tasks/min) in real tasks/min, while fixing `Cascade-3` sampling (`temp=1.0`) lifts LCB from `50.0% → 76.7%`.
 
 ![Coding Frontier: LiveCodeBench-30 Accuracy vs. Effective Tasks/Min](m2-ultra-128gb/charts/m2-ultra-coding-frontier.png)
 
-**2. Accuracy vs. Resident RAM (GiB):** The `<32 GiB` co-residency sweet spot (`Glimmer-1.5` 4/6-bit + `Inkling-2-Mini 26B`) delivers `86.7–96.7%` LCB with zero MLX quant degradation across `4→6→8-bit`, leaving room for eviction-free dual residency alongside `Qwen4-35B`.
+**2. Accuracy vs. Resident RAM (GiB):** The `<32 GiB` co-residency sweet spot spans from `Glimmer-1.5 9.2G` (`10.9 GiB`, `86.7%` LCB) through `4/6-bit` (`17.4–27.5 GiB`, `96.7%` LCB) and `Inkling-2-Mini 26B` (`16.8 GiB`, `86.7%` LCB) — proving a crisp 4-point quant curve and eviction-free dual residency alongside `Qwen4-35B`.
 
 ![Accuracy vs. Resident RAM (GiB)](m2-ultra-128gb/charts/m2-ultra-accuracy-vs-ram.png)
 
-**3. Breaking the 128 GiB Memory Wall (26B → 552B):** Native `oMLX 0.8.9` Engram & tuned MoE Expert SSD offload streams `220B–552B` checkpoints (`123–393 GiB` disk) in `86–93 GiB` RAM — with `DeepSeek-V4.1-Flash 552B` (`40%` + MTP) hitting `15.3–18.8` tok/s and beating `ds4` on real Python coding.
+**3. Breaking the 128 GiB Memory Wall (26B → 552B):** Across `oMLX 0.8.9`, `GPUStack Genie v0.9.0`, `WarpGrid`, and `ds4`, NVMe SSD offload streams `220B–552B` checkpoints (`123–393 GiB` disk) in `77–98 GiB` RAM — with `Genie v0.9.0` leading 4× `DeepSeek-V4.1` (`22.5` tok/s @ `77.3 GiB`) and tuned `oMLX` (`40%` + MTP) leading long Python code (`18.8` tok/s @ `93.3 GiB`).
 
 ![Breaking the 128 GiB Memory Wall: Model Scale vs. Decode Speed](m2-ultra-128gb/charts/m2-ultra-memory-wall.png)
 
@@ -28,7 +28,7 @@ We benchmark open-weight models and local inference engines on real consumer and
 
 | Profile | Machine | Memory / Bandwidth | Primary Engines | Notes |
 |---|---|---|---|---|
-| [`m2-ultra-128gb/`](m2-ultra-128gb/README.md) | Mac Studio (Apple M2 Ultra, 60-core GPU) | 128 GB Unified Memory (~800 GB/s), 8 TB NVMe | `oMLX`, `ds4` (DwarfStar), `Genie`, `fermion-research` | Active baseline node; wired GPU limit 112 GiB · [Graveyard / Skipped & Broken Checkpoints](m2-ultra-128gb/MODEL_EVAL.md#graveyard--skipped--broken-checkpoints) |
+| [`m2-ultra-128gb/`](m2-ultra-128gb/README.md) | Mac Studio (Apple M2 Ultra, 60-core GPU) | 128 GB Unified Memory (~800 GB/s), 8 TB NVMe | `oMLX`, `Genie`, `WarpGrid`, `ds4`, `fermion-research` | Active baseline node; wired GPU limit 112 GiB · [Graveyard / Skipped & Broken Checkpoints](m2-ultra-128gb/MODEL_EVAL.md#graveyard--skipped--broken-checkpoints) |
 
 ## Methodology
 

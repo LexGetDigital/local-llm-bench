@@ -4,6 +4,12 @@ Chronological record of benchmark milestones, engine upgrades, and model evaluat
 
 ## 2026-12-27
 
+- **Completed `EXP-008`: `Glimmer-1.5 9.2G` quant curve, `Hy4.1-flash FITQ2` (`WarpGrid`), `DeepSeek-V4.1` `GSQ-RCO IQ2_XXS` (`Genie v0.9.0`) & `GLM-5.3-Flash oQ5e`**
+  - **`PokeBench/Muse-Glimmer-1.5-30B-oQe-9.2G-MLX` (`10.9 GiB` w/ DFlash2):** `52.9` codegen / `174.6` edit / `82.6` 4× tok/s; **`89.63%` HE (`147/164`) / `86.67%` LCB (`26/30`, `0` trunc, `4.05` tasks/min)** — completes our 4-point `Muse-Glimmer-1.5` quant curve (`10.9 → 33.2 GiB`).
+  - **`Hy4.1-flash FITQ 2.0` (`83.6 GiB` 100% RAM) on `WarpGrid` (Metal 4.0):** Built from source on M2 Ultra; DFly2.1 (`k=3`) lifted decode `15.2 → 20.2` codegen and `15.4 → 28.0` edit (`+82%`), `28.7` 4× — trails undrafted `oMLX 0.8.9` MLX-4bit (`24.8 / 52.3` tok/s) on M2 due to M5-tuned Metal 4 FITQ2 kernels.
+  - **`DeepSeek-V4.1-Flash-1214` (`ISTA-DASLab GSQ-RCO IQ2_XXS` + `Engram-IQ4_NL`, `232.3 GiB`) on `GPUStack Genie v0.9.0`:** Factory auto-plan (`77.3 GiB` UMA) hit **`17.6` codegen / `22.5` 4× agg tok/s** and passed `TTLLRUCache` (`15.5` tok/s, `exit 0`) — fastest 4× 552B offload on M2 Ultra; documented `86G` safe-budget cliff (`0.05` tok/s when exceeding `82.7 GiB`).
+  - **`Jundot/GLM-5.3-Flash-oQ5e-mtp` (`209.9 GiB` → `93.0 GiB` @ `40%` + MTP on `oMLX 0.8.9`):** Clean `glm5_next` offload load; `3.5` codegen / `3.6` edit / `4.0` 4× / `3.3` `TTLLRUCache` pass (`exit 0`; offline-tier due to 5-bit slab NVMe read volume).
+  - Regenerated all 3 standalone charts and `leaderboard.json`.
 - **Added 3rd standalone chart (`charts/m2-ultra-accuracy-vs-ram.png`), machine-readable [`leaderboard.json`](leaderboard.json), and Human/AI-Agent Quick Navigation**
   - Updated [`scripts/plot_frontier.py`](scripts/plot_frontier.py) to generate 3 standalone 16:9 charts (`coding-frontier`, `accuracy-vs-ram` with `<32 GiB` co-residency sweet spot, Pareto curve, `Muse-Glimmer-1.5` quant curve, and `112/128 GiB` reference lines, and `memory-wall`) plus structured `leaderboard.json` directly from `results/*.json`.
   - Replaced the squeezed 2-panel hero in both READMEs with the 3 clean standalone 16:9 visuals and added a Quick Navigation index for humans and AI agents.

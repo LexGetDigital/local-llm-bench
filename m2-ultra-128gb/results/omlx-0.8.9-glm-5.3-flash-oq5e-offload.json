@@ -1,0 +1,92 @@
+{
+  "model": "Jundot/GLM-5.3-Flash-oQ5e-mtp",
+  "engine": "omlx-0.8.9",
+  "disk_gib": 209.9,
+  "omlx_info": {
+    "actual_gib": 93.01,
+    "estimated_gib": 220.38,
+    "moe_expert_offload_enabled": true,
+    "moe_expert_offload_resident_fraction": 0.4,
+    "mtp_enabled": true,
+    "swap_after_mib": 1283.9
+  },
+  "single_codegen_median_tps": 3.52,
+  "single_code_edit_median_tps": 3.59,
+  "concurrent_4x": {
+    "total_out": 512,
+    "wall": 142.41,
+    "agg_tps_wall": 3.6,
+    "agg_tps_gen": 3.95,
+    "mean_per_req_tps": 1.05
+  },
+  "single_runs": [
+    {
+      "prompt_tokens": 55,
+      "completion_tokens": 256,
+      "ttft": 11.12,
+      "gen_duration": 71.89,
+      "gen_tps": 3.56,
+      "prompt_tps": 4.95,
+      "wall": 83.01090799999656,
+      "digest": "e3b0c44298fc"
+    },
+    {
+      "prompt_tokens": 55,
+      "completion_tokens": 256,
+      "ttft": 10.63,
+      "gen_duration": 73.18,
+      "gen_tps": 3.5,
+      "prompt_tps": 5.17,
+      "wall": 83.81279050000012,
+      "digest": "e3b0c44298fc"
+    },
+    {
+      "prompt_tokens": 55,
+      "completion_tokens": 256,
+      "ttft": 10.33,
+      "gen_duration": 72.72,
+      "gen_tps": 3.52,
+      "prompt_tps": 5.33,
+      "wall": 83.04803050000919,
+      "digest": "e3b0c44298fc"
+    }
+  ],
+  "edit_runs": [
+    {
+      "prompt_tokens": 464,
+      "completion_tokens": 300,
+      "ttft": 29.79,
+      "gen_duration": 80.98,
+      "gen_tps": 3.7,
+      "prompt_tps": 15.58,
+      "wall": 110.76977658300893,
+      "digest": "ad6d1f324e84"
+    },
+    {
+      "prompt_tokens": 464,
+      "completion_tokens": 300,
+      "ttft": 29.68,
+      "gen_duration": 83.61,
+      "gen_tps": 3.59,
+      "prompt_tps": 15.63,
+      "wall": 113.29468179200194,
+      "digest": "98d1a774744d"
+    },
+    {
+      "prompt_tokens": 464,
+      "completion_tokens": 300,
+      "ttft": 29.77,
+      "gen_duration": 84.07,
+      "gen_tps": 3.57,
+      "prompt_tps": 15.59,
+      "wall": 113.84171495799092,
+      "digest": "98d1a774744d"
+    }
+  ],
+  "quality_check": {
+    "completion_tokens": 2048,
+    "gen_tps": 3.27,
+    "python_exit": 0,
+    "output": ""
+  }
+}

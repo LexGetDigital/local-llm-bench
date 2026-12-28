@@ -1,0 +1,184 @@
+{
+  "engine": "warpgrid-metal4",
+  "model": "cglab-org/Hy4.1-flash-FITQ2-3.05bpw",
+  "disk_gib": 83.58,
+  "engram_resident": true,
+  "undrafted_k0": {
+    "draft_k": 0,
+    "rss_gib": 49.78,
+    "swap_after_mib": 54.1,
+    "single_codegen_median_tps": 15.19,
+    "single_code_edit_median_tps": 15.37,
+    "concurrent_mean_agg_gen": 28.04,
+    "concurrent_mean_agg_wall": 27.62,
+    "single_runs": [
+      {
+        "prompt_tokens": 73,
+        "completion_tokens": 400,
+        "ttft": 1.0314,
+        "gen_duration": 27.8994,
+        "gen_tps": 14.3,
+        "wall": 28.9308,
+        "digest": "a8525be57437"
+      },
+      {
+        "prompt_tokens": 73,
+        "completion_tokens": 400,
+        "ttft": 0.7281,
+        "gen_duration": 26.2712,
+        "gen_tps": 15.19,
+        "wall": 26.9992,
+        "digest": "9686c5560348"
+      },
+      {
+        "prompt_tokens": 73,
+        "completion_tokens": 400,
+        "ttft": 0.7302,
+        "gen_duration": 25.8967,
+        "gen_tps": 15.41,
+        "wall": 26.6268,
+        "digest": "e91dff056db8"
+      }
+    ],
+    "edit_runs": [
+      {
+        "prompt_tokens": 512,
+        "completion_tokens": 450,
+        "ttft": 2.4118,
+        "gen_duration": 28.9509,
+        "gen_tps": 15.51,
+        "wall": 31.3627,
+        "digest": "e3633c6fdf7a"
+      },
+      {
+        "prompt_tokens": 512,
+        "completion_tokens": 450,
+        "ttft": 2.3715,
+        "gen_duration": 29.2155,
+        "gen_tps": 15.37,
+        "wall": 31.5869,
+        "digest": "e3633c6fdf7a"
+      },
+      {
+        "prompt_tokens": 512,
+        "completion_tokens": 450,
+        "ttft": 2.376,
+        "gen_duration": 29.2121,
+        "gen_tps": 15.37,
+        "wall": 31.5881,
+        "digest": "e3633c6fdf7a"
+      }
+    ],
+    "batch_results": [
+      {
+        "total_out": 1200,
+        "wall": 43.952,
+        "agg_tps_wall": 27.3,
+        "agg_tps_gen": 27.69,
+        "mean_per_req_tps": 7.08
+      },
+      {
+        "total_out": 1200,
+        "wall": 42.944,
+        "agg_tps_wall": 27.94,
+        "agg_tps_gen": 28.39,
+        "mean_per_req_tps": 7.25
+      }
+    ],
+    "quality_check": {
+      "completion_tokens": 972,
+      "gen_tps": 15.0,
+      "python_exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"/var/folders/y1/5xmhgf690978cmyrlsmzs5_r0000gn/T/tmpt65jm8zv.py\", line 102, in <module>\n    assert st[\"hits\"] + st[\"misses\"] == 8 * 200 * 2\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+    }
+  },
+  "dfly21_k3": {
+    "draft_k": 3,
+    "rss_gib": 109.5,
+    "swap_after_mib": 54.1,
+    "single_codegen_median_tps": 20.19,
+    "single_code_edit_median_tps": 28.04,
+    "concurrent_mean_agg_gen": 28.71,
+    "concurrent_mean_agg_wall": 27.83,
+    "single_runs": [
+      {
+        "prompt_tokens": 73,
+        "completion_tokens": 400,
+        "ttft": 0.7408,
+        "gen_duration": 20.4998,
+        "gen_tps": 19.46,
+        "wall": 21.2406,
+        "digest": "a8525be57437"
+      },
+      {
+        "prompt_tokens": 73,
+        "completion_tokens": 400,
+        "ttft": 0.7241,
+        "gen_duration": 19.7633,
+        "gen_tps": 20.19,
+        "wall": 20.4874,
+        "digest": "9686c5560348"
+      },
+      {
+        "prompt_tokens": 73,
+        "completion_tokens": 400,
+        "ttft": 0.7272,
+        "gen_duration": 18.5002,
+        "gen_tps": 21.57,
+        "wall": 19.2273,
+        "digest": "e91dff056db8"
+      }
+    ],
+    "edit_runs": [
+      {
+        "prompt_tokens": 512,
+        "completion_tokens": 450,
+        "ttft": 2.3693,
+        "gen_duration": 15.8929,
+        "gen_tps": 28.25,
+        "wall": 18.2622,
+        "digest": "e3633c6fdf7a"
+      },
+      {
+        "prompt_tokens": 512,
+        "completion_tokens": 450,
+        "ttft": 2.3724,
+        "gen_duration": 16.1437,
+        "gen_tps": 27.81,
+        "wall": 18.5161,
+        "digest": "e3633c6fdf7a"
+      },
+      {
+        "prompt_tokens": 512,
+        "completion_tokens": 450,
+        "ttft": 2.3732,
+        "gen_duration": 16.0148,
+        "gen_tps": 28.04,
+        "wall": 18.388,
+        "digest": "e3633c6fdf7a"
+      }
+    ],
+    "batch_results": [
+      {
+        "total_out": 1200,
+        "wall": 42.804,
+        "agg_tps_wall": 28.03,
+        "agg_tps_gen": 28.94,
+        "mean_per_req_tps": 7.56
+      },
+      {
+        "total_out": 1200,
+        "wall": 43.43,
+        "agg_tps_wall": 27.63,
+        "agg_tps_gen": 28.48,
+        "mean_per_req_tps": 7.38
+      }
+    ],
+    "quality_check": {
+      "completion_tokens": 1058,
+      "gen_tps": 26.06,
+      "python_exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"/var/folders/y1/5xmhgf690978cmyrlsmzs5_r0000gn/T/tmpgoj9uimr.py\", line 108, in <module>\n    assert stats[\"hits\"] + stats[\"misses\"] == 8 * 200 * 2\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+    }
+  }
+}

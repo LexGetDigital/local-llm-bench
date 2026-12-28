@@ -6,19 +6,19 @@ Benchmark results, model evaluations, and engine experiments on an **Apple M2 Ul
 
 - **Machine-readable index (AI agents):** [`leaderboard.json`](leaderboard.json) — complete coding accuracy, throughput, SSD-offload sweep, recommended stack, and Graveyard in one structured file.
 - **Standalone 16:9 charts:** [1. Coding Frontier](charts/m2-ultra-coding-frontier.png) · [2. Accuracy vs. Resident RAM](charts/m2-ultra-accuracy-vs-ram.png) · [3. 128 GiB Memory Wall](charts/m2-ultra-memory-wall.png) (generated via [`scripts/plot_frontier.py`](scripts/plot_frontier.py)).
-- **Docs & artifacts:** [Model Eval Matrix & Graveyard](MODEL_EVAL.md#graveyard--skipped--broken-checkpoints) · [Experiments (`EXP-001`–`EXP-007`)](EXPERIMENTS.md) · [Changelog](CHANGELOG.md) · [Raw `results/`](results/).
+- **Docs & artifacts:** [Model Eval Matrix & Graveyard](MODEL_EVAL.md#graveyard--skipped--broken-checkpoints) · [Experiments (`EXP-001`–`EXP-008`)](EXPERIMENTS.md) · [Changelog](CHANGELOG.md) · [Raw `results/`](results/).
 
 ## Visual Highlights
 
-**1. Coding Frontier — Accuracy vs. Wall-Clock Speed:** Compact ~`1.1K`-token reasoning lets `Muse-Glimmer-1.5` (4-bit `17.4 GiB`, `96.7%` LCB @ `4.34` tasks/min) nearly match `Qwen4-35B` (`58.1 GiB`, `90.0%` LCB @ `4.85` tasks/min) in real tasks/min; switching `Cascade-3` to NVIDIA's recommended `temp=1.0` lifts LCB from `50.0% → 76.7%`.
+**1. Coding Frontier — Accuracy vs. Wall-Clock Speed:** Compact ~`1.1–1.3K`-token reasoning lets `Muse-Glimmer-1.5` (4-bit `17.4 GiB`, `96.7%` LCB @ `4.34` tasks/min; ultra-compact `9.2G` `10.9 GiB`, `86.7%` LCB @ `4.05` tasks/min) rival `Qwen4-35B` (`58.1 GiB`, `90.0%` LCB @ `4.85` tasks/min); switching `Cascade-3` to `temp=1.0` lifts LCB from `50.0% → 76.7%`.
 
 ![Coding Frontier: LiveCodeBench-30 Accuracy vs. Effective Tasks/Min](charts/m2-ultra-coding-frontier.png)
 
-**2. Accuracy vs. Resident RAM (GiB):** The `<32 GiB` co-residency sweet spot (`Muse-Glimmer-1.5` 4/6-bit + `Inkling-2-Mini 26B`) hits `86.7–96.7%` LCB with zero MLX quant degradation across `4→6→8-bit`, while NVMe SSD offload pulls `220B–552B` checkpoints back inside `86–93 GiB` RAM.
+**2. Accuracy vs. Resident RAM (GiB):** Our 4-point `Muse-Glimmer-1.5` quant curve (`10.9 → 17.4 → 27.5 → 33.2 GiB`) pins the Pareto knee at `9.2G` (`86.7%` LCB) and the quality peak at `4-bit` (`96.7%` LCB), while NVMe SSD offload pulls `220B–552B` checkpoints back inside `77–93 GiB` RAM.
 
 ![Accuracy vs. Resident RAM (GiB)](charts/m2-ultra-accuracy-vs-ram.png)
 
-**3. Breaking the 128 GiB Memory Wall (26B → 552B):** Tuned `oMLX 0.8.9` MoE Expert + Engram SSD offload streams `DeepSeek-V4.1-Flash 552B` (`393 GiB` → `93.3 GiB` RAM @ `40%` + MTP) at `15.3–18.8` tok/s, beating `ds4` on real Python coding at higher 2.5-bit Trellis precision.
+**3. Breaking the 128 GiB Memory Wall (26B → 552B):** Across `oMLX 0.8.9`, `Genie v0.9.0`, `WarpGrid`, and `ds4`, `DeepSeek-V4.1-Flash 552B` hits `17.6 / 22.5 (4×)` tok/s on `Genie v0.9.0` (`77.3 GiB` UMA) and `15.3–18.8` tok/s on tuned `oMLX` (`93.3 GiB`, `40%` + MTP), while `Hy4.1-flash 220B` hits `24.8 / 52.3 (4×)` on `oMLX` (`86.1 GiB`) vs `20.2 / 28.0 edit / 28.7 (4×)` on `WarpGrid` (`FITQ2 + DFly2.1`).
 
 ![Breaking the 128 GiB Memory Wall: Model Scale vs. Decode Speed](charts/m2-ultra-memory-wall.png)
 
@@ -32,11 +32,11 @@ Benchmark results, model evaluations, and engine experiments on an **Apple M2 Ul
 | **Storage** | 8 TB Apple NVMe SSD (measured up to `6.69 GB/s` peak streaming reads) |
 | **OS** | macOS 27.2 |
 | **Primary Engine** | `oMLX 0.8.9` (`--with-custom-kernel`, RAM-only KV cache: `hot_cache_only: true`, `16 GiB`, native Engram & MoE Expert SSD offload) |
-| **Secondary Engines** | DwarfStar `ds4` (`3ac9b79`, Metal + `--ssd-streaming`), `GPUStack Genie v0.9.0` (Rust/Metal), `fermion-research 0.3.7` (Metal 4) |
+| **Secondary Engines** | `GPUStack Genie v0.9.0` (Rust/Metal), `WarpGrid` (C++20/Metal 4.0, FITQ 2.0), DwarfStar `ds4` (`3ac9b79`, Metal + `--ssd-streaming`), `fermion-research 0.3.7` (Metal 4) |
 
-## Coding Accuracy Leaderboard (2026-12-24 – 2026-12-26, `oMLX 0.8.9`, 4× Concurrency)
+## Coding Accuracy Leaderboard (2026-12-24 – 2026-12-27, `oMLX 0.8.9`, 4× Concurrency)
 
-Evaluated seven local coding candidates across **194 sandboxed Python coding tasks** (`HumanEval` full 164 tasks @ `max_tokens=2048` + `LiveCodeBench` deterministic 30-task subset @ `max_tokens=16384`: 11 Easy, 12 Medium, 7 Hard; `X-oMLX-Cache: off`) using [`scripts/eval_coding_suite.py`](scripts/eval_coding_suite.py):
+Evaluated eight local coding candidates across **194 sandboxed Python coding tasks** (`HumanEval` full 164 tasks @ `max_tokens=2048` + `LiveCodeBench` deterministic 30-task subset @ `max_tokens=16384`: 11 Easy, 12 Medium, 7 Hard; `X-oMLX-Cache: off`) using [`scripts/eval_coding_suite.py`](scripts/eval_coding_suite.py):
 
 | Model & Sampling | Resident RAM | HumanEval (164) | LiveCodeBench (30) | LCB (E / M / H) | LCB Avg Tok/Task | 4× Eval Agg `tok/s` (HE / LCB) | Truncated (HE / LCB) |
 |---|---:|---:|---:|---|---:|---:|---:|
@@ -44,7 +44,8 @@ Evaluated seven local coding candidates across **194 sandboxed Python coding tas
 | **`Muse-Glimmer-1.5-30B-oQ6e`** (6-bit + DFlash2, `temp=0`) | `27.5 GiB` | `96.34%` (`158/164`) | **`96.67%`** (`29/30`) | 11/11 · 12/12 · **6/7** | `1,243` | `63.5` / `71.2` | `0` / `0` |
 | **`Muse-Glimmer-1.5-30B` (4-bit QAD + DFlash2, `temp=0`)** | `17.4 GiB` | `95.73%` (`157/164`) | **`96.67%`** (`29/30`) | 11/11 · 12/12 · **6/7** | `1,143` | `75.0` / `82.6` | `1` / `0` |
 | **`Qwen4-35B-A3B-oQ8e-mtp`** (8-bit MoE + MTP, `temp=0`) | `58.1 GiB` | `95.73%` (`157/164`) | `90.00%` (`27/30`) | 11/11 · 11/12 · 5/7 | `2,036` | **`209.4` / `164.6`** | `2` / `2` |
-| **`Inkling-2-Mini-oQ4e-mtp`** (`26.4B-A3.4B` looped + MTP, `temp=1.0, top_p=0.95`) | **`16.8 GiB`** | `88.41%` (`145/164`) | **`86.67%`** (`26/30`) | **11/11** · 11/12 · 4/7 | `4,690` | `110.2` / `105.6` | `16` / `4` |
+| **`Muse-Glimmer-1.5-30B-oQe-9.2G`** (~2.5bpw + DFlash2, `temp=0`) | **`10.9 GiB`** | `89.63%` (`147/164`) | **`86.67%`** (`26/30`) | **11/11** · 11/12 · 4/7 | `1,291` | `86.8` / `87.2` | `3` / `0` |
+| **`Inkling-2-Mini-oQ4e-mtp`** (`26.4B-A3.4B` looped + MTP, `temp=1.0, top_p=0.95`) | `16.8 GiB` | `88.41%` (`145/164`) | **`86.67%`** (`26/30`) | **11/11** · 11/12 · 4/7 | `4,690` | `110.2` / `105.6` | `16` / `4` |
 | **`NemoChonk-Nano-95B-A7B` (`oQ4e-mtp`, `temp=0`)** | `54.8 GiB` | `90.24%` (`148/164`) | `83.33%` (`25/30`) | 10/11 · 11/12 · 4/7 | `3,990` | `139.1` / `130.5` | `11` / `4` |
 | **`Nemotron-Labs-Cascade-3-30B-A3B`** (`oQ8e`, **`temp=1.0, top_p=0.95`**, NVIDIA spec) | `31.4 GiB` | `58.54%` (`96/164`)* | **`76.67%`** (`23/30`) | **11/11** · 7/12 · 5/7 | `7,487` | `200.4` / **`185.3`** | `63` / `4` |
 | `Nemotron-Labs-Cascade-3-30B-A3B` (`oQ8e`, **`greedy temp=0, off-spec`**) | `31.4 GiB` | `71.95%` (`118/164`)* | `50.00%` (`15/30`)* | 9/11 · 5/12 · 1/7 | `9,719` | `201.9` / `184.7` | `44` / `14` |
@@ -66,14 +67,18 @@ Evaluated seven local coding candidates across **194 sandboxed Python coding tas
 | **`Muse-Glimmer-1.5-30B-oQ8e`** | `oMLX 0.8.9` · 4-bit DFlash2 | `33.2 GiB` | `47.7` tok/s (`84.4` long code) | `56.5` (JSON) | `69.0` (LCB 4×) | **`97.0%` HE** / `93.3%` LCB | Top HumanEval score on node; swap tier |
 | **`Muse-Glimmer-1.5-30B-oQ6e`** | `oMLX 0.8.9` · 4-bit DFlash2 | `27.5 GiB` | `44.0` tok/s | `57.4` (JSON) | `71.2` (LCB 4×) | `96.3%` HE / **`96.7%` LCB** | **Co-resides eviction-free w/ Qwen4** (`85.2 GiB` actual combined, `0 MiB` swap) |
 | **`Muse-Glimmer-1.5-30B` (4-bit)** | `oMLX 0.8.9` · 4-bit DFlash2 | `17.4 GiB` | `74.6` tok/s (`62.5` `bench.py`) | `72.3` (JSON) | `82.6` (LCB 4×) | `95.7%` HE / **`96.7%` LCB** | `+18.5%` to `+35.7%` faster on `0.8.9` (`#6913`) vs `0.8.7`; fastest Glimmer quant |
+| **`Muse-Glimmer-1.5-30B` (`oQe-9.2G`)** | `oMLX 0.8.9` · 4-bit DFlash2 | **`10.9 GiB`** | `52.9` tok/s | **`174.6` tok/s** | `82.6` (`87.2` LCB) | `89.6%` HE / **`86.7%` LCB** | Ultra-compact `<12 GiB` Pareto knee (`4.05` tasks/min, `0` LCB truncations) |
 | **`NemoChonk-Nano-95B-A7B`** (`oQ4e-mtp`) | `oMLX 0.8.9` · Lightning MTP | `54.8 GiB` | **`75.2` tok/s** | **`106.4` tok/s** | **`151.1` tok/s** | **Pass (`exit 0`)** | Beats Genie (`+7–12%`) and `ds4` (`+25–69%`); 2× shared MTP hits `118.3` tok/s |
 | `NemoChonk-Nano-95B-A7B` (`oQ4e-mtp`) | `Genie v0.9.0` · Native MTP (`--no-expert-streaming`) | `53.1 GiB` | `67.2` tok/s | `98.7` tok/s | `134.7` tok/s | — | Zero-conversion MLX load; beats `ds4` decisively, trails `oMLX 0.8.9` by `~7–12%` |
 | `NemoChonk-Nano-95B-A7B` (`MXFP4`) | `ds4 3ac9b79` · `--mtp` (`d1`) | `52.6 GiB` | `60.4` tok/s | `63.0` tok/s | — | — | `725` tok/s 2K prefill; superseded by `oMLX 0.8.9` & `Genie v0.9.0` |
-| **`Hy4.1-flash`** (`MLX-4bit`, 220B MoE) | `oMLX 0.8.9` · Engram SSD offload (**no drafter**) | `86.1 GiB` (`122.7 GiB` disk) | `24.8` tok/s | `24.6` tok/s | `52.3` tok/s | **Pass (`exit 0`)** | OpenEvals #4 family (`71.8` Index); raw decode only (DFly2.1 awaits `oMLX PR #7000`) |
-| **`DeepSeek-V4.1-Flash-1214`** (`oQ2.5h-ngram-mtp`) | `oMLX 0.8.9` · Expert (**`40%`**) + Engram SSD offload + **MTP** | **`93.3 GiB`** (`392.9 GiB` disk) | **`15.3` tok/s** (**`18.8` long code**) | **`17.3` tok/s** | `12.2` (`@33%`) | **Pass (`exit 0`)** | Tuned `0.33→0.40` (`+13–23%`); **beats `ds4` on real Python coding (`18.8` vs `15.5` tok/s; `19.3` @ `44%`)** w/ 2.5-bit Trellis + OpenAI API |
+| **`Hy4.1-flash`** (`MLX-4bit`, 220B MoE) | `oMLX 0.8.9` · Engram SSD offload (**no drafter**) | `86.1 GiB` (`122.7 GiB` disk) | **`24.8` tok/s** | `24.6` tok/s | **`52.3` tok/s** | **Pass (`exit 0`)** | OpenEvals #4 family (`71.8` Index); beats WarpGrid+DFly2.1 on codegen & 4× on M2 |
+| `Hy4.1-flash` (`FITQ2-3.05bpw`, 220B) | `WarpGrid` (Metal 4.0) · **100% RAM + DFly2.1 (`k=3`)** | `83.6 GiB` disk (`109.5` peak RSS) | `20.2` tok/s (`15.2` `k=0`) | **`28.0` tok/s** (`+82%`) | `28.7` tok/s | `exit 1` (`26.1`) | DFly2.1 works on M2, but FITQ2 Metal 4 kernels are M5-tuned (trails `oMLX` 4×) |
+| **`DeepSeek-V4.1-Flash-1214`** (`GSQ-RCO IQ2_XXS`) | **`Genie v0.9.0`** · `MoeSlotPool` (`68.4 GiB`) + NVMe Engram | **`77.3 GiB`** (`232.3 GiB` disk) | **`17.6` tok/s** (`ttft 0.86s`) | `10.9` (`14.4` warm) | **`22.5` tok/s** | **Pass (`exit 0`, `15.5`)** | **Fastest 4× 552B offload on M2 Ultra** (`~2×` faster 4× than `oMLX`, `~20 GiB` less RAM than `ds4`) |
+| **`DeepSeek-V4.1-Flash-1214`** (`oQ2.5h-ngram-mtp`) | `oMLX 0.8.9` · Expert (**`40%`**) + Engram SSD offload + **MTP** | `93.3 GiB` (`392.9 GiB` disk) | `15.3` tok/s (**`18.8` long code**) | **`17.3` tok/s** | `12.2` (`@33%`) | **Pass (`exit 0`)** | Tuned `0.33→0.40` (`+13–23%`); **fastest single-stream Python coding (`18.8`; `19.3` @ `44%`)** w/ 2.5-bit Trellis |
 | **`DeepSeek-V4.1-Flash-1214`** (`Q2` GGUF) | `ds4 3ac9b79` · `--ssd-streaming` | `97.9 GiB` (`340.6 GiB` GGUF) | **`17.4–18.6` tok/s** steady | `14.6` (512-tok essay) | — | **Pass (`exit 0`, `15.5`)** | OpenEvals #1 family (`81.4` Index); `110–183` tok/s prefill; peak `4.54 GB/s` NVMe |
 | **`NemoChonk-Flash-422B`** (`Q2_K` GGUF) | `ds4 3ac9b79` · `--ssd-streaming` | `97.7 GiB` (`147.4 GiB` GGUF) | **`14.4–15.3` tok/s** | — | — | `15.3` tok/s | `151.7` tok/s 2.4K prefill; peak **`6.69 GB/s`** NVMe (`10,454` dynamic expert slots) |
-| `NemoChonk-Flash-422B` (`oQ4e-mtp`) | `oMLX 0.8.9` · Expert SSD offload (**`34%`**, no MTP) | `88.1 GiB` (`226.2 GiB` disk) | `7.7` tok/s | `6.9` tok/s | `12.2` tok/s | Truncated @ 1K (`@22%`) | Tuned `0.22→0.34` (`+15–22%`); `0.40` hits `HTTP 507` ceiling; `ds4` `Q2_K` remains ~1.9× faster single-stream |
+| `NemoChonk-Flash-422B` (`oQ4e-mtp`) | `oMLX 0.8.9` · Expert SSD offload (**`34%`**, no MTP) | `88.1 GiB` (`226.2 GiB` disk) | `7.7` tok/s | `6.9` tok/s | `12.2` tok/s | Truncated @ 1K (`@22%`) | Tuned `0.22→0.34` (`+15–22%`); `ds4` `Q2_K` remains ~1.9× faster single-stream |
+| **`GLM-5.3-Flash`** (`oQ5e-mtp`, 355B MoE) | `oMLX 0.8.9` · Expert (`40%`) + **MTP** | `93.0 GiB` (`209.9 GiB` disk) | `3.5` tok/s | `3.6` tok/s | `4.0` tok/s | **Pass (`exit 0`, `3.3`)** | Verified working `glm5_next` offload; 5-bit expert slabs saturate NVMe (~offline-tier on 128 GiB) |
 | **`Neutrino-2`** (26.4B looped) | `fermion-research 0.3.7` · draft head | **`5.1 GiB`** | `70.5` tok/s (`38.2` raw) | `80.4` tok/s | — | Math pass (`59.7`) | Metal 4 runtime not yet M2-optimized (lags M5 Air); watching HF for MLX port |
 
 ## Key Operational Takeaways
@@ -86,7 +91,7 @@ Evaluated seven local coding candidates across **194 sandboxed Python coding tas
 
 - [`leaderboard.json`](leaderboard.json) — Machine-readable single-read benchmark & Graveyard index for AI agents and scripts.
 - [`MODEL_EVAL.md`](MODEL_EVAL.md) — Model evaluation matrix, memory-fit budgets, OpenEvals Local LLM Leaderboard cross-check, and [**Graveyard / Skipped & Broken Checkpoints**](MODEL_EVAL.md#graveyard--skipped--broken-checkpoints).
-- [`EXPERIMENTS.md`](EXPERIMENTS.md) — Detailed experiment plans, runbooks, and measured results (`EXP-001` through `EXP-007`).
+- [`EXPERIMENTS.md`](EXPERIMENTS.md) — Detailed experiment plans, runbooks, and measured results (`EXP-001` through `EXP-008`).
 - [`CHANGELOG.md`](CHANGELOG.md) — Chronological lab milestone log.
 - [`charts/`](charts/) — 3 standalone 16:9 PNGs (`m2-ultra-coding-frontier.png`, `m2-ultra-accuracy-vs-ram.png`, `m2-ultra-memory-wall.png`).
 - [`scripts/`](scripts/) — Parameterized, reproducible benchmark and charting scripts (`plot_frontier.py`, `eval_coding_suite.py`, `bench_omlx_chat.py`, `bench_ds4_streaming.py`).
