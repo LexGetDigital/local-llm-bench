@@ -112,6 +112,28 @@ CODING_EVAL_META: list[dict[str, Any]] = [
         "sampling": "temp=0.0, top_p=1.0",
     },
     {
+        "file": "coding-eval-qwen4-oq3e.json",
+        "repo": "mlx-community/Qwen4-35B-A3B-oQ3e-mtp",
+        "family": "Qwen4-35B-A3B",
+        "quant": "3-bit affine oQ3e + Native MTP",
+        "short": "Qwen4-35B oQ3e",
+        "ram_gib": 28.8,  # 28.75 GiB verified actual loaded size
+        "color": "#60A5FA",
+        "pareto": False,
+        "sampling": "temp=0.0, top_p=1.0",
+    },
+    {
+        "file": "coding-eval-qwen4-oq3h.json",
+        "repo": "Jundot/Qwen4-35B-A3B-oQ3h-mtp",
+        "family": "Qwen4-35B-A3B",
+        "quant": "3-bit Trellis oQ3h + Native MTP",
+        "short": "Qwen4-35B oQ3h",
+        "ram_gib": 28.9,  # 28.87 GiB verified actual loaded size
+        "color": "#818CF8",
+        "pareto": False,
+        "sampling": "temp=0.0, top_p=1.0",
+    },
+    {
         "file": "coding-eval-inkling-2-mini-oq4e.json",
         "repo": "mlx-community/Inkling-2-Mini-oQ4e-mtp",
         "family": "Inkling-2-Mini",
@@ -613,13 +635,15 @@ def draw_coding_frontier(
         )
 
     label_specs = {
-        "Glimmer-1.5 6-bit":       dict(xytext=(2.60, 92.6), ha="center"),
-        "Glimmer-1.5 4-bit":       dict(xytext=(4.40, 88.2), ha="center"),
-        "Glimmer-1.5 8-bit":       dict(xytext=(3.18, 79.8), ha="center"),
-        "Glimmer-1.5 9.2G":        dict(xytext=(3.68, 66.8), ha="center"),
+        "Glimmer-1.5 6-bit":       dict(xytext=(2.58, 92.8), ha="center"),
+        "Glimmer-1.5 4-bit":       dict(xytext=(4.42, 91.5), ha="center"),
+        "Glimmer-1.5 8-bit":       dict(xytext=(3.12, 81.2), ha="center"),
+        "Glimmer-1.5 9.2G":        dict(xytext=(4.82, 82.8), ha="center"),
         "Qwen4-35B oQ8e":          dict(xytext=(4.82, 74.2), ha="center"),
+        "Qwen4-35B oQ3e":          dict(xytext=(3.48, 73.2), ha="center"),
+        "Qwen4-35B oQ3h":          dict(xytext=(4.25, 62.0), ha="center"),
         "Inkling-2-Mini 26B":      dict(xytext=(1.12, 92.6), ha="center"),
-        "NemoChonk-Nano 95B":      dict(xytext=(2.35, 70.5), ha="center"),
+        "NemoChonk-Nano 95B":      dict(xytext=(2.28, 71.0), ha="center"),
         "Nemotron-Cascade-3 30B":  dict(xytext=(1.82, 59.5), ha="left"),
     }
 
@@ -649,17 +673,17 @@ def draw_coding_frontier(
         0.975,
         0.042,
         (
-            "0-EVICTION DUAL RESIDENCY VERIFIED\n"
-            "Qwen4-35B (58.1 GiB) + Glimmer-1.5 6-bit (27.5 GiB)\n"
-            "= 85.2 / 128 GiB · 0 evictions · 0 MiB swap · 24% RAM free"
+            "0-EVICTION MULTI-MODEL RESIDENCY VERIFIED\n"
+            "Dual: Qwen4-oQ8e (58.1) + Glimmer-6b (27.5) = 85.2 GiB\n"
+            "Triple: Qwen4-oQ3e + Glimmer-8b + Inkling = 78.8 / 128 GiB"
         ),
         transform=ax.transAxes,
         ha="right",
         va="bottom",
-        fontsize=8.1,
+        fontsize=7.8,
         color=TEXT_PRIMARY,
         linespacing=1.32,
-        bbox=dict(boxstyle="round,pad=0.48", facecolor="#10253A", edgecolor=C_CYAN, linewidth=1.3, alpha=0.95),
+        bbox=dict(boxstyle="round,pad=0.45", facecolor="#10253A", edgecolor=C_CYAN, linewidth=1.3, alpha=0.95),
         zorder=8,
     )
 
@@ -764,6 +788,8 @@ def draw_accuracy_vs_ram(
     g4 = by_short["Glimmer-1.5 4-bit"]
     g6 = by_short["Glimmer-1.5 6-bit"]
     g8 = by_short["Glimmer-1.5 8-bit"]
+    q8 = by_short["Qwen4-35B oQ8e"]
+    q3e = by_short["Qwen4-35B oQ3e"]
     cas = by_short["Nemotron-Cascade-3 30B"]
 
     # Dashed Pareto frontier (lower RAM & higher accuracy = top-left!)
@@ -775,6 +801,9 @@ def draw_accuracy_vs_ram(
     qx = [g9["ram_gib"], g4["ram_gib"], g6["ram_gib"], g8["ram_gib"]]
     qy = [g9["lcb_pct"], g4["lcb_pct"], g6["lcb_pct"], g8["lcb_pct"]]
     ax.plot(qx, qy, color=C_CYAN, linewidth=2.3, linestyle="-", alpha=0.9, zorder=3)
+
+    # Dotted Qwen4-35B quant curve (oQ3e 28.8 GiB -> oQ8e 58.1 GiB)
+    ax.plot([q3e["ram_gib"], q8["ram_gib"]], [q3e["lcb_pct"], q8["lcb_pct"]], color="#60A5FA", linewidth=2.0, linestyle=":", alpha=0.9, zorder=3)
 
     # Cascade-3 greedy off-spec ghost point + upward arrow to t=1.0
     ax.scatter(
@@ -822,13 +851,15 @@ def draw_accuracy_vs_ram(
     # Collision-free explicit badge placements (in log-GiB data coords)
     label_specs = {
         "Glimmer-1.5 9.2G":        dict(xytext=(9.3, 66.5), ha="left"),
-        "Inkling-2-Mini 26B":      dict(xytext=(15.5, 76.5), ha="left"),
-        "Glimmer-1.5 4-bit":       dict(xytext=(21.2, 87.8), ha="center"),
+        "Inkling-2-Mini 26B":      dict(xytext=(14.5, 76.5), ha="left"),
+        "Glimmer-1.5 4-bit":       dict(xytext=(21.0, 91.5), ha="center"),
         "Glimmer-1.5 6-bit":       dict(xytext=(46.5, 100.2), ha="center"),
-        "Glimmer-1.5 8-bit":       dict(xytext=(39.5, 86.2), ha="center"),
+        "Glimmer-1.5 8-bit":       dict(xytext=(41.0, 93.0), ha="center"),
+        "Qwen4-35B oQ3e":          dict(xytext=(38.5, 84.0), ha="left"),
+        "Qwen4-35B oQ3h":          dict(xytext=(21.2, 65.5), ha="center"),
         "Qwen4-35B oQ8e":          dict(xytext=(69.5, 93.8), ha="left"),
         "NemoChonk-Nano 95B":      dict(xytext=(66.5, 79.0), ha="left"),
-        "Nemotron-Cascade-3 30B":  dict(xytext=(36.0, 68.5), ha="left"),
+        "Nemotron-Cascade-3 30B":  dict(xytext=(37.5, 71.0), ha="left"),
     }
 
     for r in rows:
@@ -886,10 +917,9 @@ def draw_accuracy_vs_ram(
     handles = [
         Line2D([0], [0], color=C_EMERALD, lw=2.1, ls="--", label="Accuracy-vs-RAM Pareto frontier"),
         Line2D([0], [0], color=C_CYAN, lw=2.3, ls="-", label="Muse-Glimmer-1.5 quant curve (9.2G → 4 → 6 → 8-bit)"),
+        Line2D([0], [0], color="#60A5FA", lw=2.0, ls=":", label="Qwen4-35B quant curve (oQ3e 28.8 → oQ8e 58.1 GiB)"),
         Line2D([0], [0], marker="o", color="none", markerfacecolor=TEXT_SECONDARY, markeredgecolor=TEXT_PRIMARY,
                markersize=7.5, label="Bubble area ∝ 4× eval decode speed (tok/s)"),
-        Line2D([0], [0], marker="^", color="none", markerfacecolor=C_VIOLET, markeredgecolor=TEXT_PRIMARY,
-               markersize=7.0, label="▲ Bottom markers: NVMe-offloaded 220B–552B RAM fit"),
     ]
     ax.legend(
         handles=handles,
@@ -1124,6 +1154,17 @@ def build_leaderboard_json(
                 "model": "mlx-community/Inkling-2-Mini-oQ4e-mtp",
                 "ram_gib": 16.8,
                 "reason": "26.4B-A3.4B looped MoE + DSpark MTP; 86.7% LCB (100% non-truncated) in 16.8 GiB.",
+            },
+            "triple_residency_verified": {
+                "models": [
+                    "mlx-community/Qwen4-35B-A3B-oQ3e-mtp (28.8 GiB)",
+                    "merge-pt/Muse-Glimmer-1.5-30B-oQ8e (33.4 GiB)",
+                    "mlx-community/Inkling-2-Mini-oQ4e-mtp (16.6 GiB)",
+                ],
+                "combined_actual_gib": 78.8,
+                "evictions": 0,
+                "swap_delta_mib": 0.0,
+                "reason": "Verified zero evictions across 6 sequential alternating turns + 3-way simultaneous parallel burst.",
             },
             "ssd_offload_flagship": {
                 "model": "Jundot/DeepSeek-V4.1-Flash-1214-oQ2.5h-ngram-mtp",

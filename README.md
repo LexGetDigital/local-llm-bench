@@ -8,15 +8,15 @@ We benchmark open-weight models and local inference engines on real consumer and
 
 - **Single-read machine-readable index (AI agents):** [`m2-ultra-128gb/leaderboard.json`](m2-ultra-128gb/leaderboard.json) — full structured coding accuracy, throughput, SSD-offload sweep, recommended stack, and Graveyard in one JSON file.
 - **Standalone 16:9 charts:** [1. Coding Frontier](m2-ultra-128gb/charts/m2-ultra-coding-frontier.png) · [2. Accuracy vs. Resident RAM (GiB)](m2-ultra-128gb/charts/m2-ultra-accuracy-vs-ram.png) · [3. Breaking the 128 GiB Memory Wall](m2-ultra-128gb/charts/m2-ultra-memory-wall.png) (regenerated from `results/*.json` via [`plot_frontier.py`](m2-ultra-128gb/scripts/plot_frontier.py)).
-- **Deep dives:** [M2 Ultra 128 GiB README](m2-ultra-128gb/README.md) · [Model Eval Matrix & Graveyard](m2-ultra-128gb/MODEL_EVAL.md#graveyard--skipped--broken-checkpoints) · [Experiment Runbooks (`EXP-001`–`EXP-008`)](m2-ultra-128gb/EXPERIMENTS.md) · [Raw JSON/JSONL Results](m2-ultra-128gb/results/).
+- **Deep dives:** [M2 Ultra 128 GiB README](m2-ultra-128gb/README.md) · [Model Eval Matrix & Graveyard](m2-ultra-128gb/MODEL_EVAL.md#graveyard--skipped--broken-checkpoints) · [Experiment Runbooks (`EXP-001`–`EXP-009`)](m2-ultra-128gb/EXPERIMENTS.md) · [Raw JSON/JSONL Results](m2-ultra-128gb/results/).
 
 ## M2 Ultra 128 GiB Visual Highlights
 
-**1. Coding Frontier — Accuracy vs. Wall-Clock Speed:** Compact reasoning lets `Muse-Glimmer-1.5` (4-bit `17.4 GiB`, `96.7%` LCB @ `4.34` tasks/min; ultra-compact `9.2G` `10.9 GiB`, `86.7%` LCB @ `4.05` tasks/min) rival `Qwen4-35B` (`58.1 GiB`, `90.0%` LCB @ `4.85` tasks/min) in real tasks/min, while fixing `Cascade-3` sampling (`temp=1.0`) lifts LCB from `50.0% → 76.7%`.
+**1. Coding Frontier — Accuracy vs. Wall-Clock Speed:** Compact reasoning lets `Muse-Glimmer-1.5` (4-bit `17.4 GiB`, `96.7%` LCB @ `4.34` tasks/min) rival `Qwen4-35B oQ8e` (`58.1 GiB`, `90.0%` LCB @ `4.85` tasks/min); `Qwen4-35B oQ3e` (`28.8 GiB`) retains `86.7%` LCB and decisively beats `oQ3h` (`73.3%`) while unlocking **0-eviction triple residency (`78.8 / 128 GiB`)**.
 
 ![Coding Frontier: LiveCodeBench-30 Accuracy vs. Effective Tasks/Min](m2-ultra-128gb/charts/m2-ultra-coding-frontier.png)
 
-**2. Accuracy vs. Resident RAM (GiB):** The `<32 GiB` co-residency sweet spot spans from `Glimmer-1.5 9.2G` (`10.9 GiB`, `86.7%` LCB) through `4/6-bit` (`17.4–27.5 GiB`, `96.7%` LCB) and `Inkling-2-Mini 26B` (`16.8 GiB`, `86.7%` LCB) — proving a crisp 4-point quant curve and eviction-free dual residency alongside `Qwen4-35B`.
+**2. Accuracy vs. Resident RAM (GiB):** The `<32 GiB` co-residency sweet spot spans both our 4-point `Muse-Glimmer-1.5` curve (`10.9–33.2 GiB`) and our `Qwen4-35B` curve (`oQ3e 28.8 GiB → oQ8e 58.1 GiB`) alongside `Inkling-2-Mini 26B` (`16.8 GiB`).
 
 ![Accuracy vs. Resident RAM (GiB)](m2-ultra-128gb/charts/m2-ultra-accuracy-vs-ram.png)
 

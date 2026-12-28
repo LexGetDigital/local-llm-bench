@@ -1,0 +1,386 @@
+{
+  "oQ3e_native_mtp": {
+    "model": "Qwen4-35B-A3B-oQ3e-mtp",
+    "spec": "native_mtp",
+    "actual_gib": 13.27,
+    "single_codegen_median_tps": 146.75,
+    "single_code_edit_median_tps": 198.29,
+    "concurrent4_mean_agg_gen": 187.31,
+    "concurrent4_mean_agg_wall": 176.34,
+    "code_edit_digest": "544a5c56b281",
+    "single_runs": [
+      {
+        "prompt_tokens": 66,
+        "completion_tokens": 400,
+        "ttft": 0.25,
+        "gen_duration": 3.02,
+        "gen_tps": 132.51,
+        "prompt_tps": 260.32,
+        "wall": 3.2755080419883598,
+        "digest": "1bf8868d8f83"
+      },
+      {
+        "prompt_tokens": 66,
+        "completion_tokens": 400,
+        "ttft": 0.15,
+        "gen_duration": 2.73,
+        "gen_tps": 146.75,
+        "prompt_tps": 427.69,
+        "wall": 2.883499291987391,
+        "digest": "9997abaa7bdb"
+      },
+      {
+        "prompt_tokens": 66,
+        "completion_tokens": 400,
+        "ttft": 0.15,
+        "gen_duration": 2.7,
+        "gen_tps": 147.91,
+        "prompt_tps": 427.42,
+        "wall": 2.862191124993842,
+        "digest": "9997abaa7bdb"
+      }
+    ],
+    "edit_runs": [
+      {
+        "prompt_tokens": 503,
+        "completion_tokens": 438,
+        "ttft": 0.42,
+        "gen_duration": 3.83,
+        "gen_tps": 114.3,
+        "prompt_tps": 1204.41,
+        "wall": 4.252946749998955,
+        "digest": "544a5c56b281"
+      },
+      {
+        "prompt_tokens": 503,
+        "completion_tokens": 438,
+        "ttft": 0.39,
+        "gen_duration": 2.21,
+        "gen_tps": 198.29,
+        "prompt_tps": 1301.2,
+        "wall": 2.599020541005302,
+        "digest": "544a5c56b281"
+      },
+      {
+        "prompt_tokens": 503,
+        "completion_tokens": 438,
+        "ttft": 0.39,
+        "gen_duration": 2.05,
+        "gen_tps": 214.18,
+        "prompt_tps": 1306.14,
+        "wall": 2.433686417003628,
+        "digest": "544a5c56b281"
+      }
+    ],
+    "batch_results": [
+      {
+        "total_out": 1200,
+        "wall": 8.295,
+        "agg_tps_wall": 144.66,
+        "agg_tps_gen": 154.44,
+        "mean_per_req_tps": 40.66
+      },
+      {
+        "total_out": 1200,
+        "wall": 5.768,
+        "agg_tps_wall": 208.03,
+        "agg_tps_gen": 220.18,
+        "mean_per_req_tps": 57.72
+      }
+    ],
+    "quality_check": {
+      "completion_tokens": 1522,
+      "gen_tps": 153.76,
+      "python_exit": 0,
+      "output": "\u2713 Eviction test passed\n\u2713 TTL expiry test passed\n\u2713 Stats test passed\n\u2713 Thread safety test passed\n\u2713 Update existing key test passed\n\nAll tests passed!\n"
+    }
+  },
+  "oQ3e_dflash2_4bit": {
+    "model": "Qwen4-35B-A3B-oQ3e-mtp",
+    "spec": "dflash2_4bit (RadixArk/Qwen4-35B-A3B-Dflash2, block=8)",
+    "actual_gib": 29.17,
+    "single_codegen_median_tps": 138.79,
+    "single_code_edit_median_tps": 202.68,
+    "concurrent4_mean_agg_gen": 192.06,
+    "concurrent4_mean_agg_wall": 182.09,
+    "code_edit_digest": "544a5c56b281",
+    "single_runs": [
+      {
+        "prompt_tokens": 66,
+        "completion_tokens": 400,
+        "ttft": 0.15,
+        "gen_duration": 4.1,
+        "gen_tps": 97.6,
+        "prompt_tps": 434.22,
+        "wall": 4.25387604199932,
+        "digest": "b8d700182141"
+      },
+      {
+        "prompt_tokens": 66,
+        "completion_tokens": 400,
+        "ttft": 0.15,
+        "gen_duration": 2.84,
+        "gen_tps": 140.73,
+        "prompt_tps": 425.86,
+        "wall": 3.0006712909962516,
+        "digest": "f9d7ab9ace1e"
+      },
+      {
+        "prompt_tokens": 66,
+        "completion_tokens": 400,
+        "ttft": 0.15,
+        "gen_duration": 2.88,
+        "gen_tps": 138.79,
+        "prompt_tps": 431.26,
+        "wall": 3.038616166013526,
+        "digest": "f7702a0a597f"
+      }
+    ],
+    "edit_runs": [
+      {
+        "prompt_tokens": 503,
+        "completion_tokens": 438,
+        "ttft": 0.38,
+        "gen_duration": 2.16,
+        "gen_tps": 202.68,
+        "prompt_tps": 1333.27,
+        "wall": 2.5417255419888534,
+        "digest": "544a5c56b281"
+      },
+      {
+        "prompt_tokens": 503,
+        "completion_tokens": 438,
+        "ttft": 0.38,
+        "gen_duration": 2.29,
+        "gen_tps": 191.42,
+        "prompt_tps": 1330.54,
+        "wall": 2.6698043330106884,
+        "digest": "544a5c56b281"
+      },
+      {
+        "prompt_tokens": 503,
+        "completion_tokens": 438,
+        "ttft": 0.38,
+        "gen_duration": 2.03,
+        "gen_tps": 215.69,
+        "prompt_tps": 1328.01,
+        "wall": 2.4130452920217067,
+        "digest": "544a5c56b281"
+      }
+    ],
+    "batch_results": [
+      {
+        "total_out": 1200,
+        "wall": 6.941,
+        "agg_tps_wall": 172.88,
+        "agg_tps_gen": 182.09,
+        "mean_per_req_tps": 47.75
+      },
+      {
+        "total_out": 1200,
+        "wall": 6.273,
+        "agg_tps_wall": 191.3,
+        "agg_tps_gen": 202.02,
+        "mean_per_req_tps": 56.95
+      }
+    ],
+    "quality_check": {
+      "completion_tokens": 2048,
+      "gen_tps": 146.37,
+      "python_exit": 1,
+      "output": "  File \"/var/folders/y1/5xmhgf690978cmyrlsmzs5_r0000gn/T/tmpxsbkbz8u.py\", line 225\n    print(\"PASS:\n          ^\nSyntaxError: unterminated string literal (detected at line 225)\n"
+    }
+  },
+  "oQ3h_native_mtp": {
+    "model": "Qwen4-35B-A3B-oQ3h-mtp",
+    "spec": "native_mtp",
+    "actual_gib": 28.87,
+    "single_codegen_median_tps": 138.79,
+    "single_code_edit_median_tps": 200.47,
+    "concurrent4_mean_agg_gen": 190.77,
+    "concurrent4_mean_agg_wall": 182.7,
+    "code_edit_digest": "544a5c56b281",
+    "single_runs": [
+      {
+        "prompt_tokens": 66,
+        "completion_tokens": 400,
+        "ttft": 1.25,
+        "gen_duration": 2.95,
+        "gen_tps": 135.5,
+        "prompt_tps": 53.01,
+        "wall": 4.2007196670165285,
+        "digest": "42c99e1dc930"
+      },
+      {
+        "prompt_tokens": 66,
+        "completion_tokens": 400,
+        "ttft": 0.16,
+        "gen_duration": 2.88,
+        "gen_tps": 138.89,
+        "prompt_tps": 400.88,
+        "wall": 3.0480725830129813,
+        "digest": "42c99e1dc930"
+      },
+      {
+        "prompt_tokens": 66,
+        "completion_tokens": 400,
+        "ttft": 0.17,
+        "gen_duration": 2.88,
+        "gen_tps": 138.79,
+        "prompt_tps": 397.55,
+        "wall": 3.0514208329841495,
+        "digest": "42c99e1dc930"
+      }
+    ],
+    "edit_runs": [
+      {
+        "prompt_tokens": 503,
+        "completion_tokens": 438,
+        "ttft": 0.9,
+        "gen_duration": 3.9,
+        "gen_tps": 112.19,
+        "prompt_tps": 561.03,
+        "wall": 4.804242832993623,
+        "digest": "544a5c56b281"
+      },
+      {
+        "prompt_tokens": 503,
+        "completion_tokens": 438,
+        "ttft": 0.47,
+        "gen_duration": 2.18,
+        "gen_tps": 200.47,
+        "prompt_tps": 1064.23,
+        "wall": 2.6611370000173338,
+        "digest": "544a5c56b281"
+      },
+      {
+        "prompt_tokens": 503,
+        "completion_tokens": 438,
+        "ttft": 0.47,
+        "gen_duration": 2.17,
+        "gen_tps": 201.71,
+        "prompt_tps": 1069.34,
+        "wall": 2.645286874991143,
+        "digest": "544a5c56b281"
+      }
+    ],
+    "batch_results": [
+      {
+        "total_out": 1200,
+        "wall": 6.975,
+        "agg_tps_wall": 172.05,
+        "agg_tps_gen": 178.84,
+        "mean_per_req_tps": 45.8
+      },
+      {
+        "total_out": 1200,
+        "wall": 6.206,
+        "agg_tps_wall": 193.35,
+        "agg_tps_gen": 202.7,
+        "mean_per_req_tps": 52.24
+      }
+    ],
+    "quality_check": {
+      "completion_tokens": 1420,
+      "gen_tps": 145.45,
+      "python_exit": 0,
+      "output": "test_eviction PASSED\ntest_ttl_expiry PASSED\ntest_stats PASSED\ntest_thread_safety PASSED\ntest_update_existing_key PASSED\n\nAll tests PASSED.\n"
+    }
+  },
+  "oQ3h_dflash2_4bit": {
+    "model": "Qwen4-35B-A3B-oQ3h-mtp",
+    "spec": "dflash2_4bit (RadixArk/Qwen4-35B-A3B-Dflash2, block=8)",
+    "actual_gib": 29.5,
+    "single_codegen_median_tps": 130.39,
+    "single_code_edit_median_tps": 201.64,
+    "concurrent4_mean_agg_gen": 191.72,
+    "concurrent4_mean_agg_wall": 177.94,
+    "code_edit_digest": "544a5c56b281",
+    "single_runs": [
+      {
+        "prompt_tokens": 66,
+        "completion_tokens": 400,
+        "ttft": 0.16,
+        "gen_duration": 4.52,
+        "gen_tps": 88.44,
+        "prompt_tps": 411.07,
+        "wall": 4.686902582994662,
+        "digest": "42c99e1dc930"
+      },
+      {
+        "prompt_tokens": 66,
+        "completion_tokens": 400,
+        "ttft": 0.17,
+        "gen_duration": 3.03,
+        "gen_tps": 132.06,
+        "prompt_tps": 394.43,
+        "wall": 3.1997962910099886,
+        "digest": "42c99e1dc930"
+      },
+      {
+        "prompt_tokens": 66,
+        "completion_tokens": 400,
+        "ttft": 0.17,
+        "gen_duration": 3.07,
+        "gen_tps": 130.39,
+        "prompt_tps": 396.26,
+        "wall": 3.237825916003203,
+        "digest": "42c99e1dc930"
+      }
+    ],
+    "edit_runs": [
+      {
+        "prompt_tokens": 503,
+        "completion_tokens": 438,
+        "ttft": 0.46,
+        "gen_duration": 2.96,
+        "gen_tps": 148.12,
+        "prompt_tps": 1087.64,
+        "wall": 3.423125291999895,
+        "digest": "544a5c56b281"
+      },
+      {
+        "prompt_tokens": 503,
+        "completion_tokens": 438,
+        "ttft": 0.46,
+        "gen_duration": 2.17,
+        "gen_tps": 201.64,
+        "prompt_tps": 1084.43,
+        "wall": 2.639755292009795,
+        "digest": "544a5c56b281"
+      },
+      {
+        "prompt_tokens": 503,
+        "completion_tokens": 438,
+        "ttft": 0.46,
+        "gen_duration": 2.04,
+        "gen_tps": 215.06,
+        "prompt_tps": 1084.77,
+        "wall": 2.5042559999856167,
+        "digest": "544a5c56b281"
+      }
+    ],
+    "batch_results": [
+      {
+        "total_out": 1200,
+        "wall": 6.997,
+        "agg_tps_wall": 171.5,
+        "agg_tps_gen": 182.09,
+        "mean_per_req_tps": 48.51
+      },
+      {
+        "total_out": 1200,
+        "wall": 6.508,
+        "agg_tps_wall": 184.39,
+        "agg_tps_gen": 201.34,
+        "mean_per_req_tps": 51.33
+      }
+    ],
+    "quality_check": {
+      "completion_tokens": 1420,
+      "gen_tps": 147.71,
+      "python_exit": 0,
+      "output": "test_eviction PASSED\ntest_ttl_expiry PASSED\ntest_stats PASSED\ntest_thread_safety PASSED\ntest_update_existing_key PASSED\n\nAll tests PASSED.\n"
+    }
+  }
+}
