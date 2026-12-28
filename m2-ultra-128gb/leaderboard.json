@@ -44,6 +44,17 @@
       "ram_gib": 16.8,
       "reason": "26.4B-A3.4B looped MoE + DSpark MTP; 86.7% LCB (100% non-truncated) in 16.8 GiB."
     },
+    "triple_residency_verified": {
+      "models": [
+        "mlx-community/Qwen4-35B-A3B-oQ3e-mtp (28.8 GiB)",
+        "merge-pt/Muse-Glimmer-1.5-30B-oQ8e (33.4 GiB)",
+        "mlx-community/Inkling-2-Mini-oQ4e-mtp (16.6 GiB)"
+      ],
+      "combined_actual_gib": 78.8,
+      "evictions": 0,
+      "swap_delta_mib": 0.0,
+      "reason": "Verified zero evictions across 6 sequential alternating turns + 3-way simultaneous parallel burst."
+    },
     "ssd_offload_flagship": {
       "model": "Jundot/DeepSeek-V4.1-Flash-1214-oQ2.5h-ngram-mtp",
       "ram_gib": 93.3,
@@ -138,6 +149,26 @@
       "source_json": "m2-ultra-128gb/results/coding-eval-qwen4-oq8e.json"
     },
     {
+      "name": "Qwen4-35B oQ3e",
+      "repo": "mlx-community/Qwen4-35B-A3B-oQ3e-mtp",
+      "family": "Qwen4-35B-A3B",
+      "quant": "3-bit affine oQ3e + Native MTP",
+      "sampling": "temp=0.0, top_p=1.0",
+      "ram_gib": 28.8,
+      "humaneval_pct": 91.46,
+      "humaneval_passed": "150/164",
+      "humaneval_truncated": 5,
+      "humaneval_non_truncated_pct": 94.3,
+      "lcb30_pct": 86.67,
+      "lcb30_passed": "26/30",
+      "lcb30_truncated": 3,
+      "lcb30_non_truncated_pct": 96.3,
+      "lcb30_mean_tokens": 3064.0,
+      "lcb30_agg_tps_4x": 193.1,
+      "lcb30_effective_tasks_per_min": 3.78,
+      "source_json": "m2-ultra-128gb/results/coding-eval-qwen4-oq3e.json"
+    },
+    {
       "name": "Glimmer-1.5 9.2G",
       "repo": "PokeBench/Muse-Glimmer-1.5-30B-oQe-9.2G-MLX",
       "family": "Muse-Glimmer-1.5-30B",
@@ -216,6 +247,26 @@
       "lcb30_agg_tps_4x": 185.3,
       "lcb30_effective_tasks_per_min": 1.49,
       "source_json": "m2-ultra-128gb/results/coding-eval-nemotron-cascade3-oq8e-t1.json"
+    },
+    {
+      "name": "Qwen4-35B oQ3h",
+      "repo": "Jundot/Qwen4-35B-A3B-oQ3h-mtp",
+      "family": "Qwen4-35B-A3B",
+      "quant": "3-bit Trellis oQ3h + Native MTP",
+      "sampling": "temp=0.0, top_p=1.0",
+      "ram_gib": 28.9,
+      "humaneval_pct": 93.9,
+      "humaneval_passed": "154/164",
+      "humaneval_truncated": 3,
+      "humaneval_non_truncated_pct": 95.7,
+      "lcb30_pct": 73.33,
+      "lcb30_passed": "22/30",
+      "lcb30_truncated": 3,
+      "lcb30_non_truncated_pct": 81.5,
+      "lcb30_mean_tokens": 2289.6,
+      "lcb30_agg_tps_4x": 152.2,
+      "lcb30_effective_tasks_per_min": 3.99,
+      "source_json": "m2-ultra-128gb/results/coding-eval-qwen4-oq3h.json"
     },
     {
       "name": "Cascade-3 greedy",

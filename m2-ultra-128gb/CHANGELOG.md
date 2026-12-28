@@ -4,6 +4,11 @@ Chronological record of benchmark milestones, engine upgrades, and model evaluat
 
 ## 2026-12-27
 
+- **Completed `EXP-009`: `Qwen4-35B-A3B` 3-bit quant curve (`oQ3e` vs `oQ3h` vs `oQ8e`), DFlash2 A/B & 0-eviction triple residency**
+  - **Throughput & DFlash2 A/B (`oMLX 0.8.9`):** `oQ3e` (`28.8 GiB`) + Native MTP matched `oQ8e` (`146.8–147.9` codegen / `214.2` edit / `220.2` 4× warm, identical SHA `544a5c56b281`) and beat both DFlash2 (`138.8` / `202.0`) and `oQ3h` (`138.8` / `202.7`).
+  - **194-task Coding Accuracy:** `oQ8e` (`95.7%` HE / `90.0%` LCB, `4.85` tasks/min) > affine **`oQ3e`** (`91.5%` HE / **`86.7%` LCB**, `193.1` tok/s 4×, `3.78` tasks/min due to `3.1K` tok/task reasoning) > Trellis `oQ3h` (`93.9%` HE / `73.3%` LCB).
+  - **0-Eviction Triple Residency:** Verified `Qwen4-oQ3e` (`28.8 GiB`) + `Muse-Glimmer-1.5-oQ8e` (`33.4 GiB`) + `Inkling-2-Mini` (`16.6 GiB`) = **`78.8 GiB` combined**, `0` evictions across 6 alternating turns + 3-way parallel burst (`+0.0 MiB` swap delta).
+  - Updated `scripts/plot_frontier.py`, all 3 standalone charts (adding the `Qwen4-35B` quant curve), and `leaderboard.json`.
 - **Completed `EXP-008`: `Glimmer-1.5 9.2G` quant curve, `Hy4.1-flash FITQ2` (`WarpGrid`), `DeepSeek-V4.1` `GSQ-RCO IQ2_XXS` (`Genie v0.9.0`) & `GLM-5.3-Flash oQ5e`**
   - **`PokeBench/Muse-Glimmer-1.5-30B-oQe-9.2G-MLX` (`10.9 GiB` w/ DFlash2):** `52.9` codegen / `174.6` edit / `82.6` 4× tok/s; **`89.63%` HE (`147/164`) / `86.67%` LCB (`26/30`, `0` trunc, `4.05` tasks/min)** — completes our 4-point `Muse-Glimmer-1.5` quant curve (`10.9 → 33.2 GiB`).
   - **`Hy4.1-flash FITQ 2.0` (`83.6 GiB` 100% RAM) on `WarpGrid` (Metal 4.0):** Built from source on M2 Ultra; DFly2.1 (`k=3`) lifted decode `15.2 → 20.2` codegen and `15.4 → 28.0` edit (`+82%`), `28.7` 4× — trails undrafted `oMLX 0.8.9` MLX-4bit (`24.8 / 52.3` tok/s) on M2 due to M5-tuned Metal 4 FITQ2 kernels.

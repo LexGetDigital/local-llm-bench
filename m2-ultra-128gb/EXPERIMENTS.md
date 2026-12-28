@@ -4,6 +4,45 @@ Chronological runbooks and measured results for local inference experiments on t
 
 ---
 
+## EXP-009 — `Qwen4-35B-A3B` 3-Bit Quant Curve (`oQ3e` vs `oQ3h` vs `oQ8e`), DFlash2 A/B & 0-Eviction Triple Residency
+
+**Status:** COMPLETE (2026-12-27)
+**Raw artifacts:** `results/omlx-0.8.9-qwen4-3bit-ab.json`, `results/coding-eval-qwen4-oq3e.json`, `results/coding-eval-qwen4-oq3h.json`, `results/omlx-0.8.9-triple-residency.json`
+
+### Goal
+Test the top Apple Silicon `Qwen4-35B-A3B` 3-bit MLX quants from Ivan Fioravanti's ICE5 Mirror Vault benchmark (`oQ3e` #1 vs `oQ3h` #7) on our M2 Ultra (`oMLX 0.8.9`):
+1. A/B test **Native MTP vs `RadixArk/Qwen4-35B-A3B-Dflash2` (4-bit)** at half the target weight size (`~28.8 GiB`).
+2. Measure executable **194-task coding accuracy (`HumanEval 164` + `LiveCodeBench-30`)** against `oQ8e`.
+3. Verify **0-eviction triple residency** (`Qwen4-oQ3e` + 8-bit `Muse-Glimmer-1.5-oQ8e` + `Inkling-2-Mini`).
+
+### 1. 4-Way Throughput & DFlash2 A/B (`oMLX 0.8.9`, thinking off)
+
+| Config | Resident RAM | Single Codegen (warm) | Single Code Edit (warm) | 4× Conc Agg (warm #2) | Code Edit SHA-256 | `TTLLRUCache` |
+|---|---:|---:|---:|---:|---|---|
+| `Qwen4-35B-oQ8e` · Native MTP (ref) | `58.1 GiB` | `147.3` tok/s | `219.4` tok/s | **`221.0` tok/s** | `544a5c56b281` | **Pass (`exit 0`)** |
+| **`Qwen4-35B-oQ3e` · Native MTP** | **`28.8 GiB`** | **`146.8–147.9` tok/s** | **`214.2` tok/s** | **`220.2` tok/s** | **`544a5c56b281`** | **Pass (`exit 0`, `153.8`)** |
+| `Qwen4-35B-oQ3e` · DFlash2 4-bit | `29.2 GiB` | `138.8` tok/s | `202.7` (`215.7` peak) | `202.0` tok/s | `544a5c56b281` | `exit 1` (trunc @ 2K) |
+| `Qwen4-35B-oQ3h` · Native MTP | `28.9 GiB` | `138.8` tok/s | `200.5` tok/s | `202.7` tok/s | `544a5c56b281` | **Pass (`exit 0`, `145.5`)** |
+| `Qwen4-35B-oQ3h` · DFlash2 4-bit | `29.5 GiB` | `130.4` tok/s | `201.6` (`215.1` peak) | `201.3` tok/s | `544a5c56b281` | **Pass (`exit 0`, `147.7`)** |
+
+- **Findings:** Bit-identical code-edit SHA-256 (`544a5c56b281`) across all five builds. On M2 Ultra's `800 GB/s` bus, 3B active params are kernel-launch/latency-bound rather than bandwidth-bound, so `oQ3e` matches `oQ8e` speed at half the RAM, and `oMLX 0.8.9` `--with-custom-kernel` Native MTP still beats DFlash2 even at 3-bit.
+
+### 2. `Qwen4-35B-A3B` Coding Accuracy Quant Curve (Native MTP, `effort=low/high`, `cc=4`, `temp=0`)
+
+| Build | RAM | HumanEval (164) | LiveCodeBench (30) | LCB (E / M / H) | LCB Mean Tok | 4× Eval Agg (HE / LCB) | Effective LCB Speed |
+|---|---:|---:|---:|---|---:|---:|---:|
+| **`oQ8e`** (8-bit, winner) | `58.1 GiB` | **`95.73%`** (`157/164`) | **`90.00%`** (`27/30`) | `11/11 · 11/12 · 5/7` | **`2,036`** | `209.4` / `164.6` tok/s | **`4.85` tasks/min** |
+| **`oQ3e`** (3-bit affine) | **`28.8 GiB`** | `91.46%` (`150/164`) | **`86.67%`** (`26/30`) | `11/11 · 11/12 · 4/7` | `3,064` | **`210.6` / `193.1` tok/s** | `3.78` tasks/min |
+| `oQ3h` (3-bit Trellis) | `28.9 GiB` | `93.90%` (`154/164`) | `73.33%` (`22/30`) | `9/11 · 10/12 · 3/7` | `2,290` | `184.3` / `152.2` tok/s | `3.99` tasks/min |
+
+- **Quant tax exposed:** Affine `oQ3e` decisively beats Trellis `oQ3h` on LiveCodeBench (`+13.3 pp`, `86.7%` vs `73.3%`) and throughput (`+26.8%`), independently confirming Ivan Fioravanti's ICE5 ranking. Compared to `oQ8e`, `oQ3e` loses `-4.3 pp` HE / `-3.3 pp` LCB and reasons `50%` longer (`3,064` vs `2,036` tok/task), making `oQ8e` `+28%` faster in real tasks/min (`4.85` vs `3.78`) for solo daily-driver use.
+
+### 3. Zero-Eviction Triple Residency Verified (`78.81 / 128 GiB`)
+- Simultaneously loaded **`Qwen4-35B-A3B-oQ3e-mtp` (`28.75 GiB`) + `Muse-Glimmer-1.5-30B-oQ8e` (`33.42 GiB`) + `Inkling-2-Mini-oQ4e-mtp` (`16.64 GiB`) = `78.81 GiB` actual RAM**.
+- **Result:** **`0` evictions** across 6 alternating sequential turns (`r2` warm speeds: Qwen4 `141.5` tok/s `0.16s` TTFT · Glimmer-8b `62.3` tok/s · Inkling `90.4` tok/s `0.18s` TTFT) + a simultaneous 3-way parallel burst (`31.8` + `36.3` + `26.5` tok/s) with **`+0.0 MiB` swap delta**.
+
+---
+
 ## EXP-008 — Ultra-Compact `Glimmer-1.5 9.2G`, `Hy4.1-flash FITQ2` (`WarpGrid`), `DeepSeek-V4.1` `GSQ-RCO IQ2_XXS` (`Genie v0.9.0`) & `GLM-5.3-Flash oQ5e`
 
 **Status:** COMPLETE (2026-12-27)

@@ -6,7 +6,7 @@ Benchmark results, model evaluations, and engine experiments on an **Apple M2 Ul
 
 - **Machine-readable index (AI agents):** [`leaderboard.json`](leaderboard.json) — complete coding accuracy, throughput, SSD-offload sweep, recommended stack, and Graveyard in one structured file.
 - **Standalone 16:9 charts:** [1. Coding Frontier](charts/m2-ultra-coding-frontier.png) · [2. Accuracy vs. Resident RAM](charts/m2-ultra-accuracy-vs-ram.png) · [3. 128 GiB Memory Wall](charts/m2-ultra-memory-wall.png) (generated via [`scripts/plot_frontier.py`](scripts/plot_frontier.py)).
-- **Docs & artifacts:** [Model Eval Matrix & Graveyard](MODEL_EVAL.md#graveyard--skipped--broken-checkpoints) · [Experiments (`EXP-001`–`EXP-008`)](EXPERIMENTS.md) · [Changelog](CHANGELOG.md) · [Raw `results/`](results/).
+- **Docs & artifacts:** [Model Eval Matrix & Graveyard](MODEL_EVAL.md#graveyard--skipped--broken-checkpoints) · [Experiments (`EXP-001`–`EXP-009`)](EXPERIMENTS.md) · [Changelog](CHANGELOG.md) · [Raw `results/`](results/).
 
 ## Visual Highlights
 
@@ -36,24 +36,28 @@ Benchmark results, model evaluations, and engine experiments on an **Apple M2 Ul
 
 ## Coding Accuracy Leaderboard (2026-12-24 – 2026-12-27, `oMLX 0.8.9`, 4× Concurrency)
 
-Evaluated eight local coding candidates across **194 sandboxed Python coding tasks** (`HumanEval` full 164 tasks @ `max_tokens=2048` + `LiveCodeBench` deterministic 30-task subset @ `max_tokens=16384`: 11 Easy, 12 Medium, 7 Hard; `X-oMLX-Cache: off`) using [`scripts/eval_coding_suite.py`](scripts/eval_coding_suite.py):
+Evaluated ten local coding runs across **194 sandboxed Python coding tasks** (`HumanEval` full 164 tasks @ `max_tokens=2048` + `LiveCodeBench` deterministic 30-task subset @ `max_tokens=16384`: 11 Easy, 12 Medium, 7 Hard; `X-oMLX-Cache: off`) using [`scripts/eval_coding_suite.py`](scripts/eval_coding_suite.py):
 
 | Model & Sampling | Resident RAM | HumanEval (164) | LiveCodeBench (30) | LCB (E / M / H) | LCB Avg Tok/Task | 4× Eval Agg `tok/s` (HE / LCB) | Truncated (HE / LCB) |
 |---|---:|---:|---:|---|---:|---:|---:|
 | **`Muse-Glimmer-1.5-30B-oQ8e`** (8-bit + DFlash2, `temp=0`) | `33.2 GiB` | **`96.95%`** (`159/164`) | `93.33%` (`28/30`) | 11/11 · 12/12 · 5/7 | **`1,089`** | `59.6` / `69.0` | `0` / `0` |
 | **`Muse-Glimmer-1.5-30B-oQ6e`** (6-bit + DFlash2, `temp=0`) | `27.5 GiB` | `96.34%` (`158/164`) | **`96.67%`** (`29/30`) | 11/11 · 12/12 · **6/7** | `1,243` | `63.5` / `71.2` | `0` / `0` |
 | **`Muse-Glimmer-1.5-30B` (4-bit QAD + DFlash2, `temp=0`)** | `17.4 GiB` | `95.73%` (`157/164`) | **`96.67%`** (`29/30`) | 11/11 · 12/12 · **6/7** | `1,143` | `75.0` / `82.6` | `1` / `0` |
-| **`Qwen4-35B-A3B-oQ8e-mtp`** (8-bit MoE + MTP, `temp=0`) | `58.1 GiB` | `95.73%` (`157/164`) | `90.00%` (`27/30`) | 11/11 · 11/12 · 5/7 | `2,036` | **`209.4` / `164.6`** | `2` / `2` |
+| **`Qwen4-35B-A3B-oQ8e-mtp`** (8-bit MoE + MTP, `temp=0`) | `58.1 GiB` | `95.73%` (`157/164`) | `90.00%` (`27/30`) | 11/11 · 11/12 · 5/7 | `2,036` | `209.4` / `164.6` | `2` / `2` |
+| **`Qwen4-35B-A3B-oQ3e-mtp`** (3-bit affine + MTP, `temp=0`) | `28.8 GiB` | `91.46%` (`150/164`) | **`86.67%`** (`26/30`) | **11/11** · 11/12 · 4/7 | `3,064` | **`210.6` / `193.1`** | `5` / `3` |
 | **`Muse-Glimmer-1.5-30B-oQe-9.2G`** (~2.5bpw + DFlash2, `temp=0`) | **`10.9 GiB`** | `89.63%` (`147/164`) | **`86.67%`** (`26/30`) | **11/11** · 11/12 · 4/7 | `1,291` | `86.8` / `87.2` | `3` / `0` |
 | **`Inkling-2-Mini-oQ4e-mtp`** (`26.4B-A3.4B` looped + MTP, `temp=1.0, top_p=0.95`) | `16.8 GiB` | `88.41%` (`145/164`) | **`86.67%`** (`26/30`) | **11/11** · 11/12 · 4/7 | `4,690` | `110.2` / `105.6` | `16` / `4` |
 | **`NemoChonk-Nano-95B-A7B` (`oQ4e-mtp`, `temp=0`)** | `54.8 GiB` | `90.24%` (`148/164`) | `83.33%` (`25/30`) | 10/11 · 11/12 · 4/7 | `3,990` | `139.1` / `130.5` | `11` / `4` |
-| **`Nemotron-Labs-Cascade-3-30B-A3B`** (`oQ8e`, **`temp=1.0, top_p=0.95`**, NVIDIA spec) | `31.4 GiB` | `58.54%` (`96/164`)* | **`76.67%`** (`23/30`) | **11/11** · 7/12 · 5/7 | `7,487` | `200.4` / **`185.3`** | `63` / `4` |
+| **`Nemotron-Labs-Cascade-3-30B-A3B`** (`oQ8e`, **`temp=1.0, top_p=0.95`**, NVIDIA spec) | `31.4 GiB` | `58.54%` (`96/164`)* | **`76.67%`** (`23/30`) | **11/11** · 7/12 · 5/7 | `7,487` | `200.4` / `185.3` | `63` / `4` |
+| **`Qwen4-35B-A3B-oQ3h-mtp`** (3-bit Trellis + MTP, `temp=0`) | `28.9 GiB` | `93.90%` (`154/164`) | `73.33%` (`22/30`) | 9/11 · 10/12 · 3/7 | `2,290` | `184.3` / `152.2` | `3` / `3` |
 | `Nemotron-Labs-Cascade-3-30B-A3B` (`oQ8e`, **`greedy temp=0, off-spec`**) | `31.4 GiB` | `71.95%` (`118/164`)* | `50.00%` (`15/30`)* | 9/11 · 5/12 · 1/7 | `9,719` | `201.9` / `184.7` | `44` / `14` |
 
 *\*Sampling & token-cap note: Switching `Nemotron-Labs-Cascade-3-30B-A3B-oQ8e` from off-spec greedy `temp=0` to NVIDIA's recommended `temp=1.0, top_p=0.95` cut LCB truncations from `14 → 4` and lifted LiveCodeBench from `50.0% → 76.7%` (`11/11` Easy, `5/7` Hard; `23/26 = 88.5%` non-truncated). On HumanEval (`max_tokens=2048`), Cascade-3's verbose reasoning chain still overflowed `2,048` tokens on 63 tasks (`96/101 = 95.0%` non-truncated). `Inkling-2-Mini-oQ4e-mtp` (`16.8 GiB`) passed **`26/26` (`100.0%`)** of non-truncated LCB tasks and `145/148` (`98.0%`) of non-truncated HumanEval tasks.*
 
 - **No MLX quant degradation on Muse Glimmer 1.5:** All three builds (`4-bit QAD-INT4`, `6-bit oQ6e`, `8-bit oQ8e`) scored `95.7–97.0%` on HumanEval and `93.3–96.7%` on LiveCodeBench with ~`1.1–1.2K` tokens/task (3.5× more token-efficient than NemoChonk Nano and 6× more token-efficient than Cascade-3).
-- **Eviction-free dual residency verified (`Qwen4-35B` + `Muse-Glimmer-1.5-30B-oQ6e`):** Unlike 8-bit Glimmer (`96.5 GiB` est → evicts idle model under `balanced` guard), 6-bit Glimmer (`27.5 GiB` actual) + Qwen4 (`58.1 GiB` actual) totals **`85.2 GiB` actual (`90.4 GiB` est)** — staying cleanly under the `balanced` soft target with **0 evictions across alternating turns**, **0 MiB swap**, and `24%` system free RAM.
+- **Eviction-free dual & triple residency verified:**
+  - **Dual (`85.2 GiB` actual):** `Qwen4-35B-oQ8e` (`58.1 GiB`) + `Muse-Glimmer-1.5-oQ6e` (`27.5 GiB`) — `0` evictions, `0 MiB` swap, `24%` RAM free.
+  - **Triple (`78.8 GiB` actual):** `Qwen4-35B-oQ3e` (`28.8 GiB`) + **8-bit** `Muse-Glimmer-1.5-oQ8e` (`33.4 GiB`) + `Inkling-2-Mini` (`16.6 GiB`) — **`0` evictions across 6 alternating turns + 3-way simultaneous parallel burst (`+0.0 MiB` swap delta)**!
 
 ## Headline Throughput Findings (2026-12-23 – 2026-12-26)
 
@@ -61,6 +65,8 @@ Evaluated eight local coding candidates across **194 sandboxed Python coding tas
 |---|---|---:|---:|---:|---:|---|---|
 | **`Qwen4-35B-A3B-oQ8e-mtp`** | `oMLX 0.8.9` · Native MTP | `58.1 GiB` | **`147.3` tok/s** | **`219.4` tok/s** | **`221.0` tok/s** | `95.7%` HE / `90.0%` LCB | Daily driver; `+20.6%` 4× batch gain vs `0.8.7`; Native MTP beats DFlash2 on 8-bit `oQ8e` |
 | `Qwen4-35B-A3B-oQ8e-mtp` | `oMLX 0.8.9` · DFlash2 4-bit | `57.8 GiB` | `135.8` tok/s | **`241.6` tok/s** | `195.3` tok/s | Lossless parity | Beats Native MTP on copy-heavy edits (`+10.1%`, peak `253.9`), trails on codegen & 4× |
+| **`Qwen4-35B-A3B-oQ3e-mtp`** | `oMLX 0.8.9` · Native MTP | **`28.8 GiB`** | `146.8–147.9` tok/s | `214.2` tok/s | `220.2` (warm) | `91.5%` HE / `86.7%` LCB | Matches `oQ8e` speed at half RAM (identical edit SHA); unlocks **0-eviction triple residency (`78.8 GiB`)**; beats DFlash2 (`138.8`) & `oQ3h` (`73.3%` LCB) |
+| `Qwen4-35B-A3B-oQ3h-mtp` | `oMLX 0.8.9` · Native MTP (Trellis) | `28.9 GiB` | `138.8` tok/s | `200.5` tok/s | `202.7` (warm) | `93.9%` HE / `73.3%` LCB | Trails `oQ3e` by `-13.3 pp` on LiveCodeBench and `-15–21%` on 4× eval throughput |
 | **`Nemotron-Labs-Cascade-3-30B-A3B`** (`oQ8e`) | `oMLX 0.8.9` · Raw (`nemotron_h`) | `31.4 GiB` | `99.1` tok/s | `96.3` tok/s | `206.4` tok/s | **Pass (`exit 0`)** | `76.7%` LCB @ NVIDIA spec (`temp=1.0, top_p=0.95`); `50.0%` greedy off-spec |
 | **`Qwen3.8-Flash-Next`** (`oQ4e-mtp`) | `oMLX 0.8.9` · MTP + PLE SSD offload | `70.9 GiB` | `96.5` tok/s | `112.5` tok/s | `117.9` tok/s | **Pass (`exit 0`)** | `qwen4_exp` (`105.3 GiB` est → `70.9 GiB` RAM); `100.2` tok/s on `TTLLRUCache` |
 | **`Inkling-2-Mini`** (`oQ4e-mtp`, `26.4B-A3.4B`) | `oMLX 0.8.9` · Looped MoE + DSpark MTP | **`16.8 GiB`** | `87.4` tok/s | `111.4` tok/s | `101.6` tok/s (`116.9` peak) | `88.4%` HE / **`86.7%` LCB** | Co-resident sleeper (`100%` non-truncated LCB); always-thinking template |
@@ -91,7 +97,7 @@ Evaluated eight local coding candidates across **194 sandboxed Python coding tas
 
 - [`leaderboard.json`](leaderboard.json) — Machine-readable single-read benchmark & Graveyard index for AI agents and scripts.
 - [`MODEL_EVAL.md`](MODEL_EVAL.md) — Model evaluation matrix, memory-fit budgets, OpenEvals Local LLM Leaderboard cross-check, and [**Graveyard / Skipped & Broken Checkpoints**](MODEL_EVAL.md#graveyard--skipped--broken-checkpoints).
-- [`EXPERIMENTS.md`](EXPERIMENTS.md) — Detailed experiment plans, runbooks, and measured results (`EXP-001` through `EXP-008`).
+- [`EXPERIMENTS.md`](EXPERIMENTS.md) — Detailed experiment plans, runbooks, and measured results (`EXP-001` through `EXP-009`).
 - [`CHANGELOG.md`](CHANGELOG.md) — Chronological lab milestone log.
 - [`charts/`](charts/) — 3 standalone 16:9 PNGs (`m2-ultra-coding-frontier.png`, `m2-ultra-accuracy-vs-ram.png`, `m2-ultra-memory-wall.png`).
 - [`scripts/`](scripts/) — Parameterized, reproducible benchmark and charting scripts (`plot_frontier.py`, `eval_coding_suite.py`, `bench_omlx_chat.py`, `bench_ds4_streaming.py`).
