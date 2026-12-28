@@ -1,0 +1,54 @@
+{
+  "engine": "gpustack-genie-0.9.0",
+  "model": "ISTA-DASLab/DeepSeek-V4.1-Flash-1214-GSQ-RCO-GGUF (IQ2_XXS + Engram-IQ4_NL)",
+  "disk_gib": 232.3,
+  "engram_nvme_gib": 103.0,
+  "default_pool": {
+    "label": "default (68.41 GiB MoeSlotPool / 77.30 GiB peak UMA)",
+    "peak_uma_gib": 77.3,
+    "safe_budget_gib": 82.7,
+    "swap_after_mib": 61.1,
+    "warmup_tps": 5.04,
+    "single_codegen_median_tps": 17.57,
+    "single_codegen_runs_tps": [
+      12.03,
+      17.57,
+      17.65
+    ],
+    "single_codegen_ttft_s": [
+      3.05,
+      0.91,
+      0.86
+    ],
+    "single_code_edit_median_tps": 10.92,
+    "single_code_edit_runs_tps": [
+      10.92,
+      10.72,
+      14.41
+    ],
+    "concurrent_4x": {
+      "total_out": 512,
+      "wall": 24.31,
+      "agg_tps_gen": 22.46,
+      "agg_tps_wall": 21.06
+    },
+    "quality_check": {
+      "completion_tokens": 1024,
+      "gen_tps": 15.5,
+      "python_exit": 0
+    }
+  },
+  "override_86g_cliff": {
+    "expert_cache_env": "86G",
+    "peak_uma_gib": 92.67,
+    "safe_budget_gib": 82.7,
+    "observed_tps": [
+      0.1,
+      0.05,
+      0.05,
+      0.06,
+      0.07
+    ],
+    "note": "Overriding GENIE_EXPERT_CACHE_BYTES above Genie's 82.70 GiB safe UMA budget dropped concurrency to 1 and collapsed decode to ~0.05-0.07 tok/s due to macOS page thrashing; factory auto-plan (77.30 GiB) is mandatory."
+  }
+}
