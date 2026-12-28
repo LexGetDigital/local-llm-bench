@@ -51,6 +51,7 @@ Tracking local model candidates, memory budgets, measured speeds, and leaderboar
 | Category | Model | Hugging Face Repo | Size | Measured / Notes |
 |---|---|---|---:|---|
 | Decision (System One) | `d3` (`oQ8e`) | `Jundot/d3-oQ8e` | `26.4 GiB` | `~2.4s` warm 3-question forward pass (`0` output tokens); verified co-resident w/ Qwen4 |
+| Decision (System One) | **`MOBIUS-1 Flash` (9B looped)** | `vllm-sr/mobius-1-flash` | `15.6 GiB` BF16 (`6.4` INT4) | Tested on PyTorch MPS (`EXP-010`): **`100%` F1** on 52-case prompt-injection suite, **`7/8`** stress probe, `949 ms` p50 (`0` output tokens); **watching for native `oMLX` MLX port** |
 | Decision (System One) | `clef` (`oQ8e`) | `Jundot/clef-oQ8e` | `27.7 GiB` | Comparison target for `d3` |
 | Embeddings | Qwen3-Embedding (`0.6B-8bit`, `4B-4bit`, `8B-4bit`) | `mlx-community/Qwen3-Embedding-*` | `0.6–4.0 GB` | Fits simultaneously alongside flagship + decision model |
 | Embeddings | `embeddinggemma-2-8bit` / `bge-m3-fp16` | `mlx-community/*` | `1.1 GB` each | Multilingual / RAG baselines |
