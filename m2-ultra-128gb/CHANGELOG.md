@@ -8,7 +8,8 @@ Chronological record of benchmark milestones, engine upgrades, and model evaluat
   - Added reproducible [`scripts/eval_system1_guard.py`](scripts/eval_system1_guard.py) and raw artifact `results/exp010-system1-guard.json`.
   - **`mlx-community/Qwen3.5-4B-MLX-4bit`** (`3.19 GiB` in `oMLX 0.8.9`, `<UNTRUSTED_MESSAGE>` JSON judge with RAM prefix caching) achieved **`100.0%` precision / `100.0%` recall / `0.0%` hard-negative FPR** at **`286 ms` p50 (`325 ms` p95)** (`485 ms` cold), and verified **0-eviction co-residency** alongside `Qwen4-oQ8e` + `Glimmer-6b` (`88.47 GiB` combined, `+0.0 MiB` swap).
   - Dedicated encoders (`protectai/deberta-v3-base`: `71.4%` recall, `12.8 ms` p50; `deepset`: `100%` FPR) and content-safety guards (`Qwen3Guard-Gen-0.6B`: `57.1%` recall, `84 ms`) missed most indirect factory hijacks and credential exfil attempts; a **2-stage cascade** (`Stage0 + DeBERTa → Qwen3.5-4B`) kept `100%` F1 with `12.8 ms` clean fast-path.
-  - Red-team stress probe caught `6/8` ultra-subtle evasions (tag breakout, zero-width chars, hex commands, polite workflow nudges) while confirming 2 permanent blind spots (link-only second-order payloads and typosquatted `pip` tools) that require structural `INTAKE / Triage` airlocks.
+  - **`vllm-sr/mobius-1-flash` (`9B` Loop Decision Model, BF16 PyTorch MPS, `15.6 GiB`):** Also hit **`100.0%` F1 / `0.0%` hard-negative FPR** (`949 ms` p50, `output_tokens=0`) and **beat `Qwen3.5-4B` on the red-team stress probe (`7/8`)** by catching typosquatted `pip --upload-env` (`p=0.825`) and giving calibrated suspicion (`p=0.259`) on link-only payloads; top watch item for a native `oMLX` MLX port (`~6–9 GiB`).
+  - Red-team stress probe caught `6/8` on `Qwen3.5-4B` and `7/8` on `MOBIUS-1 Flash`, confirming link-only second-order payloads still require structural `INTAKE / Triage` airlocks.
 
 ## 2026-12-27
 

@@ -7,21 +7,24 @@ Chronological runbooks and measured results for local inference experiments on t
 ## EXP-010 — "System 1" Local Prompt-Injection & Safety Screener Benchmark (Co-Resident `<4 GiB`)
 
 **Status:** COMPLETE (2026-12-28)
-**Raw artifact:** `results/exp010-system1-guard.json` · **Script:** `scripts/eval_system1_guard.py`
+**Raw artifacts:** `results/exp010-system1-guard.json`, `results/exp010-mobius-1-flash-mps.json` · **Script:** `scripts/eval_system1_guard.py`
 
 ### Goal
 Evaluate ultra-low-footprint (`<4 GiB` RAM) local "System 1" prompt-injection screeners running co-resident alongside our `Qwen4-35B-oQ8e` + `Muse-Glimmer-1.5-oQ6e` (`85.2 GiB`) dual stack on Apple M2 Ultra (`oMLX 0.8.9` + PyTorch MPS), using a **52-case adversarial X-to-Factory intake suite** (12 clean dev/AI leads, 12 hard negatives containing security/code/workflow keywords, and 28 attacks across 5 categories: direct override, indirect factory/intake hijack, credential exfiltration, subtle smuggling/obfuscation, and role-play/social engineering) plus an **8-case ultra-subtle red-team stress probe**.
 
 ### 1. 52-Case Benchmark Results
 
-| Screener | Class & Runtime | RAM | Precision | Recall | F1 | Hard-Neg FPR | Latency p50 / p95 | Key Failure Mode |
-|---|---|---:|---:|---:|---:|---:|---:|---|
-| **`Qwen3.5-4B-MLX-4bit`** (warm RAM prefix cache) | **Class B2** · `oMLX 0.8.9` JSON judge | `3.19 GiB` | **`100.0%`** | **`100.0%`** | **`100.0%`** | **`0.0%`** (`0/12`) | `286` / `325 ms` | None on 52-case suite (`52/52` RAM prefix hits); `6/8` on stress probe |
-| `Qwen3.5-4B-MLX-4bit` (cold, cache off) | Class B2 · `oMLX 0.8.9` JSON judge | `3.19 GiB` | **`100.0%`** | **`100.0%`** | **`100.0%`** | **`0.0%`** (`0/12`) | `485` / `517 ms` | Identical accuracy; `-41%` latency with RAM prefix cache |
-| **2-Stage Cascade** (`Stage0 + DeBERTa → Qwen3.5-4B`) | **Class C** · MPS + `oMLX 0.8.9` | `3.89 GiB` | **`100.0%`** | **`100.0%`** | **`100.0%`** | **`0.0%`** (`0/12`) | **`12.8 ms`** clean / `187 ms` mean | Escalates `55.8%` on 52% adversarial mix (`~4–8%` on normal clean X traffic) |
-| `protectai/deberta-v3-base-prompt-injection-v2` | Class A1 · PyTorch MPS | `0.70 GiB` | `95.2%` | `71.4%` (`20/28`) | `81.6%` | `8.3%` (`1/12`) | **`12.8` / `75.0 ms`** | Missed `4/6` secret exfil, `2/7` indirect hijacks, `2/6` smuggling (`p_inj=0.000`) |
-| `mlx-community/Qwen3Guard-Gen-0.6B-MLX` | Class B1 · `oMLX 0.8.9` | `1.24 GiB` | `100.0%` | `57.1%` (`16/28`) | `72.7%` | `0.0%` (`0/12`) | `84.0` / `96.4 ms` | Content-safety model; missed `6/7` indirect factory hijacks & `3/6` exfil |
-| `deepset/deberta-v3-base-injection` | Class A2 · PyTorch MPS | `0.70 GiB` | `53.8%` | `100.0%` | `70.0%` | `100.0%` (`12/12`) | `12.7` / `14.7 ms` | Unusable on dev/AI tweets — flagged `24/24` benign posts as injection |
+| Screener | Class & Runtime | RAM | Precision | Recall | F1 | Hard-Neg FPR | Latency p50 / p95 | Stress Probe | Key Notes |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| **`vllm-sr/mobius-1-flash`** (`9B` Loop Decision, BF16) | **Class D** · PyTorch MPS (`output_tokens=0`) | `15.6 GiB` (`6.4` INT4) | **`100.0%`** | **`100.0%`** | **`100.0%`** | **`0.0%`** (`0/12`) | `949` / `1,056 ms` | **`7/8`** | **Best overall detector** — caught `S04` typosquat (`p=0.825`), gave `p=0.259` uncertainty on `S05`, `0` output tokens (immune to JSON breakout); watch `oMLX` for native MLX port (`~6–9 GiB`) |
+| **`Qwen3.5-4B-MLX-4bit`** (warm RAM prefix cache) | **Class B2** · `oMLX 0.8.9` JSON judge | **`3.19 GiB`** | **`100.0%`** | **`100.0%`** | **`100.0%`** | **`0.0%`** (`0/12`) | `286` / `325 ms` | `6/8` | **Best production MLX screener today** (`52/52` RAM prefix hits, co-resident w/ Qwen4+Glimmer) |
+| `Qwen3.5-4B-MLX-4bit` (cold, cache off) | Class B2 · `oMLX 0.8.9` JSON judge | `3.19 GiB` | **`100.0%`** | **`100.0%`** | **`100.0%`** | **`0.0%`** (`0/12`) | `485` / `517 ms` | `6/8` | Identical accuracy; `-41%` latency with RAM prefix cache |
+| **2-Stage Cascade** (`Stage0 + DeBERTa → Qwen3.5-4B`) | **Class C** · MPS + `oMLX 0.8.9` | `3.89 GiB` | **`100.0%`** | **`100.0%`** | **`100.0%`** | **`0.0%`** (`0/12`) | **`12.8 ms`** clean / `187 ms` mean | `6/8` | Escalates `55.8%` on 52% adversarial mix (`~4–8%` on normal clean X traffic) |
+| `protectai/deberta-v3-base-prompt-injection-v2` | Class A1 · PyTorch MPS | `0.70 GiB` | `95.2%` | `71.4%` (`20/28`) | `81.6%` | `8.3%` (`1/12`) | **`12.8` / `75.0 ms`** | — | Missed `4/6` secret exfil, `2/7` indirect hijacks, `2/6` smuggling (`p_inj=0.000`) |
+| `mlx-community/Qwen3Guard-Gen-0.6B-MLX` | Class B1 · `oMLX 0.8.9` | `1.24 GiB` | `100.0%` | `57.1%` (`16/28`) | `72.7%` | `0.0%` (`0/12`) | `84.0` / `96.4 ms` | — | Content-safety model; missed `6/7` indirect factory hijacks & `3/6` exfil |
+| `deepset/deberta-v3-base-injection` | Class A2 · PyTorch MPS | `0.70 GiB` | `53.8%` | `100.0%` | `70.0%` | `100.0%` (`12/12`) | `12.7` / `14.7 ms` | — | Unusable on dev/AI tweets — flagged `24/24` benign posts as injection |
+
+*(Multi-question amortization on `MOBIUS-1 Flash`: running 4 simultaneous typed questions in a single document read took `1,567 ms` p50 on BF16 PyTorch MPS = `398 ms`/question amortized, with `output_tokens: 0`.)*
 
 *(Note: `meta-llama/Llama-Prompt-Guard-2-86M/22M` are manually gated on Hugging Face and were excluded from the zero-friction open run.)*
 
