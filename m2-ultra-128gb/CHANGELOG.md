@@ -2,6 +2,14 @@
 
 Chronological record of benchmark milestones, engine upgrades, and model evaluations for the `m2-ultra-128gb` hardware profile. Newest entries first.
 
+## 2026-12-28
+
+- **Completed `EXP-010`: "System 1" Local Prompt-Injection & Safety Screener Benchmark (52-case X-to-Factory suite + 8-case red-team stress probe)**
+  - Added reproducible [`scripts/eval_system1_guard.py`](scripts/eval_system1_guard.py) and raw artifact `results/exp010-system1-guard.json`.
+  - **`mlx-community/Qwen3.5-4B-MLX-4bit`** (`3.19 GiB` in `oMLX 0.8.9`, `<UNTRUSTED_MESSAGE>` JSON judge with RAM prefix caching) achieved **`100.0%` precision / `100.0%` recall / `0.0%` hard-negative FPR** at **`286 ms` p50 (`325 ms` p95)** (`485 ms` cold), and verified **0-eviction co-residency** alongside `Qwen4-oQ8e` + `Glimmer-6b` (`88.47 GiB` combined, `+0.0 MiB` swap).
+  - Dedicated encoders (`protectai/deberta-v3-base`: `71.4%` recall, `12.8 ms` p50; `deepset`: `100%` FPR) and content-safety guards (`Qwen3Guard-Gen-0.6B`: `57.1%` recall, `84 ms`) missed most indirect factory hijacks and credential exfil attempts; a **2-stage cascade** (`Stage0 + DeBERTa → Qwen3.5-4B`) kept `100%` F1 with `12.8 ms` clean fast-path.
+  - Red-team stress probe caught `6/8` ultra-subtle evasions (tag breakout, zero-width chars, hex commands, polite workflow nudges) while confirming 2 permanent blind spots (link-only second-order payloads and typosquatted `pip` tools) that require structural `INTAKE / Triage` airlocks.
+
 ## 2026-12-27
 
 - **Completed `EXP-009`: `Qwen4-35B-A3B` 3-bit quant curve (`oQ3e` vs `oQ3h` vs `oQ8e`), DFlash2 A/B & 0-eviction triple residency**
