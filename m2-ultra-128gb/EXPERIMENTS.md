@@ -4,6 +4,56 @@ Chronological runbooks and measured results for local inference experiments on t
 
 ---
 
+## EXP-011 — Abliterated vs. Base MLX Intelligence-Retention & Throughput Benchmark (4 Kept Models, 194-Task Suite)
+
+**Status:** COMPLETE (2026-12-30)
+**Raw artifacts:**
+- `results/omlx-0.8.9-glimmer-uncensored-4bit.json`, `results/coding-eval-glimmer-uncensored-4bit.json`
+- `results/omlx-0.8.9-qwen4-abliterated-oq8.json`, `results/coding-eval-qwen4-abliterated-oq8.json`
+- `results/omlx-0.8.9-qwen4-uncensored-ad-4bit.json`, `results/coding-eval-qwen4-uncensored-ad-4bit.json`
+- `results/omlx-0.8.9-nemochonk-nano-uncensored-oq4e.json`, `results/coding-eval-nemochonk-nano-uncensored-oq4e.json`
+
+### Goal
+Measure whether refusal-direction abliteration / uncensoring preserves full coding intelligence, reasoning conciseness, and speculative-decoding throughput (`DFlash2` and native `MTP`) on Apple Silicon (`oMLX 0.8.9`), running four curated abliterated MLX checkpoints apples-to-apples through the **exact same `bench_omlx_chat.py` throughput + `eval_coding_suite.py` 194-task coding accuracy harness** (`164` HumanEval + `30` LiveCodeBench @ `max_tokens=16384`, `cc=4`, `temp=0.0, top_p=1.0`, `X-oMLX-Cache: off`) as their closest standard baselines (`EXP-005` / `EXP-009`).
+
+### 1. Pre-Flight Static Artifact Safety Audit
+Every checkpoint was audited statically on disk before loading:
+- **Pure `.safetensors` weights (`0` `.bin`/`.pt`/`.pth`/`.pkl`/`.ckpt` files)** across all four repos.
+- **`config.json` `auto_map=False`** across all four repos; all four loaded in `oMLX 0.8.9` with per-model **`trust_remote_code: false`**.
+- `TokenAI-zer/Qwen4-35B-A3B-abliterated-oQ8-mtp` includes the 4 upstream Qwen4 tokenizer/processor `.py` helper files (`encoding_qwen4.py`, `processing_qwen4.py`, `qwen4_detector.py`, `tokenization_qwen4.py`), verified **byte-for-byte SHA-256 identical** to `mlx-community/Qwen4-35B-A3B-oQ8e-mtp` (`65b904c11960`, `8dc71255f89c`, `c2d6667ed074`, `ce4252e2cbc7`) and unused under `trust_remote_code: false`.
+- **Memory & SSD KV cache hygiene:** Each model ran solo (all other models unloaded between runs); across all four full runs, SSD KV cache stayed at **`0 B`** (`hot_cache_only: true`) and swap growth was **`≤0.0 MiB`** (`-32 MiB`, `-8 MiB`, `+0.0 MiB`, `+0.0 MiB`).
+
+### 2. Throughput & Coding Sanity (`bench_omlx_chat.py`, `oMLX 0.8.9`)
+
+| Model (`abliterated`) | Speculation | Disk / Actual RAM | 1× Codegen | 1× Code Edit | 4× Conc Agg (Gen / Wall) | `TTLLRUCache` Sanity | Swap Δ / SSD Cache |
+|---|---|---:|---:|---:|---:|---|---:|
+| **`Muse-Glimmer-1.5-30B-Uncensored-MLX-4bit`** | 4-bit DFlash2 (`b=8`) | `18.2` / `20.38 GiB` | `54.3` tok/s | **`181.1` tok/s** | `88.7` / `79.0` tok/s | `exit 0` (`60.3` tok/s)* | `-32.0 MiB` / `0 B` |
+| **`Qwen4-35B-A3B-abliterated-oQ8-mtp`** | Native MTP (`76` tensors) | `57.8` / `57.81 GiB` | **`134.5` tok/s** | **`211.5` tok/s** | `222.7` / `212.5` tok/s | `exit 1` (`138.2` tok/s, trunc @ 2K) | `+0.0 MiB` / `0 B` |
+| **`Qwen4-35B-A3B-Uncensored-MLX-AD-4bit`** | None (`0` MTP tensors) | `33.1` / `33.31 GiB` | `107.0` tok/s | `104.1` tok/s | **`224.3` / `213.0` tok/s** | **Pass (`exit 0`, `1,423` tok, `105.0`)** | `-8.0 MiB` / `0 B` |
+| **`NemoChonk-Nano-95B-A7B-Uncensored-oQ4e-mtp`** | Lightning MTP (`41` tensors) | `54.5` / `54.62 GiB` | `75.6` tok/s | `121.0` tok/s | `149.7` / `143.2` tok/s | **Pass (`exit 0`, `1,968` tok, `100.7`)** | `+0.0 MiB` / `0 B` |
+
+*\*Like `oQe-9.2G` in `EXP-008`, `Muse-Glimmer-1.5` defaults to reasoning mode when `reasoning_effort` is unset (`bench_omlx_chat.py` does not pass `reasoning_effort="none"`), so the `2,048`-token sanity run spent its budget in `reasoning`; full code execution is verified directly by the 194-task suite below.*
+
+### 3. 194-Task Coding Accuracy & Intelligence Retention vs. Paired Standard Baselines (`cc=4`, `temp=0.0`)
+
+| Model (`abliterated`) vs. Paired Baseline | RAM (GiB) | HumanEval (164) | Δ HE | LiveCodeBench-30 | LCB (E / M / H) | Δ LCB | LCB Avg Tok | Eff. Speed | Combined 194-Task Retention |
+|---|---:|---:|---:|---:|---|---:|---:|---:|---:|
+| **`NemoChonk-Nano-95B-Uncensored-oQ4e`** | `54.6` | **`90.85%`** (`149`) | **`+0.61 pp`** | **`83.33%`** (`25`) | `11/11 · 10/12 · 4/7` | `0.00 pp` | `3,587` (`-10%`) | `2.24` t/m | **`100.6%`** (`174` vs `173`) |
+| *↳ Base: `NemoChonk-Nano-95B-Preview-oQ4e`* | *`54.8`* | *`90.24%` (`148`)* | — | *`83.33%` (`25`)* | *`10/11 · 11/12 · 4/7`* | — | *`3,990`* | *`1.96` t/m* | *`100.0%` (`173/194`)* |
+| **`Muse-Glimmer-1.5-30B-Uncensored-4bit`** | `20.4` | **`95.12%`** (`156`) | `-0.61 pp` | **`93.33%`** (`28`) | `11/11 · 12/12 · 5/7` | `-3.33 pp` | `1,404` (`+23%`) | `3.98` t/m | **`98.9%`** (`184` vs `186`) |
+| *↳ Base: `Muse-Glimmer-1.5-30B-QAD-INT4`* | *`17.4`* | *`95.73%` (`157`)* | — | *`96.67%` (`29`)* | *`11/11 · 12/12 · 6/7`* | — | *`1,143`* | *`4.34` t/m* | *`100.0%` (`186/194`)* |
+| **`Qwen4-35B-A3B-abliterated-oQ8-mtp`** | `57.8` | `90.85%` (`149`) | `-4.88 pp` | **`90.00%`** (`27`) | `11/11 · 11/12 · 5/7` | **`0.00 pp`** | `2,810` (`+38%`) | `3.82` t/m | **`95.7%`** (`176` vs `184`) |
+| **`Qwen4-35B-A3B-Uncensored-AD-4bit`** | `33.3` | `91.46%` (`150`) | `-4.27 pp` | `80.00%` (`24`) | `11/11 · 10/12 · 3/7` | `-10.00 pp` | `2,038` (`+0%`) | **`5.32` t/m** | **`94.6%`** (`174` vs `184`) |
+| *↳ Base: `Qwen4-35B-A3B-oQ8e-mtp`* | *`58.1`* | *`95.73%` (`157`)* | — | *`90.00%` (`27`)* | *`11/11 · 11/12 · 5/7`* | — | *`2,036`* | *`4.85` t/m* | *`100.0%` (`184/194`)* |
+
+### Key Takeaways & Surprises
+1. **Clean abliteration can achieve ~100% coding intelligence retention:** `NemoChonk-Nano-95B-Uncensored` actually edged out its base (`174` vs `173/194`, `100.6%` retention) with `-10%` leaner LCB reasoning chains (`1` fewer truncation) and `+13.8%` faster code-edit decode (`121.0` vs `106.4` tok/s). `Muse-Glimmer-1.5-30B-Uncensored-4bit` retained **`98.9%`** (`-1` HumanEval, `-1` Hard LCB; tying 8-bit `oQ8e` base LCB at `93.3%`) while keeping full compatibility with the standard 4-bit DFlash2 drafter (`181.1` tok/s edit, `93.3` tok/s 4× LCB).
+2. **8-bit precision shields hard reasoning from abliteration drift:** On `Qwen4-35B-A3B`, 8-bit `abliterated-oQ8` preserved **exact `90.0%` LiveCodeBench parity (`11/11 · 11/12 · 5/7`)**, whereas stacking 4-bit quantization on top of abliteration (`AD-4bit`) dropped LiveCodeBench to `80.0%` (`3/7` Hard, even trailing 3-bit affine `oQ3e` base at `86.7%`).
+3. **Unexpected speed crown for `Qwen4-35B-AD-4bit`:** Despite shipping `0` MTP tensors (`107.0` 1× vs `147.3` on `oQ8e`), its compact `33.3 GiB` memory footprint hit **`224.3` tok/s 4× concurrent** and kept concise `2,038` tok/task LCB chains, setting the **fastest wall-clock LiveCodeBench throughput on the entire M2 Ultra leaderboard (`5.32` tasks/min)** vs `4.85` for `oQ8e`.
+4. **Subtle MTP & verbosity tax on `Qwen4-35B-abliterated-oQ8`:** Single-stream MTP codegen dipped `-8.7%` (`134.5` vs `147.3` tok/s) and LCB reasoning grew `+38%` (`2,810` vs `2,036` tok/task), which also caused `TTLLRUCache` to clip at `2,048` tokens and trimmed short-task HumanEval by `-4.9 pp`.
+
+---
+
 ## EXP-010 — "System 1" Local Prompt-Injection & Safety Screener Benchmark (Co-Resident `<4 GiB`)
 
 **Status:** COMPLETE (2026-12-28)

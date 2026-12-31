@@ -1,0 +1,116 @@
+{
+  "model": "Muse-Glimmer-1.5-30B-Uncensored-MLX-4bit",
+  "single_codegen_median_tps": 54.28,
+  "single_code_edit_median_tps": 181.12,
+  "concurrent_mean_agg_gen": 88.73342467281257,
+  "concurrent_mean_agg_wall": 79.02746100824422,
+  "single_runs": [
+    {
+      "prompt_tokens": 196,
+      "completion_tokens": 400,
+      "ttft": 0.97,
+      "gen_duration": 7.36,
+      "gen_tps": 54.37,
+      "prompt_tps": 201.32,
+      "wall": 8.337167042016517,
+      "digest": "e3b0c44298fc"
+    },
+    {
+      "prompt_tokens": 196,
+      "completion_tokens": 400,
+      "ttft": 0.98,
+      "gen_duration": 7.4,
+      "gen_tps": 54.05,
+      "prompt_tps": 199.25,
+      "wall": 8.394512583967298,
+      "digest": "e3b0c44298fc"
+    },
+    {
+      "prompt_tokens": 196,
+      "completion_tokens": 400,
+      "ttft": 0.98,
+      "gen_duration": 7.37,
+      "gen_tps": 54.28,
+      "prompt_tps": 199.24,
+      "wall": 8.36413637502119,
+      "digest": "e3b0c44298fc"
+    }
+  ],
+  "edit_runs": [
+    {
+      "prompt_tokens": 609,
+      "completion_tokens": 450,
+      "ttft": 2.13,
+      "gen_duration": 2.48,
+      "gen_tps": 181.12,
+      "prompt_tps": 286.55,
+      "wall": 4.622555291978642,
+      "digest": "e3b0c44298fc"
+    },
+    {
+      "prompt_tokens": 609,
+      "completion_tokens": 450,
+      "ttft": 2.13,
+      "gen_duration": 2.48,
+      "gen_tps": 181.26,
+      "prompt_tps": 286.45,
+      "wall": 4.618707749992609,
+      "digest": "e3b0c44298fc"
+    },
+    {
+      "prompt_tokens": 609,
+      "completion_tokens": 450,
+      "ttft": 2.13,
+      "gen_duration": 2.5,
+      "gen_tps": 180.09,
+      "prompt_tps": 286.39,
+      "wall": 4.6354419169947505,
+      "digest": "e3b0c44298fc"
+    }
+  ],
+  "batch_results": [
+    {
+      "total_out": 1200,
+      "wall": 15.316960750031285,
+      "agg_tps_wall": 78.34452405954941,
+      "agg_tps_gen": 87.84773060029282,
+      "mean_per_req_tps": 25.04
+    },
+    {
+      "total_out": 1200,
+      "wall": 15.054497666016687,
+      "agg_tps_wall": 79.71039795693903,
+      "agg_tps_gen": 89.61911874533233,
+      "mean_per_req_tps": 27.127499999999998
+    }
+  ],
+  "quality_check": {
+    "completion_tokens": 2048,
+    "gen_tps": 60.33,
+    "python_exit": 0,
+    "output": ""
+  },
+  "repo": "mlx-community/Muse-Glimmer-1.5-30B-Uncensored-MLX-4bit",
+  "omlx_info": {
+    "id": "Muse-Glimmer-1.5-30B-Uncensored-MLX-4bit",
+    "loaded": true,
+    "actual_size": 21887414896,
+    "actual_size_formatted": "20.38 GB",
+    "estimated_size_formatted": "19.08 GB",
+    "config_model_type": "muse_glimmer",
+    "engine_type": "vlm"
+  },
+  "spec_config": {
+    "dflash_enabled": true,
+    "dflash_draft_model": "kaisers/Muse-Glimmer-1.5-30B-DFlash2-MLX-4bit",
+    "dflash_draft_quant_enabled": false,
+    "dflash_block_size": 8,
+    "trust_remote_code": false
+  },
+  "telemetry": {
+    "swap_before_mib": 3702.5,
+    "swap_after_mib": 3670.5,
+    "swap_delta_mib": -32.0,
+    "ssd_cache_bytes_after": 0
+  }
+}

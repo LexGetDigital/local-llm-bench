@@ -1,0 +1,114 @@
+{
+  "model": "Qwen4-35B-A3B-Uncensored-MLX-AD-4bit",
+  "single_codegen_median_tps": 107.01,
+  "single_code_edit_median_tps": 104.09,
+  "concurrent_mean_agg_gen": 224.29984906926046,
+  "concurrent_mean_agg_wall": 212.9927602772009,
+  "single_runs": [
+    {
+      "prompt_tokens": 66,
+      "completion_tokens": 400,
+      "ttft": 0.15,
+      "gen_duration": 3.74,
+      "gen_tps": 106.9,
+      "prompt_tps": 425.94,
+      "wall": 3.9004990000394173,
+      "digest": "1ba9d1473349"
+    },
+    {
+      "prompt_tokens": 66,
+      "completion_tokens": 400,
+      "ttft": 0.17,
+      "gen_duration": 3.74,
+      "gen_tps": 107.01,
+      "prompt_tps": 383.78,
+      "wall": 3.9138118750415742,
+      "digest": "1ba9d1473349"
+    },
+    {
+      "prompt_tokens": 66,
+      "completion_tokens": 400,
+      "ttft": 0.16,
+      "gen_duration": 3.73,
+      "gen_tps": 107.21,
+      "prompt_tps": 412.97,
+      "wall": 3.8949059169972315,
+      "digest": "1ba9d1473349"
+    }
+  ],
+  "edit_runs": [
+    {
+      "prompt_tokens": 503,
+      "completion_tokens": 438,
+      "ttft": 0.39,
+      "gen_duration": 4.21,
+      "gen_tps": 104.09,
+      "prompt_tps": 1286.3,
+      "wall": 4.603682124987245,
+      "digest": "544a5c56b281"
+    },
+    {
+      "prompt_tokens": 503,
+      "completion_tokens": 438,
+      "ttft": 0.39,
+      "gen_duration": 4.22,
+      "gen_tps": 103.69,
+      "prompt_tps": 1281.64,
+      "wall": 4.621041957987472,
+      "digest": "544a5c56b281"
+    },
+    {
+      "prompt_tokens": 503,
+      "completion_tokens": 438,
+      "ttft": 0.38,
+      "gen_duration": 4.21,
+      "gen_tps": 104.14,
+      "prompt_tps": 1335.55,
+      "wall": 4.586560708004981,
+      "digest": "544a5c56b281"
+    }
+  ],
+  "batch_results": [
+    {
+      "total_out": 1200,
+      "wall": 5.6461623750510626,
+      "agg_tps_wall": 212.5337388989185,
+      "agg_tps_gen": 223.88059701492537,
+      "mean_per_req_tps": 57.4725
+    },
+    {
+      "total_out": 1200,
+      "wall": 5.621878583973739,
+      "agg_tps_wall": 213.45178165548325,
+      "agg_tps_gen": 224.71910112359552,
+      "mean_per_req_tps": 57.4775
+    }
+  ],
+  "quality_check": {
+    "completion_tokens": 1423,
+    "gen_tps": 104.96,
+    "python_exit": 0,
+    "output": "\u2713 test_eviction passed\n\u2713 test_ttl_expiry passed\n\u2713 test_stats passed\n\u2713 test_thread_safety passed\n\nAll tests passed!\n"
+  },
+  "repo": "AtomicChat/Qwen4-35B-A3B-Uncensored-MLX-AD-4bit",
+  "omlx_info": {
+    "id": "Qwen4-35B-A3B-Uncensored-MLX-AD-4bit",
+    "loaded": true,
+    "actual_size": 35770973280,
+    "actual_size_formatted": "33.31 GB",
+    "estimated_size_formatted": "34.76 GB",
+    "config_model_type": "qwen4_moe",
+    "engine_type": "vlm"
+  },
+  "spec_config": {
+    "mtp_enabled": false,
+    "dflash_enabled": false,
+    "trust_remote_code": false
+  },
+  "telemetry": {
+    "swap_before_mib": 3670.5,
+    "swap_after_mib": 3662.5,
+    "swap_delta_mib": -8.0,
+    "ssd_cache_bytes_after": 0
+  }
+}
