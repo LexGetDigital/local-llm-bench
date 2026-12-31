@@ -1,0 +1,114 @@
+{
+  "model": "NemoChonk-Nano-95B-A7B-Uncensored-oQ4e-mtp",
+  "single_codegen_median_tps": 75.57,
+  "single_code_edit_median_tps": 121.02,
+  "concurrent_mean_agg_gen": 149.74031311885813,
+  "concurrent_mean_agg_wall": 143.2263728942105,
+  "single_runs": [
+    {
+      "prompt_tokens": 59,
+      "completion_tokens": 400,
+      "ttft": 0.23,
+      "gen_duration": 5.26,
+      "gen_tps": 75.98,
+      "prompt_tps": 260.72,
+      "wall": 5.496474457962904,
+      "digest": "e3b0c44298fc"
+    },
+    {
+      "prompt_tokens": 59,
+      "completion_tokens": 400,
+      "ttft": 0.23,
+      "gen_duration": 5.29,
+      "gen_tps": 75.57,
+      "prompt_tps": 259.14,
+      "wall": 5.526003875012975,
+      "digest": "e3b0c44298fc"
+    },
+    {
+      "prompt_tokens": 59,
+      "completion_tokens": 400,
+      "ttft": 0.23,
+      "gen_duration": 5.69,
+      "gen_tps": 70.32,
+      "prompt_tps": 260.56,
+      "wall": 5.919809750048444,
+      "digest": "e3b0c44298fc"
+    }
+  ],
+  "edit_runs": [
+    {
+      "prompt_tokens": 474,
+      "completion_tokens": 450,
+      "ttft": 0.76,
+      "gen_duration": 3.72,
+      "gen_tps": 121.02,
+      "prompt_tps": 623.83,
+      "wall": 4.483405207982287,
+      "digest": "20d238427742"
+    },
+    {
+      "prompt_tokens": 474,
+      "completion_tokens": 450,
+      "ttft": 0.76,
+      "gen_duration": 3.86,
+      "gen_tps": 116.55,
+      "prompt_tps": 624.91,
+      "wall": 4.6246562079759315,
+      "digest": "20d238427742"
+    },
+    {
+      "prompt_tokens": 474,
+      "completion_tokens": 450,
+      "ttft": 0.75,
+      "gen_duration": 3.58,
+      "gen_tps": 125.85,
+      "prompt_tps": 627.86,
+      "wall": 4.335912375012413,
+      "digest": "e387e94d83d3"
+    }
+  ],
+  "batch_results": [
+    {
+      "total_out": 1200,
+      "wall": 8.336090291966684,
+      "agg_tps_wall": 143.95237551066535,
+      "agg_tps_gen": 151.51515151515153,
+      "mean_per_req_tps": 38.989999999999995
+    },
+    {
+      "total_out": 1200,
+      "wall": 8.421030750032514,
+      "agg_tps_wall": 142.50037027775568,
+      "agg_tps_gen": 147.96547472256475,
+      "mean_per_req_tps": 38.4275
+    }
+  ],
+  "quality_check": {
+    "completion_tokens": 1968,
+    "gen_tps": 100.67,
+    "python_exit": 0,
+    "output": ""
+  },
+  "repo": "dsif2012/NemoChonk-Nano-95B-A7B-Uncensored-oQ4e-mtp",
+  "omlx_info": {
+    "id": "NemoChonk-Nano-95B-A7B-Uncensored-oQ4e-mtp",
+    "loaded": true,
+    "actual_size": 58644929704,
+    "actual_size_formatted": "54.62 GB",
+    "estimated_size_formatted": "57.14 GB",
+    "config_model_type": "mistral_large5",
+    "engine_type": "vlm"
+  },
+  "spec_config": {
+    "mtp_enabled": true,
+    "dflash_enabled": false,
+    "trust_remote_code": false
+  },
+  "telemetry": {
+    "swap_before_mib": 3654.5,
+    "swap_after_mib": 3654.5,
+    "swap_delta_mib": 0.0,
+    "ssd_cache_bytes_after": 0
+  }
+}

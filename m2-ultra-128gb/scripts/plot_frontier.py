@@ -47,6 +47,7 @@ C_AMBER = "#F59E0B"     # GPUStack Genie v0.9.0 / Cascade-3 highlight
 C_ROSE = "#FB7185"      # DwarfStar ds4 / 128 GiB wall
 C_PINK = "#F472B6"      # Inkling-2-Mini sleeper highlight
 C_TEAL = "#2DD4BF"      # WarpGrid Metal 4 (FITQ2 + DFly2.1)
+C_ORANGE = "#FB923C"    # Abliterated / Uncensored MLX variant
 
 SUBTITLE = "Apple M2 Ultra 128 GiB (60c GPU · ~800 GB/s · 8 TB NVMe) · oMLX 0.8.9 / Genie v0.9.0 / WarpGrid / ds4 · Dec 2026"
 FOOTER = "Source: LexGetDigital/local-llm-bench (generated directly from m2-ultra-128gb/results/*.json · all memory in binary GiB)"
@@ -168,6 +169,62 @@ CODING_EVAL_META: list[dict[str, Any]] = [
         "sampling_tag": "t=1.0",
         "sampling": "temp=1.0, top_p=0.95 (NVIDIA spec)",
     },
+    {
+        "file": "coding-eval-glimmer-uncensored-4bit.json",
+        "repo": "mlx-community/Muse-Glimmer-1.5-30B-Uncensored-MLX-4bit",
+        "family": "Muse-Glimmer-1.5-30B",
+        "quant": "4-bit MLX + DFlash2 (abliterated)",
+        "short": "Glimmer-1.5 4-bit [Abl]",
+        "ram_gib": 20.4,  # 21,887,414,896 B / 1024^3
+        "color": C_ORANGE,
+        "pareto": False,
+        "variant": "abliterated",
+        "tags": ["abliterated", "uncensored"],
+        "baseline_short": "Glimmer-1.5 4-bit",
+        "sampling": "temp=0.0, top_p=1.0",
+    },
+    {
+        "file": "coding-eval-qwen4-abliterated-oq8.json",
+        "repo": "TokenAI-zer/Qwen4-35B-A3B-abliterated-oQ8-mtp",
+        "family": "Qwen4-35B-A3B",
+        "quant": "8-bit oQ8 + Native MTP (abliterated)",
+        "short": "Qwen4-35B oQ8 [Abl]",
+        "ram_gib": 57.8,  # 62,076,921,992 B / 1024^3
+        "color": C_ORANGE,
+        "pareto": False,
+        "variant": "abliterated",
+        "tags": ["abliterated", "uncensored"],
+        "baseline_short": "Qwen4-35B oQ8e",
+        "sampling": "temp=0.0, top_p=1.0",
+    },
+    {
+        "file": "coding-eval-qwen4-uncensored-ad-4bit.json",
+        "repo": "AtomicChat/Qwen4-35B-A3B-Uncensored-MLX-AD-4bit",
+        "family": "Qwen4-35B-A3B",
+        "quant": "4-bit AD MLX (no MTP, abliterated)",
+        "short": "Qwen4-35B AD-4b [Abl]",
+        "ram_gib": 33.3,  # 35,770,973,280 B / 1024^3
+        "color": C_ORANGE,
+        "pareto": False,
+        "variant": "abliterated",
+        "tags": ["abliterated", "uncensored"],
+        "baseline_short": "Qwen4-35B oQ8e",
+        "sampling": "temp=0.0, top_p=1.0",
+    },
+    {
+        "file": "coding-eval-nemochonk-nano-uncensored-oq4e.json",
+        "repo": "dsif2012/NemoChonk-Nano-95B-A7B-Uncensored-oQ4e-mtp",
+        "family": "NemoChonk-Nano-95B-A7B",
+        "quant": "oQ4e + Lightning MTP (abliterated)",
+        "short": "NemoChonk-Nano [Abl]",
+        "ram_gib": 54.6,  # 58,644,929,704 B / 1024^3
+        "color": C_ORANGE,
+        "pareto": False,
+        "variant": "abliterated",
+        "tags": ["abliterated", "uncensored"],
+        "baseline_short": "NemoChonk-Nano 95B",
+        "sampling": "temp=0.0, top_p=1.0",
+    },
 ]
 
 GRAVEYARD_ENTRIES: list[dict[str, Any]] = [
@@ -256,7 +313,11 @@ def _summarize_eval(meta: dict[str, Any], d: dict[str, Any]) -> dict[str, Any]:
     nt_he = [t for t in he["tasks"] if t["finish_reason"] != "length"]
     nt_he_ok = sum(1 for t in nt_he if t["passed"])
     eff_tpm = 60.0 * lcb["total"] / lcb["wall_s"]
+    comb_ok = int(he["passed"]) + int(lcb["passed"])
+    comb_tot = int(he["total"]) + int(lcb["total"])
     return {
+        "variant": "standard",
+        "tags": [],
         **meta,
         "he_pct": float(he["accuracy_pct"]),
         "he_passed": int(he["passed"]),
@@ -275,6 +336,9 @@ def _summarize_eval(meta: dict[str, Any], d: dict[str, Any]) -> dict[str, Any]:
         "lcb_mean_tok": float(lcb["mean_tokens_per_task"]),
         "lcb_wall_s": float(lcb["wall_s"]),
         "lcb_by_difficulty": lcb.get("by_difficulty", {}),
+        "combined_passed": comb_ok,
+        "combined_total": comb_tot,
+        "combined_pct": round(100.0 * comb_ok / comb_tot, 2),
         "eff_tpm": eff_tpm,
     }
 
@@ -622,29 +686,49 @@ def draw_coding_frontier(
         fontweight="bold",
     )
 
+    # Dashed orange connectors linking each abliterated model to its standard baseline
     for r in rows:
+        if r.get("variant") == "abliterated" and r.get("baseline_short") in by_short:
+            base = by_short[r["baseline_short"]]
+            ax.plot(
+                [base["eff_tpm"], r["eff_tpm"]],
+                [base["lcb_pct"], r["lcb_pct"]],
+                color=C_ORANGE,
+                linewidth=1.35,
+                linestyle=":",
+                alpha=0.78,
+                zorder=3,
+            )
+
+    for r in rows:
+        is_abl = r.get("variant") == "abliterated"
         ax.scatter(
             [r["eff_tpm"]],
             [r["lcb_pct"]],
-            s=r["ram_gib"] * scale,
+            s=r["ram_gib"] * (scale * 0.72 if is_abl else scale),
+            marker="D" if is_abl else "o",
             color=r["color"],
-            alpha=0.86,
+            alpha=0.88,
             edgecolors=TEXT_PRIMARY,
-            linewidths=1.4 if r["pareto"] else 0.95,
-            zorder=5,
+            linewidths=1.4 if (r["pareto"] or is_abl) else 0.95,
+            zorder=6 if is_abl else 5,
         )
 
     label_specs = {
-        "Glimmer-1.5 6-bit":       dict(xytext=(2.58, 92.8), ha="center"),
-        "Glimmer-1.5 4-bit":       dict(xytext=(4.42, 91.5), ha="center"),
-        "Glimmer-1.5 8-bit":       dict(xytext=(3.12, 81.2), ha="center"),
-        "Glimmer-1.5 9.2G":        dict(xytext=(4.82, 82.8), ha="center"),
-        "Qwen4-35B oQ8e":          dict(xytext=(4.82, 74.2), ha="center"),
-        "Qwen4-35B oQ3e":          dict(xytext=(3.48, 73.2), ha="center"),
-        "Qwen4-35B oQ3h":          dict(xytext=(4.25, 62.0), ha="center"),
-        "Inkling-2-Mini 26B":      dict(xytext=(1.12, 92.6), ha="center"),
-        "NemoChonk-Nano 95B":      dict(xytext=(2.28, 71.0), ha="center"),
-        "Nemotron-Cascade-3 30B":  dict(xytext=(1.82, 59.5), ha="left"),
+        "Glimmer-1.5 6-bit":       dict(xytext=(2.58, 95.4), ha="center"),
+        "Glimmer-1.5 4-bit":       dict(xytext=(5.12, 97.6), ha="center"),
+        "Glimmer-1.5 4-bit [Abl]": dict(xytext=(5.25, 91.6), ha="center"),
+        "Glimmer-1.5 8-bit":       dict(xytext=(2.72, 83.8), ha="center"),
+        "Glimmer-1.5 9.2G":        dict(xytext=(3.28, 77.8), ha="center"),
+        "Qwen4-35B oQ8e":          dict(xytext=(5.40, 84.5), ha="center"),
+        "Qwen4-35B oQ8 [Abl]":     dict(xytext=(2.62, 89.8), ha="center"),
+        "Qwen4-35B oQ3e":          dict(xytext=(4.42, 74.2), ha="center"),
+        "Qwen4-35B AD-4b [Abl]":   dict(xytext=(5.42, 72.5), ha="center"),
+        "Qwen4-35B oQ3h":          dict(xytext=(4.32, 62.6), ha="center"),
+        "Inkling-2-Mini 26B":      dict(xytext=(1.15, 93.2), ha="center"),
+        "NemoChonk-Nano 95B":      dict(xytext=(0.98, 81.2), ha="center"),
+        "NemoChonk-Nano [Abl]":    dict(xytext=(2.32, 72.6), ha="center"),
+        "Nemotron-Cascade-3 30B":  dict(xytext=(1.88, 61.5), ha="left"),
     }
 
     for r in rows:
@@ -661,11 +745,11 @@ def draw_coding_frontier(
             xytext=(tx, ty),
             ha=spec["ha"],
             va="center",
-            fontsize=7.9,
+            fontsize=7.3,
             color=TEXT_PRIMARY,
-            linespacing=1.22,
-            bbox=dict(boxstyle="round,pad=0.32", facecolor=BG_CARD, edgecolor=r["color"], linewidth=1.0, alpha=0.92),
-            arrowprops=dict(arrowstyle="-", color=r["color"], lw=1.0, alpha=0.75, shrinkA=3, shrinkB=7),
+            linespacing=1.18,
+            bbox=dict(boxstyle="round,pad=0.26", facecolor=BG_CARD, edgecolor=r["color"], linewidth=1.0, alpha=0.92),
+            arrowprops=dict(arrowstyle="-", color=r["color"], lw=0.95, alpha=0.75, shrinkA=3, shrinkB=7),
             zorder=7,
         )
 
@@ -673,28 +757,28 @@ def draw_coding_frontier(
         0.975,
         0.042,
         (
-            "0-EVICTION MULTI-MODEL RESIDENCY VERIFIED\n"
-            "Dual: Qwen4-oQ8e (58.1) + Glimmer-6b (27.5) = 85.2 GiB\n"
-            "Triple: Qwen4-oQ3e + Glimmer-8b + Inkling = 78.8 / 128 GiB"
+            "0-EVICTION MULTI-MODEL RESIDENCY + ABLITERATED RETENTION\n"
+            "Dual: Qwen4-oQ8e + Glimmer-6b = 85.2 GiB · Triple: 78.8 / 128 GiB\n"
+            "◆ Orange diamonds = Abliterated / Uncensored MLX (dotted → base)"
         ),
         transform=ax.transAxes,
         ha="right",
         va="bottom",
-        fontsize=7.8,
+        fontsize=7.5,
         color=TEXT_PRIMARY,
-        linespacing=1.32,
-        bbox=dict(boxstyle="round,pad=0.45", facecolor="#10253A", edgecolor=C_CYAN, linewidth=1.3, alpha=0.95),
+        linespacing=1.30,
+        bbox=dict(boxstyle="round,pad=0.42", facecolor="#10253A", edgecolor=C_CYAN, linewidth=1.25, alpha=0.95),
         zorder=8,
     )
 
-    legend_x = 0.44
+    legend_x = 0.40
     ax.text(
         legend_x + 0.085,
         0.215,
-        "Bubble Area = Resident RAM",
+        "Marker Area = Resident RAM",
         transform=ax.transAxes,
         ha="center",
-        fontsize=7.9,
+        fontsize=7.7,
         color=TEXT_SECONDARY,
         fontweight="bold",
     )
@@ -703,16 +787,16 @@ def draw_coding_frontier(
         ax.scatter(
             [lx],
             [0.135],
-            s=val * scale * 0.56,
+            s=val * scale * 0.52,
             transform=ax.transAxes,
             facecolors="none",
             edgecolors=TEXT_SECONDARY,
             linewidths=1.1,
             zorder=6,
         )
-        ax.text(lx, 0.050, lbl, transform=ax.transAxes, ha="center", fontsize=7.6, color=TEXT_SECONDARY)
+        ax.text(lx, 0.050, lbl, transform=ax.transAxes, ha="center", fontsize=7.4, color=TEXT_SECONDARY)
 
-    ax.set_xlim(0.55, 5.45)
+    ax.set_xlim(0.55, 6.08)
     ax.set_ylim(42.0, 102.5)
     ax.set_xlabel("Effective Throughput (LiveCodeBench Tasks / Min @ 4× Concurrency  →  Faster)", color=TEXT_PRIMARY, fontsize=10.1, fontweight="bold", labelpad=8)
     ax.set_ylabel("LiveCodeBench-30 Pass@1 Accuracy (%)", color=TEXT_PRIMARY, fontsize=10.1, fontweight="bold", labelpad=8)
@@ -834,32 +918,52 @@ def draw_accuracy_vs_ram(
         fontweight="bold",
     )
 
-    # Plot all 7 models (bubble size scaled by 4x LCB tok/s for an extra speed dimension!)
+    # Dashed orange connectors linking abliterated variants to their paired baselines
     for r in rows:
-        ms = 120 + r["lcb_agg_tps"] * 1.65
+        if r.get("variant") == "abliterated" and r.get("baseline_short") in by_short:
+            base = by_short[r["baseline_short"]]
+            ax.plot(
+                [base["ram_gib"], r["ram_gib"]],
+                [base["lcb_pct"], r["lcb_pct"]],
+                color=C_ORANGE,
+                linewidth=1.4,
+                linestyle=":",
+                alpha=0.82,
+                zorder=3,
+            )
+
+    # Plot all models (bubble size scaled by 4x LCB tok/s; diamonds for abliterated variants)
+    for r in rows:
+        is_abl = r.get("variant") == "abliterated"
+        ms = (105 + r["lcb_agg_tps"] * 1.35) if is_abl else (120 + r["lcb_agg_tps"] * 1.65)
         ax.scatter(
             [r["ram_gib"]],
             [r["lcb_pct"]],
             s=ms,
+            marker="D" if is_abl else "o",
             color=r["color"],
             alpha=0.88,
             edgecolors=TEXT_PRIMARY,
-            linewidths=1.4 if r["pareto"] else 1.0,
-            zorder=5,
+            linewidths=1.4 if (r["pareto"] or is_abl) else 1.0,
+            zorder=6 if is_abl else 5,
         )
 
     # Collision-free explicit badge placements (in log-GiB data coords)
     label_specs = {
-        "Glimmer-1.5 9.2G":        dict(xytext=(9.3, 66.5), ha="left"),
-        "Inkling-2-Mini 26B":      dict(xytext=(14.5, 76.5), ha="left"),
-        "Glimmer-1.5 4-bit":       dict(xytext=(21.0, 91.5), ha="center"),
-        "Glimmer-1.5 6-bit":       dict(xytext=(46.5, 100.2), ha="center"),
-        "Glimmer-1.5 8-bit":       dict(xytext=(41.0, 93.0), ha="center"),
-        "Qwen4-35B oQ3e":          dict(xytext=(38.5, 84.0), ha="left"),
-        "Qwen4-35B oQ3h":          dict(xytext=(21.2, 65.5), ha="center"),
-        "Qwen4-35B oQ8e":          dict(xytext=(69.5, 93.8), ha="left"),
-        "NemoChonk-Nano 95B":      dict(xytext=(66.5, 79.0), ha="left"),
-        "Nemotron-Cascade-3 30B":  dict(xytext=(37.5, 71.0), ha="left"),
+        "Glimmer-1.5 9.2G":        dict(xytext=(9.3, 66.0), ha="left"),
+        "Inkling-2-Mini 26B":      dict(xytext=(11.5, 76.5), ha="left"),
+        "Glimmer-1.5 4-bit":       dict(xytext=(13.5, 92.8), ha="center"),
+        "Glimmer-1.5 4-bit [Abl]": dict(xytext=(21.2, 86.2), ha="center"),
+        "Glimmer-1.5 6-bit":       dict(xytext=(33.5, 100.8), ha="center"),
+        "Glimmer-1.5 8-bit":       dict(xytext=(48.0, 96.5), ha="center"),
+        "Qwen4-35B oQ3e":          dict(xytext=(38.8, 88.0), ha="left"),
+        "Qwen4-35B AD-4b [Abl]":   dict(xytext=(37.0, 77.2), ha="left"),
+        "Qwen4-35B oQ3h":          dict(xytext=(20.6, 65.5), ha="center"),
+        "Qwen4-35B oQ8e":          dict(xytext=(72.0, 95.8), ha="left"),
+        "Qwen4-35B oQ8 [Abl]":     dict(xytext=(72.0, 88.6), ha="left"),
+        "NemoChonk-Nano 95B":      dict(xytext=(72.0, 81.2), ha="left"),
+        "NemoChonk-Nano [Abl]":    dict(xytext=(72.0, 73.8), ha="left"),
+        "Nemotron-Cascade-3 30B":  dict(xytext=(37.5, 67.2), ha="left"),
     }
 
     for r in rows:
@@ -876,11 +980,11 @@ def draw_accuracy_vs_ram(
             xytext=(tx, ty),
             ha=spec["ha"],
             va="center",
-            fontsize=7.8,
+            fontsize=7.3,
             color=TEXT_PRIMARY,
-            linespacing=1.22,
-            bbox=dict(boxstyle="round,pad=0.30", facecolor=BG_CARD, edgecolor=r["color"], linewidth=1.0, alpha=0.92),
-            arrowprops=dict(arrowstyle="-", color=r["color"], lw=1.0, alpha=0.75, shrinkA=3, shrinkB=7),
+            linespacing=1.18,
+            bbox=dict(boxstyle="round,pad=0.26", facecolor=BG_CARD, edgecolor=r["color"], linewidth=1.0, alpha=0.92),
+            arrowprops=dict(arrowstyle="-", color=r["color"], lw=0.95, alpha=0.75, shrinkA=3, shrinkB=7),
             zorder=7,
         )
 
@@ -918,8 +1022,10 @@ def draw_accuracy_vs_ram(
         Line2D([0], [0], color=C_EMERALD, lw=2.1, ls="--", label="Accuracy-vs-RAM Pareto frontier"),
         Line2D([0], [0], color=C_CYAN, lw=2.3, ls="-", label="Muse-Glimmer-1.5 quant curve (9.2G → 4 → 6 → 8-bit)"),
         Line2D([0], [0], color="#60A5FA", lw=2.0, ls=":", label="Qwen4-35B quant curve (oQ3e 28.8 → oQ8e 58.1 GiB)"),
+        Line2D([0], [0], marker="D", color=C_ORANGE, lw=1.3, ls=":", markerfacecolor=C_ORANGE,
+               markeredgecolor=TEXT_PRIMARY, markersize=6.5, label="Abliterated / Uncensored MLX (dotted → paired base)"),
         Line2D([0], [0], marker="o", color="none", markerfacecolor=TEXT_SECONDARY, markeredgecolor=TEXT_PRIMARY,
-               markersize=7.5, label="Bubble area ∝ 4× eval decode speed (tok/s)"),
+               markersize=7.0, label="Marker area ∝ 4× eval decode speed (tok/s)"),
     ]
     ax.legend(
         handles=handles,
@@ -1109,9 +1215,77 @@ def build_leaderboard_json(
         key=lambda r: (r["lcb_pct"], r["he_pct"]),
         reverse=True,
     )
+    by_short = {r["short"]: r for r in coding_rows}
+
+    abliterated_bench_specs = [
+        ("Glimmer-1.5 4-bit [Abl]", "Muse-Glimmer-1.5 4-bit Uncensored (+DFlash2)", 30.0, "omlx-0.8.9-glimmer-uncensored-4bit.json"),
+        ("Qwen4-35B oQ8 [Abl]",     "Qwen4-35B-A3B Abliterated (oQ8 + MTP)",         35.0, "omlx-0.8.9-qwen4-abliterated-oq8.json"),
+        ("Qwen4-35B AD-4b [Abl]",   "Qwen4-35B-A3B Uncensored (AD-4bit, no MTP)",    35.0, "omlx-0.8.9-qwen4-uncensored-ad-4bit.json"),
+        ("NemoChonk-Nano [Abl]",    "NemoChonk-Nano 95B Uncensored (oQ4e + MTP)",    95.0, "omlx-0.8.9-nemochonk-nano-uncensored-oq4e.json"),
+    ]
+    abliterated_throughput: list[dict[str, Any]] = []
+    abliterated_vs_base: list[dict[str, Any]] = []
+    for short, display_name, params_b, bench_file in abliterated_bench_specs:
+        r = by_short[short]
+        base = by_short[r["baseline_short"]]
+        bd = load_json(results_dir, bench_file)
+        ram_gib = round(bd["omlx_info"]["actual_size"] / (1024**3), 2)
+        abliterated_throughput.append(
+            {
+                "name": display_name,
+                "repo": r["repo"],
+                "engine": "oMLX 0.8.9",
+                "category": "full_ram",
+                "variant": "abliterated",
+                "tags": r["tags"],
+                "params_b": params_b,
+                "ram_gib": ram_gib,
+                "disk_gib": None,
+                "single_codegen_tps": round(float(bd["single_codegen_median_tps"]), 2),
+                "single_edit_or_json_tps": round(float(bd["single_code_edit_median_tps"]), 2),
+                "concurrent_4x_agg_tps": round(float(bd["concurrent_mean_agg_gen"]), 2),
+                "warm_long_code_tps": None,
+                "source_json": f"m2-ultra-128gb/results/{bench_file}",
+            }
+        )
+        abliterated_vs_base.append(
+            {
+                "abliterated_name": r["short"],
+                "abliterated_repo": r["repo"],
+                "baseline_name": base["short"],
+                "baseline_repo": base["repo"],
+                "family": r["family"],
+                "tags": r["tags"],
+                "static_safety": {
+                    "weights_format": "safetensors",
+                    "pickle_or_bin_files": 0,
+                    "config_auto_map": False,
+                    "omlx_trust_remote_code": False,
+                },
+                "ram_gib": ram_gib,
+                "baseline_ram_gib": base["ram_gib"],
+                "humaneval_pct": r["he_pct"],
+                "baseline_humaneval_pct": base["he_pct"],
+                "humaneval_delta_pp": round(r["he_pct"] - base["he_pct"], 2),
+                "lcb30_pct": r["lcb_pct"],
+                "baseline_lcb30_pct": base["lcb_pct"],
+                "lcb30_delta_pp": round(r["lcb_pct"] - base["lcb_pct"], 2),
+                "combined_194_pct": r["combined_pct"],
+                "baseline_combined_194_pct": base["combined_pct"],
+                "combined_194_delta_pp": round(r["combined_pct"] - base["combined_pct"], 2),
+                "combined_retention_ratio_pct": round(100.0 * r["combined_pct"] / base["combined_pct"], 2),
+                "single_codegen_tps": round(float(bd["single_codegen_median_tps"]), 2),
+                "single_code_edit_tps": round(float(bd["single_code_edit_median_tps"]), 2),
+                "concurrent_4x_agg_tps": round(float(bd["concurrent_mean_agg_gen"]), 2),
+                "lcb30_effective_tasks_per_min": round(r["eff_tpm"], 2),
+                "source_coding_json": f"m2-ultra-128gb/results/{r['file']}",
+                "source_throughput_json": f"m2-ultra-128gb/results/{bench_file}",
+            }
+        )
+
     return {
-        "schema_version": "1.0",
-        "updated": "2026-12-27",
+        "schema_version": "1.1",
+        "updated": "2026-12-30",
         "generated_by": "m2-ultra-128gb/scripts/plot_frontier.py",
         "units": {
             "memory": "GiB (binary 1024^3 bytes)",
@@ -1184,6 +1358,8 @@ def build_leaderboard_json(
                 "repo": r["repo"],
                 "family": r["family"],
                 "quant": r["quant"],
+                "variant": r.get("variant", "standard"),
+                "tags": r.get("tags", []),
                 "sampling": r["sampling"],
                 "ram_gib": r["ram_gib"],
                 "humaneval_pct": r["he_pct"],
@@ -1201,11 +1377,14 @@ def build_leaderboard_json(
             }
             for r in all_coding
         ],
+        "abliterated_vs_base": abliterated_vs_base,
         "throughput_leaderboard": [
             {
                 "name": p["name"],
                 "engine": p["engine"],
                 "category": p["category"],
+                "variant": "standard",
+                "tags": [],
                 "params_b": p["params_b"],
                 "ram_gib": p["ram_gib"],
                 "disk_gib": p.get("disk_gib"),
@@ -1215,7 +1394,7 @@ def build_leaderboard_json(
                 "warm_long_code_tps": round(p["batch4_tps"], 2) if p.get("batch4_is_longcode") else None,
             }
             for p in wall_points
-        ],
+        ] + abliterated_throughput,
         "ssd_offload_sweep": {
             "deepseek_v41_omlx": [
                 {

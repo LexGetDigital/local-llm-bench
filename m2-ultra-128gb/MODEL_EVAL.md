@@ -46,6 +46,17 @@ Tracking local model candidates, memory budgets, measured speeds, and leaderboar
 | `M12` | **Gemma 4 (26B-A4B / 31B `oQ4e` + MTP)** | `Jundot/gemma-4-26B-A4B-it-oQ4e-mtp` / `Jundot/gemma-4-31B-it-oQ4e-mtp` | `15.9 GiB` / `19.1 GB` | Parallel tier | Pending | On disk · Untested |
 | `M13` | **ThinkingCap-Qwen4-35B-A3B** | `bottlecapai/ThinkingCap-Qwen4-35B-A3B-MLX-8bit` | `~57.5 GiB` | Swap tier | Not yet pulled | Watch candidate (low priority) |
 
+### Abliterated / Uncensored MLX Track (Intelligence-Retention Verified, `EXP-011`)
+
+All four checkpoints below passed static artifact verification (pure `.safetensors` weights, `0` `.bin`/`.pt`/`.pkl` files, `config.json` `auto_map=False`, loaded in `oMLX 0.8.9` with `trust_remote_code: false`) and completed the full 194-task coding accuracy suite + throughput harness (`0 B` SSD KV cache, `+0.0 MiB` swap growth).
+
+| ID | Model (`abliterated` / `uncensored`) | Hugging Face Repo | Disk / Loaded RAM | Tier | Measured Decode (M2 Ultra) | Coding Accuracy & Retention vs. Base |
+|---|---|---|---:|---|---|---|
+| `U1` | **Muse-Glimmer-1.5-30B Uncensored (4-bit + DFlash2)** | `mlx-community/Muse-Glimmer-1.5-30B-Uncensored-MLX-4bit` + 4-bit DFlash2 | `18.2` / `20.4 GiB` | **Parallel tier** | `54.3` codegen · **`181.1` edit** · `88.7` (4×) tok/s | **`95.1%` HE / `93.3%` LCB** (`98.9%` combined retention vs 4-bit QAD; base DFlash2 works cleanly) |
+| `U2` | **Qwen4-35B-A3B Abliterated (`oQ8` + Native MTP)** | `TokenAI-zer/Qwen4-35B-A3B-abliterated-oQ8-mtp` | `57.8` / `57.8 GiB` | Swap tier | `134.5` codegen · `211.5` edit · **`222.7` (4×)** tok/s | `90.9%` HE / **`90.0%` LCB** (`100%` LCB retention vs `oQ8e` base; `95.7%` combined; 4 upstream-identical `.py` files unused under `trust_remote_code=false`) |
+| `U3` | **Qwen4-35B-A3B Uncensored (`AD-4bit`, no MTP)** | `AtomicChat/Qwen4-35B-A3B-Uncensored-MLX-AD-4bit` | `33.1` / `33.3 GiB` | Swap tier | `107.0` codegen · `104.1` edit · **`224.3` (4×)** tok/s | `91.5%` HE / `80.0%` LCB (`94.6%` combined vs `oQ8e`; **fastest LCB wall-clock on node: `5.32` tasks/min**, `TTLLRUCache` `exit 0`) |
+| `U4` | **NemoChonk-Nano-95B-A7B Uncensored (`oQ4e` + MTP)** | `dsif2012/NemoChonk-Nano-95B-A7B-Uncensored-oQ4e-mtp` | `54.5` / `54.6 GiB` | Swap tier | `75.6` codegen · **`121.0` edit** · `149.7` (4×) tok/s | **`90.9%` HE / `83.3%` LCB** (**`100.6%` retention** vs base: `+0.6 pp` HE, tied LCB, `-10%` LCB tokens, `TTLLRUCache` `exit 0`) |
+
 ### Decision, Speech, and Embedding Sidecars (oMLX Parallel Tier)
 
 | Category | Model | Hugging Face Repo | Size | Measured / Notes |

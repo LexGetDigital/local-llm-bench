@@ -1,0 +1,114 @@
+{
+  "model": "Qwen4-35B-A3B-abliterated-oQ8-mtp",
+  "single_codegen_median_tps": 134.49,
+  "single_code_edit_median_tps": 211.46,
+  "concurrent_mean_agg_gen": 222.64677027934118,
+  "concurrent_mean_agg_wall": 212.5405430013987,
+  "single_runs": [
+    {
+      "prompt_tokens": 66,
+      "completion_tokens": 400,
+      "ttft": 0.15,
+      "gen_duration": 2.97,
+      "gen_tps": 134.59,
+      "prompt_tps": 438.96,
+      "wall": 3.126936582964845,
+      "digest": "5fe2e1f27cee"
+    },
+    {
+      "prompt_tokens": 66,
+      "completion_tokens": 400,
+      "ttft": 0.15,
+      "gen_duration": 2.98,
+      "gen_tps": 134.17,
+      "prompt_tps": 441.41,
+      "wall": 3.1349282920127735,
+      "digest": "5fe2e1f27cee"
+    },
+    {
+      "prompt_tokens": 66,
+      "completion_tokens": 400,
+      "ttft": 0.15,
+      "gen_duration": 2.97,
+      "gen_tps": 134.49,
+      "prompt_tps": 440.82,
+      "wall": 3.1276640410069376,
+      "digest": "5fe2e1f27cee"
+    }
+  ],
+  "edit_runs": [
+    {
+      "prompt_tokens": 503,
+      "completion_tokens": 438,
+      "ttft": 0.37,
+      "gen_duration": 2.07,
+      "gen_tps": 211.33,
+      "prompt_tps": 1345.09,
+      "wall": 2.4503269160049967,
+      "digest": "544a5c56b281"
+    },
+    {
+      "prompt_tokens": 503,
+      "completion_tokens": 438,
+      "ttft": 0.37,
+      "gen_duration": 2.06,
+      "gen_tps": 212.94,
+      "prompt_tps": 1343.95,
+      "wall": 2.4351537079783157,
+      "digest": "544a5c56b281"
+    },
+    {
+      "prompt_tokens": 503,
+      "completion_tokens": 438,
+      "ttft": 0.37,
+      "gen_duration": 2.07,
+      "gen_tps": 211.46,
+      "prompt_tps": 1347.25,
+      "wall": 2.4485249589779414,
+      "digest": "544a5c56b281"
+    }
+  ],
+  "batch_results": [
+    {
+      "total_out": 1200,
+      "wall": 5.693948708008975,
+      "agg_tps_wall": 210.750054406375,
+      "agg_tps_gen": 220.99447513812157,
+      "mean_per_req_tps": 57.36
+    },
+    {
+      "total_out": 1200,
+      "wall": 5.598815958015621,
+      "agg_tps_wall": 214.3310315964224,
+      "agg_tps_gen": 224.29906542056077,
+      "mean_per_req_tps": 57.955
+    }
+  ],
+  "quality_check": {
+    "completion_tokens": 2048,
+    "gen_tps": 138.15,
+    "python_exit": 1,
+    "output": "  File \"<tmp>.py\", line 226\n    time.sleep(0\n              ^\nSyntaxError: '(' was never closed\n"
+  },
+  "repo": "TokenAI-zer/Qwen4-35B-A3B-abliterated-oQ8-mtp",
+  "omlx_info": {
+    "id": "Qwen4-35B-A3B-abliterated-oQ8-mtp",
+    "loaded": true,
+    "actual_size": 62076921992,
+    "actual_size_formatted": "57.81 GB",
+    "estimated_size_formatted": "60.68 GB",
+    "config_model_type": "qwen4_moe",
+    "engine_type": "vlm"
+  },
+  "spec_config": {
+    "mtp_enabled": true,
+    "dflash_enabled": false,
+    "trust_remote_code": false
+  },
+  "telemetry": {
+    "swap_before_mib": 3654.5,
+    "swap_after_mib": 3654.5,
+    "swap_delta_mib": 0.0,
+    "ssd_cache_bytes_after": 0
+  }
+}

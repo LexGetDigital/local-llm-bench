@@ -2,6 +2,16 @@
 
 Chronological record of benchmark milestones, engine upgrades, and model evaluations for the `m2-ultra-128gb` hardware profile. Newest entries first.
 
+## 2026-12-30
+
+- **Completed `EXP-011`: Abliterated vs. Base MLX Intelligence-Retention & Throughput Benchmark (4 Curated Models, Full 194-Task Suite)**
+  - Verified static safety across all 4 checkpoints (pure `.safetensors` weights, `0` pickle/bin files, `config.json` `auto_map=False`, loaded in `oMLX 0.8.9` with `trust_remote_code: false`; `0 B` SSD KV cache and `≤0.0 MiB` swap growth across all runs).
+  - **`dsif2012/NemoChonk-Nano-95B-A7B-Uncensored-oQ4e-mtp`** (`54.6 GiB`, Lightning MTP): **`90.85%` HE (`149/164`, `+0.61 pp`) / `83.33%` LCB (`25/30`, exact tie)** — **`100.6%` combined retention**, `-10%` leaner LCB reasoning (`2.24` vs `1.96` tasks/min), and `75.6 / 121.0 (+13.8%) / 149.7` tok/s (`TTLLRUCache` `exit 0`).
+  - **`mlx-community/Muse-Glimmer-1.5-30B-Uncensored-MLX-4bit`** (`20.4 GiB` w/ 4-bit DFlash2): **`95.12%` HE (`156/164`, `-0.61 pp`) / `93.33%` LCB (`28/30`, `-3.33 pp`)** — **`98.9%` combined retention** with full base DFlash2 compatibility (`54.3 / 181.1 / 88.7` tok/s; `93.3` tok/s 4× LCB).
+  - **`TokenAI-zer/Qwen4-35B-A3B-abliterated-oQ8-mtp`** (`57.8 GiB`, Native MTP): **`90.85%` HE (`149/164`, `-4.88 pp`) / `90.00%` LCB (`27/30`, exact `0.00 pp` tie)** — **`95.7%` combined retention** (`134.5 / 211.5 / 222.7` tok/s; `+38%` longer LCB reasoning chains).
+  - **`AtomicChat/Qwen4-35B-A3B-Uncensored-MLX-AD-4bit`** (`33.3 GiB`, no MTP): **`91.46%` HE (`150/164`) / `80.00%` LCB (`24/30`, `-10.00 pp` vs `oQ8e`)** — **`94.6%` combined retention**; despite zero MTP, hit `224.3` tok/s 4× and set a new **wall-clock LCB high of `5.32` tasks/min** (`TTLLRUCache` `exit 0`).
+  - Upgraded `scripts/plot_frontier.py` & `leaderboard.json` to schema `1.1` (explicit `variant` / `tags` fields + live-computed `abliterated_vs_base` comparison array), regenerated all 3 standalone charts (orange `◆` markers + dotted baseline connectors), and added an **Abliterated vs. Base (Intelligence Retention)** section to `README.md`.
+
 ## 2026-12-28
 
 - **Completed `EXP-010`: "System 1" Local Prompt-Injection & Safety Screener Benchmark (52-case X-to-Factory suite + 8-case red-team stress probe)**
