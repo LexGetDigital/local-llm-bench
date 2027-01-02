@@ -4,6 +4,83 @@ Chronological runbooks and measured results for local inference experiments on t
 
 ---
 
+## EXP-013 — 2027-01-02 Weekly Model & Runtime Sweep (`Agnes-3.1-Flash`, `oMLX 0.8.10rc1`, `OXIL v0.3.14`, `Genie v0.11.1`, `ds4 18495dc`, `gbx-lm v0.8.14`)
+
+**Status:** COMPLETE (2027-01-02)
+**Raw artifacts:** `results/exp013-weekly-sweep-summary.json`, `results/coding-eval-agnes-3.1-flash-oq6e-fp16-mtp.json`, `results/coding-eval-agnes-3.1-flash-oq6e-t1.0.json`
+
+### 1. `oMLX 0.8.10rc1 (HEAD-edc6dcf)` (`--with-custom-kernel`, MLX `0.33.0`, RAM-only KV cache `0B` on SSD)
+
+| Model | RAM (Actual) | Single Codegen | Single Code Edit | 4× Conc Agg (`gen`) | Delta vs `oMLX 0.8.9` | Notes |
+|---|---:|---:|---:|---:|---|---|
+| **`Qwen4-35B-A3B-oQ8e-mtp`** | `57.9 GB` (`53.9 GiB`) | `145.20` tok/s | `209.76` tok/s | **`250.91` tok/s** | `-1.4%` / `-4.4%` / **`+13.5%` 4×** | Remains #1 daily driver |
+| **`NemoChonk-Nano-95B-oQ4e-mtp`** | `54.3 GB` (`50.6 GiB`) | **`88.85` tok/s** | **`173.39` tok/s** | **`176.76` tok/s** | **`+18.1%` / `+63.0%` / `+17.0%`** | Huge Mistral 5 MTP/verify jump |
+| **`McG-221/Agnes-3.1-Flash-oQ6e-fp16-mtp`** | `51.9 GB` (`48.3 GiB`) | **`144.20` tok/s** | **`200.18` tok/s** | **`197.91` tok/s** | New (`qwen4_moe`, 1M ctx) | Fused Qwen4 GDN kernels ON; `exit 0` quality |
+| `Jamshoot/Agnes-3.1-Flash-MLX-4bit-Mixed` | `35.9 GB` (`33.4 GiB`) | `88.78` tok/s | `133.33` tok/s | `147.24` tok/s | New (`qwen4_exp`, 1M ctx) | Quantized `block_inject_weight` disables fused HC kernels (`-38.4%` vs 6-bit!) |
+| `Muse-Glimmer-1.5-30B-oQ6e-MLX-6bit` | `27.5 GB` (`25.6 GiB`) | `46.15` tok/s | **`164.18` tok/s** | `85.58` tok/s | New `0.8.10rc1` baseline | `gemma4 small-L verify` kernel ON; `exit 0` quality |
+
+- **Key quant engineering takeaway (`Agnes-3.1-Flash`):** `McG-221/Agnes-3.1-Flash-oQ6e-fp16-mtp` (6-bit, `51.9 GB`) runs **+62.4% faster** than `Jamshoot/Agnes-3.1-Flash-MLX-4bit-Mixed` (4-bit, `35.9 GB`) because keeping `block_inject_weight` in FP16 preserves `oMLX`'s fused Qwen4 hyper-connection & GDN decode/verify kernels (`86.1%` MTP accept, `3.17` tok/cycle codegen, `6.75` tok/cycle edit).
+
+### 2. `Agnes-3.1-Flash-oQ6e-fp16-mtp` 194-Task Coding Accuracy (`HumanEval-164` + `LiveCodeBench-30`)
+
+| Sampling | HumanEval (164) | HE Non-Trunc | LiveCodeBench-30 | LCB (E / M / H) | LCB Mean Tok | 4× Eval Agg (`HE / LCB`) |
+|---|---:|---:|---:|---|---:|---:|
+| Greedy (`temp=0.0, top_p=1.0`) | `89.02%` (`146/164`, 10 trunc) | `94.81%` | **`76.67%`** (`23/30`, 4 trunc) | 11/11 · 8/12 · 4/7 | `2,728` | `183.1` / `175.7` tok/s |
+| Model spec (`temp=1.0, top_p=0.95`) | **`90.24%`** (`148/164`, 8 trunc) | `94.87%` | `66.67%` (`20/30`, 4 trunc) | 11/11 · 7/12 · 2/7 | `2,871` | `181.7` / `155.5` tok/s |
+| *Ref:* `Qwen4-35B-A3B-oQ8e-mtp` (`t=0`) | **`95.73%`** (`157/164`, 2 trunc) | `96.91%` | **`90.00%`** (`27/30`, 2 trunc) | 11/11 · 11/12 · 5/7 | `2,036` | `209.4` / `164.6` tok/s |
+
+- **Verdict:** `Agnes-3.1-Flash` does **not** supersede `Qwen4-35B-A3B-oQ8e-mtp` as daily driver (`-5.5` to `-6.7` pp HumanEval, `-13.3` to `-23.3` pp LCB-30, slower 4× throughput, and ~35–41% more reasoning tokens/task).
+
+### 3. Secondary Engine Showdown (`OXIL v0.3.14`, `Genie v0.11.1`, `ds4 18495dc`, `gbx-lm v0.8.14`)
+
+- **`OXIL v0.3.14` (Metal Direct + TurboQuant4 KV, linked against MLX `0.33.0`, `--no-ssd-cache --ple-offload ram`):**
+  - `Swift-Qwen4-35B-oQ4e-mtp`: `100.04` single / `103.41` edit / `127.37` 4× (MTP `k=1`) → **`139.61` single / `271.21` edit / `131.94` 4×** with **`DFlash2`** (fastest single-stream code-edit recorded on M2 Ultra!).
+  - `Swift-Qwen4-35B-oQ8e-mtp`: `93.37` single / `96.55` edit / `140.12` 4× (MTP `k=1`).
+  - `Qwen4-35B-oQ8e-mtp`: `92.76` single / `96.52` edit / `141.67` 4× (MTP `k=1`) → **`125.73` single / `261.19` edit / `134.75` 4×** with **`DFlash2`** (`oMLX 0.8.10rc1` Native MTP still leads on single codegen `145.2` and 4× `250.9`).
+- **`GPUStack Genie v0.11.1` (`--no-prefix-cache --concurrency 4`, clean idle):**
+  - `NemoChonk-Nano-95B-oQ4e-mtp` (`57.56 GiB` peak UMA, full-resident): **`74.11` single (`+10.2%` vs `0.9.0`) / `99.82` edit (`+1.2%`) / `131.0` 4× (`-2.7%`)**.
+  - `DeepSeek-V4.1-Flash-1214` (`GSQ-RCO IQ2_XXS + Engram-IQ4_NL`, `77.30 GiB` UMA): **`17.27` single / `22.04` 4×** (matches `0.9.0` within ~2%; confirmed no regression).
+- **`antirez/ds4 18495dc` (includes `#1465` Mistral 5 Metal speedup; Metal 4 tensor API disabled on pre-M5):**
+  - `NemoChonk-Nano-95B` (`Q8_0-MXFP4.gguf`, `52.25 GiB` planned): `2K` **`1,015.9` pp / `54.0` tg (`55.0` steady)** · `4K` **`1,061.7` pp / `42.8` tg (`43.5` steady)**.
+  - `NemoChonk-Flash-422B` (`Q8_0-Q2_K.gguf`, `--ssd-streaming`, `97.78 GiB` planned, `10,603` cached experts): `2K` `130.7` pp / **`15.4` tg (`15.9` steady, `+16.7%` vs `3ac9b79`'s `13.2`)** · `4K` **`275.6` pp / `16.2` tg (`16.8` steady)**.
+- **`gbx-lm v0.8.14` (`--no-cache-persistence`):** Failed to load both `NemoChonk-Nano-95B-oQ4e-mtp` (`mtp.layers.0.self_attn.qkv_proj.weight` shape `(4608,768)` vs expected `(4608,384)`) and `Muse-Glimmer-1.5-30B-oQ6e` (`concatenate` shape mismatch `(4096,1248)` vs `(256,1664)`).
+- **Pre-flight skips & Graveyard audit:** Skipped `rbourgeat/Agnes-3.1-Pro-oQ4e` (`110.03 GiB`, `agnes_pro` `#7386` closed unmerged, `<2 GiB` wired headroom) and `oracomputing/Muse-Glimmer-1.5-30B-Ora-1.9bpw-OR` (CUDA/EXL3-only). Audited `oMLX 0.8.10rc1 (HEAD-edc6dcf)` source and confirmed three previously grave-yarded triggers have now **landed in code**: `#7000` (`Hy4.1` DFly2.1 `logit_correction`), `#7096`+`#7450` (`Ling-3.3` `bailing_hybrid` + MoE offload), and `#6928` (`mistral_large5` Trellis expert offload).
+
+---
+
+## EXP-012 — Routable Multi-Domain Capability Radar & Local System-1 Router Eval (`336` Tasks × `8` Domains)
+
+**Status:** COMPLETE (2027-01-01)
+**Raw artifact:** `results/exp012-routable-radar.json` · **Chart:** `charts/m2-ultra-routable-radar.png` · **Scripts:** `scripts/eval_routable_radar.py`, `scripts/plot_routable_radar.py`
+
+### Goal
+Move beyond coding-only evals by measuring **5 co-resident local MLX workers** across **8 orthogonal, 100% deterministically graded domains** (`336` tasks total) and evaluating **3 real local System-1 routers** to quantify the exact RAM-constrained co-resident routing gain on Apple M2 Ultra 128 GiB:
+- `coding` (`LiveCodeBench-30`, N=30) · `math` (`MATH-500` L4–5, N=40) · `stem` (`MMLU-Pro` Phys/Eng/Chem/CS, N=48) · `law_fin` (`MMLU-Pro` Law/Econ/Biz, N=48) · `tool_json` (Agentic Tool/JSON/Abstention, N=40) · `ifeval` (`IFEval` strict programmatic, N=48) · `longctx` (14K–16K RULER multi-needle/state, N=30) · `security` (`EXP-010` adversarial triage, N=52).
+
+### 1. Per-Model 8-Domain Capability Matrix
+
+| Worker Model | RAM | Macro Avg | Coding | Math | STEM | Law/Fin | Tool/JSON | IFEval | LongCtx 14K | Security |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **`Qwen4-35B oQ8e`** | `58.1 GiB` | **`89.53%`** | `90.0%` | **`92.5%`** | **`87.5%`** | **`75.0%`** | **`97.5%`** | `77.1%` | `96.7%` | **`100.0%`** |
+| **`NemoChonk-Nano 95B`** | `54.8 GiB` | `87.76%` | `83.3%` | `77.5%` | **`87.5%`** | **`75.0%`** | **`97.5%`** | `81.3%` | **`100.0%`** | **`100.0%`** |
+| **`Glimmer-1.5 6-bit`** | `27.5 GiB` | `84.86%` | **`96.7%`** | `90.0%` | `81.3%` | `60.4%` | **`97.5%`** | `58.3%` | `96.7%` | `98.1%` |
+| `Inkling-2-Mini 26B` | `16.8 GiB` | `76.48%` | `86.7%` | `67.5%` | `66.7%` | `52.1%` | **`97.5%`** | **`83.3%`** | `60.0%` | `98.1%` |
+| `Qwen3.5-4B 4-bit` | `3.2 GiB` | `36.62%` | `26.7%` | `5.0%` | `27.1%` | `31.3%` | `80.0%` | `22.9%` | `0.0%` | **`100.0%`** |
+
+### 2. Local System-1 Routers & Optimal Co-Resident Routed Stacks
+
+| Router | RAM | Domain Routing Acc | Macro F1 | Latency p50 / p95 |
+|---|---:|---:|---:|---:|
+| **`d3-oQ8e` (Decision 3.0 `/v1/decisions`)** | `26.4 GiB` | **`97.02%`** | **`97.23%`** | `2,164` / `3,529 ms` |
+| **`Qwen3.5-4B` (System-1 JSON chat)** | **`3.2 GiB`** | **`89.88%`** | **`91.43%`** | **`260` / `514 ms`** |
+| `Qwen3.5-4B` (`/v1/decisions`) | `3.2 GiB` | `85.71%` | `85.92%` | `354` / `562 ms` |
+
+- **Top `<= 92 GiB` balanced co-resident stack (`85.5 GiB`):** **`Glimmer-1.5 6-bit` (`27.5 GiB`) + `NemoChonk-Nano 95B` (`54.8 GiB`) + `Qwen3.5-4B` router/security (`3.2 GiB`)** → **`90.99%` live routed macro** (**`90.33–90.57%` 5-fold CV**, `+3.23 pp` over best single worker in the stack and `+1.46 pp` over solo `Qwen4-35B oQ8e`!).
+- **Top daily-speed `<= 92 GiB` stack (`88.8 GiB`):** **`Qwen4-35B oQ8e` (`58.1 GiB`) + `Glimmer-1.5 6-bit` (`27.5 GiB`) + `Qwen3.5-4B` (`3.2 GiB`)** → **`90.36%` live routed macro** (`89.13%` 5-fold CV) with `145–251` tok/s interactive speed.
+- **Top `<= 112 GiB` stack (`102.3 GiB`):** adding `Inkling-2-Mini 26B` (`16.8 GiB`) for `IFEval` (`83.3%`) lifts live routed macro to **`91.25%`** (`90.35–90.83%` 5-fold CV), within `0.31 pp` of the full-pool 5-model oracle ceiling (`91.56%`).
+
+---
+
 ## EXP-011 — Abliterated vs. Base MLX Intelligence-Retention & Throughput Benchmark (4 Kept Models, 194-Task Suite)
 
 **Status:** COMPLETE (2026-12-30)
