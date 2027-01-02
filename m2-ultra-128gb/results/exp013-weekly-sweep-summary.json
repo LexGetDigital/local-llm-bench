@@ -1,0 +1,186 @@
+{
+  "experiment": "EXP-013",
+  "date": "2027-01-02",
+  "hardware": "Apple M2 Ultra (60-core GPU, 128 GiB unified memory, 112 GiB wired GPU cap, 8 TB NVMe SSD)",
+  "omlx_0_8_10rc1_head_edc6dcf": {
+    "engine": "oMLX 0.8.10rc1 (HEAD-edc6dcf, --with-custom-kernel, MLX 0.33.0, RAM-only KV cache, 0B SSD cache)",
+    "models": {
+      "McG-221/Agnes-3.1-Flash-oQ6e-fp16-mtp": {
+        "single_codegen_median_tps": 144.2,
+        "single_code_edit_median_tps": 200.18,
+        "concurrent_4x_agg_gen_tps": 197.91,
+        "concurrent_4x_agg_wall_tps": 176.21,
+        "disk_gib": 51.46,
+        "actual_ram_gib": 48.34,
+        "actual_ram_gb_reported": 51.9,
+        "model_type": "qwen4_moe",
+        "fused_gdn_kernels": true,
+        "mtp_accept_pct_codegen": 86.1,
+        "mtp_tok_per_cycle_codegen": 3.17,
+        "mtp_tok_per_cycle_edit": 6.75,
+        "quality_check_exit": 0,
+        "coding_eval_greedy_t0": {
+          "humaneval_pct": 89.02,
+          "humaneval_passed": "146/164",
+          "humaneval_truncated": 10,
+          "lcb30_pct": 76.67,
+          "lcb30_passed": "23/30",
+          "lcb30_truncated": 4,
+          "lcb30_mean_tokens": 2727.9
+        },
+        "coding_eval_recommended_t1_p095": {
+          "humaneval_pct": 90.24,
+          "humaneval_passed": "148/164",
+          "humaneval_truncated": 8,
+          "lcb30_pct": 66.67,
+          "lcb30_passed": "20/30",
+          "lcb30_truncated": 4,
+          "lcb30_mean_tokens": 2871.2
+        }
+      },
+      "Jamshoot/Agnes-3.1-Flash-MLX-4bit-Mixed": {
+        "single_codegen_median_tps": 88.78,
+        "single_code_edit_median_tps": 133.33,
+        "concurrent_4x_agg_gen_tps": 147.24,
+        "concurrent_4x_agg_wall_tps": 138.68,
+        "disk_gib": 35.49,
+        "actual_ram_gb_reported": 35.91,
+        "model_type": "qwen4_exp",
+        "fused_hc_kernels": false,
+        "note": "Quantized block_inject_weight disables Qwen4 fused hyper-connection kernels, making 4-bit 38.4% slower than McG-221 oQ6e-fp16-mtp."
+      },
+      "mlx-community/Qwen4-35B-A3B-oQ8e-mtp": {
+        "single_codegen_median_tps": 145.2,
+        "single_code_edit_median_tps": 209.76,
+        "concurrent_4x_agg_gen_tps": 250.91,
+        "concurrent_4x_agg_wall_tps": 234.59,
+        "actual_ram_gb_reported": 57.92,
+        "delta_vs_omlx_0_8_9": {
+          "single_pct": -1.4,
+          "edit_pct": -4.4,
+          "concurrent_4x_pct": 13.5
+        }
+      },
+      "mlx-community/NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp": {
+        "single_codegen_median_tps": 88.85,
+        "single_code_edit_median_tps": 173.39,
+        "concurrent_4x_agg_gen_tps": 176.76,
+        "concurrent_4x_agg_wall_tps": 168.3,
+        "actual_ram_gb_reported": 54.28,
+        "delta_vs_omlx_0_8_9": {
+          "single_pct": 18.1,
+          "edit_pct": 63.0,
+          "concurrent_4x_pct": 17.0
+        }
+      },
+      "seudonym/Muse-Glimmer-1.5-30B-oQ6e-MLX-6bit": {
+        "single_codegen_median_tps": 46.15,
+        "single_code_edit_median_tps": 164.18,
+        "concurrent_4x_agg_gen_tps": 85.58,
+        "concurrent_4x_agg_wall_tps": 70.73,
+        "actual_ram_gb_reported": 27.52,
+        "quality_check_exit": 0,
+        "note": "gemma4 small-L verify attention kernel engaged."
+      }
+    }
+  },
+  "oxil_v0_3_14": {
+    "engine": "OXIL v0.3.14 (Metal Direct + TurboQuant4 KV, MLX 0.33.0, --no-ssd-cache --ple-offload ram)",
+    "models": {
+      "Swift-Qwen4-35B-A3B-oQ4e-mtp (MTP k=1)": {
+        "single_codegen_median_tps": 100.04,
+        "single_code_edit_median_tps": 103.41,
+        "concurrent_4x_agg_gen_tps": 127.37,
+        "concurrent_4x_agg_wall_tps": 124.9
+      },
+      "Swift-Qwen4-35B-A3B-oQ4e-mtp + DFlash2": {
+        "single_codegen_median_tps": 139.61,
+        "single_code_edit_median_tps": 271.21,
+        "concurrent_4x_agg_gen_tps": 131.94,
+        "concurrent_4x_agg_wall_tps": 129.09
+      },
+      "Swift-Qwen4-35B-A3B-oQ8e-mtp (MTP k=1)": {
+        "single_codegen_median_tps": 93.37,
+        "single_code_edit_median_tps": 96.55,
+        "concurrent_4x_agg_gen_tps": 140.12,
+        "concurrent_4x_agg_wall_tps": 138.36
+      },
+      "Qwen4-35B-A3B-oQ8e-mtp (MTP k=1)": {
+        "single_codegen_median_tps": 92.76,
+        "single_code_edit_median_tps": 96.52,
+        "concurrent_4x_agg_gen_tps": 141.67,
+        "concurrent_4x_agg_wall_tps": 139.63
+      },
+      "Qwen4-35B-A3B-oQ8e-mtp + DFlash2": {
+        "single_codegen_median_tps": 125.73,
+        "single_code_edit_median_tps": 261.19,
+        "concurrent_4x_agg_gen_tps": 134.75,
+        "concurrent_4x_agg_wall_tps": 130.97
+      }
+    }
+  },
+  "gpustack_genie_v0_11_1": {
+    "engine": "GPUStack Genie v0.11.1 (--no-prefix-cache --concurrency 4)",
+    "models": {
+      "NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp (full-resident, 57.56 GiB peak UMA)": {
+        "single_codegen_median_tps": 74.11,
+        "single_code_edit_median_tps": 99.82,
+        "concurrent_4x_agg_gen_tps": 131.0,
+        "concurrent_4x_agg_wall_tps": 120.44,
+        "delta_vs_genie_0_9_0": {
+          "single_pct": 10.2,
+          "edit_pct": 1.2,
+          "concurrent_4x_pct": -2.7
+        }
+      },
+      "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ2_XXS + Engram-IQ4_NL (77.30 GiB peak UMA, streamed)": {
+        "single_codegen_median_tps": 17.27,
+        "concurrent_4x_agg_gen_tps": 22.04,
+        "concurrent_4x_agg_wall_tps": 20.67,
+        "delta_vs_genie_0_9_0": {
+          "single_pct": -1.7,
+          "concurrent_4x_pct": -1.9
+        }
+      }
+    }
+  },
+  "ds4_18495dc": {
+    "engine": "antirez/ds4 18495dc (includes #1465 Mistral 5 Metal speedup; pre-M5 Metal 4 tensor API disabled)",
+    "models": {
+      "NemoChonk-Nano-95B-A7B-Preview-Q8_0-MXFP4.gguf (resident, 52.25 GiB planned)": {
+        "pp_2048_tps": 1015.93,
+        "tg_2048_tps": 54.02,
+        "tg_2048_steady_tps": 55.02,
+        "pp_4096_tps": 1061.73,
+        "tg_4096_tps": 42.76,
+        "tg_4096_steady_tps": 43.51
+      },
+      "NemoChonk-Flash-422B-A24B-Preview-Q8_0-Q2_K.gguf (--ssd-streaming, 97.78 GiB planned, 10603 cached experts)": {
+        "pp_2048_tps": 130.71,
+        "tg_2048_tps": 15.41,
+        "tg_2048_steady_tps": 15.91,
+        "pp_4096_tps": 275.55,
+        "tg_4096_tps": 16.15,
+        "tg_4096_steady_tps": 16.79,
+        "delta_tg_2048_vs_3ac9b79_pct": 16.7
+      }
+    }
+  },
+  "gbx_lm_v0_8_14": {
+    "engine": "gbx_lm v0.8.14 (--no-cache-persistence --max_concurrent_llm 4)",
+    "status": "load_failures",
+    "failures": {
+      "NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp": "ValueError: Expected shape (4608, 384) but received shape (4608, 768) for parameter mtp.layers.0.self_attn.qkv_proj.weight",
+      "Muse-Glimmer-1.5-30B-oQ6e-MLX-6bit": "ValueError: [concatenate] All the input array dimensions must match exactly except for the concatenation axis. Provided shapes (4096,1248), (256,1664), (256,1664), (4096,1248) on axis 0"
+    }
+  },
+  "preflight_skipped_and_graveyard_audit": {
+    "rbourgeat/Agnes-3.1-Pro-oQ4e": "Skipped (110.03 GiB disk, model_type=agnes_pro; jundot/omlx#7386 closed unmerged and ~2 GiB headroom under 112 GiB wired cap)",
+    "oracomputing/Muse-Glimmer-1.5-30B-Ora-1.9bpw-OR": "Skipped (CUDA/EXL3-only; no Apple Silicon MLX/GGUF support)",
+    "omlx_head_edc6dcf_unblocked_in_code": [
+      "jundot/omlx#7000 (Hy4.1 DFly2.1 logit_correction in patches/hy_v4/dfly.py)",
+      "jundot/omlx#7096 + #7450 (Ling-3.3 bailing_hybrid layer_group_size + CSA + MoE offload in patches/bailing_hybrid & moe_offload_compat.py)",
+      "jundot/omlx#6928 (Trellis mistral_large5 expert offload in patches/moe_offload_compat.py)"
+    ]
+  }
+}

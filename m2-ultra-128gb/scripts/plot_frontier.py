@@ -49,7 +49,7 @@ C_PINK = "#F472B6"      # Inkling-2-Mini sleeper highlight
 C_TEAL = "#2DD4BF"      # WarpGrid Metal 4 (FITQ2 + DFly2.1)
 C_ORANGE = "#FB923C"    # Abliterated / Uncensored MLX variant
 
-SUBTITLE = "Apple M2 Ultra 128 GiB (60c GPU · ~800 GB/s · 8 TB NVMe) · oMLX 0.8.9 / Genie v0.9.0 / WarpGrid / ds4 · Dec 2026"
+SUBTITLE = "Apple M2 Ultra 128 GiB (60c GPU · ~800 GB/s · 8 TB NVMe) · oMLX 0.8.9–0.8.10rc1 / OXIL v0.3.14 / Genie v0.11.1 / ds4 · Jan 2027"
 FOOTER = "Source: LexGetDigital/local-llm-bench (generated directly from m2-ultra-128gb/results/*.json · all memory in binary GiB)"
 
 
@@ -158,6 +158,17 @@ CODING_EVAL_META: list[dict[str, Any]] = [
         "sampling": "temp=0.0, top_p=1.0",
     },
     {
+        "file": "coding-eval-agnes-3.1-flash-oq6e-fp16-mtp.json",
+        "repo": "McG-221/Agnes-3.1-Flash-oQ6e-fp16-mtp",
+        "family": "Agnes-3.1-Flash",
+        "quant": "6-bit oQ6e-fp16 + Native MTP (1M ctx)",
+        "short": "Agnes-3.1-Flash oQ6e",
+        "ram_gib": 48.3,  # 51.90 GB decimal actual loaded -> 48.34 GiB
+        "color": "#FB7185",
+        "pareto": False,
+        "sampling": "temp=0.0, top_p=1.0",
+    },
+    {
         "file": "coding-eval-nemotron-cascade3-oq8e-t1.json",
         "repo": "dsif2012/Nemotron-Labs-Cascade-3-30B-A3B-oQ8e",
         "family": "Nemotron-Labs-Cascade-3-30B-A3B",
@@ -235,7 +246,7 @@ GRAVEYARD_ENTRIES: list[dict[str, Any]] = [
         "runtimes_tested": ["oMLX 0.8.9", "Genie v0.9.0"],
         "failure_mode": "oMLX 0.8.9 strict load rejects 17 unexpected language_model.dfly.logit_correction.* tensors even with mtp_enabled=False; Genie v0.9.0 rejects group_size=32 Engram quant (expected 64).",
         "replacement": "Xylolabs/Hy4.1-flash-MLX-4bit",
-        "retest_trigger": "jundot/omlx#7000 (v0.8.10 DFly2.1 support)",
+        "retest_trigger": "jundot/omlx#7000 — LANDED in oMLX 0.8.10rc1 (HEAD-edc6dcf, patches/hy_v4/dfly.py); ready to re-pull & retest",
     },
     {
         "repo": "Jundot/NemoChonk-Flash-422B-A24B-Preview-oQ3.5h-mtp",
@@ -244,7 +255,7 @@ GRAVEYARD_ENTRIES: list[dict[str, Any]] = [
         "runtimes_tested": ["oMLX 0.8.9", "Genie v0.9.0"],
         "failure_mode": "Trellis tq_words expert tensors unsupported by oMLX 0.8.9 mistral_large5 MoE offload (requires affine switch_mlp.w1.weight); Genie v0.9.0 rejects non-null text_config.linear_decay_lower_bound.",
         "replacement": "mlx-community/NemoChonk-Flash-422B-A24B-Preview-oQ4e-mtp (oMLX) or antirez/mistral-5-flash-gguf (ds4)",
-        "retest_trigger": "draft jundot/omlx#6928 (Trellis expert streaming for mistral_large5)",
+        "retest_trigger": "jundot/omlx#6928 — LANDED in oMLX 0.8.10rc1 (HEAD-edc6dcf, patches/moe_offload_compat.py Trellis offload); ready to retest",
     },
     {
         "repo": "ddalcu/Qwen3.8-Flash-Next-MLX-Serve-iQ-MLX-4.7bpw",
@@ -280,7 +291,25 @@ GRAVEYARD_ENTRIES: list[dict[str, Any]] = [
         "runtimes_tested": ["oMLX 0.8.9"],
         "failure_mode": "bailing_moe_v3_vl merged in jundot/omlx#6362, but Ling 3.3 fails on layer_group_size + CSA attention; 3/4-bit MLX quants (240-303 GiB) also require expert offload on 128 GiB.",
         "replacement": None,
-        "retest_trigger": "open jundot/omlx#7096 (layer_group_size + CSA attention) + MoE SSD offload",
+        "retest_trigger": "jundot/omlx#7096 + #7450 — LANDED in oMLX 0.8.10rc1 (HEAD-edc6dcf, bailing_hybrid + moe_offload_compat); ready to retest on 2/3-bit MLX quant",
+    },
+    {
+        "repo": "rbourgeat/Agnes-3.1-Pro-oQ4e",
+        "size_gib": 110.0,
+        "status": "skipped_watch",
+        "runtimes_tested": ["pre-flight vetted"],
+        "failure_mode": "model_type=agnes_pro (jundot/omlx#7386 closed unmerged) and 110.03 GiB weights leave <2 GiB headroom under the 112 GiB M2 Ultra GPU wired cap.",
+        "replacement": "McG-221/Agnes-3.1-Flash-oQ6e-fp16-mtp (48.3 GiB RAM, 144.2 tok/s)",
+        "retest_trigger": "Merged agnes_pro support + MoE SSD offload or <=85 GiB quant",
+    },
+    {
+        "repo": "oracomputing/Muse-Glimmer-1.5-30B-Ora-1.9bpw-OR",
+        "size_gib": 7.8,
+        "status": "skipped",
+        "runtimes_tested": ["pre-flight vetted"],
+        "failure_mode": "CUDA/EXL3-only custom format; no Apple Silicon MLX or GGUF runtime support.",
+        "replacement": "PokeBench/Muse-Glimmer-1.5-30B-oQe-9.2G-MLX (10.9 GiB RAM, 86.7% LCB)",
+        "retest_trigger": "Apple Silicon MLX/GGUF port (low priority on 128 GiB)",
     },
     {
         "repo": "LoyalAI/Loyal-Puli-1.5-30B",
@@ -728,6 +757,7 @@ def draw_coding_frontier(
         "Inkling-2-Mini 26B":      dict(xytext=(1.15, 93.2), ha="center"),
         "NemoChonk-Nano 95B":      dict(xytext=(0.98, 81.2), ha="center"),
         "NemoChonk-Nano [Abl]":    dict(xytext=(2.32, 72.6), ha="center"),
+        "Agnes-3.1-Flash oQ6e":    dict(xytext=(3.30, 69.5), ha="center"),
         "Nemotron-Cascade-3 30B":  dict(xytext=(1.88, 61.5), ha="left"),
     }
 
@@ -957,12 +987,13 @@ def draw_accuracy_vs_ram(
         "Glimmer-1.5 6-bit":       dict(xytext=(33.5, 100.8), ha="center"),
         "Glimmer-1.5 8-bit":       dict(xytext=(48.0, 96.5), ha="center"),
         "Qwen4-35B oQ3e":          dict(xytext=(38.8, 88.0), ha="left"),
-        "Qwen4-35B AD-4b [Abl]":   dict(xytext=(37.0, 77.2), ha="left"),
+        "Qwen4-35B AD-4b [Abl]":   dict(xytext=(38.5, 81.2), ha="left"),
         "Qwen4-35B oQ3h":          dict(xytext=(20.6, 65.5), ha="center"),
         "Qwen4-35B oQ8e":          dict(xytext=(72.0, 95.8), ha="left"),
         "Qwen4-35B oQ8 [Abl]":     dict(xytext=(72.0, 88.6), ha="left"),
         "NemoChonk-Nano 95B":      dict(xytext=(72.0, 81.2), ha="left"),
         "NemoChonk-Nano [Abl]":    dict(xytext=(72.0, 73.8), ha="left"),
+        "Agnes-3.1-Flash oQ6e":    dict(xytext=(58.0, 64.5), ha="left"),
         "Nemotron-Cascade-3 30B":  dict(xytext=(37.5, 67.2), ha="left"),
     }
 
@@ -1285,7 +1316,7 @@ def build_leaderboard_json(
 
     return {
         "schema_version": "1.1",
-        "updated": "2026-12-30",
+        "updated": "2027-01-02",
         "generated_by": "m2-ultra-128gb/scripts/plot_frontier.py",
         "units": {
             "memory": "GiB (binary 1024^3 bytes)",
@@ -1299,12 +1330,14 @@ def build_leaderboard_json(
             "gpu_wired_limit_gib": 112,
             "memory_bandwidth_gb_s": 800,
             "storage": "8 TB Apple NVMe SSD (measured peak 6.69 GB/s streaming reads)",
-            "os": "macOS 27.2",
+            "os": "macOS 27.3",
             "engines": [
+                "oMLX 0.8.10rc1 (HEAD-edc6dcf, --with-custom-kernel, MLX 0.33.0, RAM-only 16 GiB KV cache)",
                 "oMLX 0.8.9 (--with-custom-kernel, RAM-only 16 GiB KV cache)",
-                "GPUStack Genie v0.9.0",
+                "OXIL v0.3.14 (Metal Direct + TurboQuant4 + DFlash2, MLX 0.33.0)",
+                "GPUStack Genie v0.11.1 / v0.9.0",
                 "WarpGrid (Metal 4.0, FITQ 2.0)",
-                "DwarfStar ds4 (3ac9b79)",
+                "DwarfStar ds4 (18495dc / 3ac9b79)",
                 "fermion-research 0.3.7",
             ],
         },
@@ -1351,6 +1384,11 @@ def build_leaderboard_json(
             "coding_frontier": "m2-ultra-128gb/charts/m2-ultra-coding-frontier.png",
             "accuracy_vs_ram": "m2-ultra-128gb/charts/m2-ultra-accuracy-vs-ram.png",
             "memory_wall": "m2-ultra-128gb/charts/m2-ultra-memory-wall.png",
+            "routable_radar": "m2-ultra-128gb/charts/m2-ultra-routable-radar.png",
+        },
+        "additional_sweeps": {
+            "exp012_routable_radar": "m2-ultra-128gb/results/exp012-routable-radar.json",
+            "exp013_weekly_sweep": "m2-ultra-128gb/results/exp013-weekly-sweep-summary.json",
         },
         "coding_leaderboard": [
             {

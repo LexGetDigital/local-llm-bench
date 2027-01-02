@@ -5,12 +5,12 @@ Benchmark results, model evaluations, and engine experiments on an **Apple M2 Ul
 ## Quick Navigation (Humans & AI Agents)
 
 - **Machine-readable index (AI agents):** [`leaderboard.json`](leaderboard.json) — complete coding accuracy, throughput, SSD-offload sweep, recommended stack, and Graveyard in one structured file.
-- **Standalone 16:9 charts:** [1. Coding Frontier](charts/m2-ultra-coding-frontier.png) · [2. Accuracy vs. Resident RAM](charts/m2-ultra-accuracy-vs-ram.png) · [3. 128 GiB Memory Wall](charts/m2-ultra-memory-wall.png) (generated via [`scripts/plot_frontier.py`](scripts/plot_frontier.py)).
-- **Docs & artifacts:** [Model Eval Matrix & Graveyard](MODEL_EVAL.md#graveyard--skipped--broken-checkpoints) · [Experiments (`EXP-001`–`EXP-011`)](EXPERIMENTS.md) · [Changelog](CHANGELOG.md) · [Raw `results/`](results/).
+- **Standalone 16:9 charts:** [1. Coding Frontier](charts/m2-ultra-coding-frontier.png) · [2. Accuracy vs. Resident RAM](charts/m2-ultra-accuracy-vs-ram.png) · [3. 128 GiB Memory Wall](charts/m2-ultra-memory-wall.png) · [4. Routable 8-Domain Radar (`EXP-012`)](charts/m2-ultra-routable-radar.png) (generated via [`scripts/plot_frontier.py`](scripts/plot_frontier.py) and [`scripts/plot_routable_radar.py`](scripts/plot_routable_radar.py)).
+- **Docs & artifacts:** [Model Eval Matrix & Graveyard](MODEL_EVAL.md#graveyard--skipped--broken-checkpoints) · [Experiments (`EXP-001`–`EXP-013`)](EXPERIMENTS.md) · [Changelog](CHANGELOG.md) · [Raw `results/`](results/).
 
 ## Visual Highlights
 
-**1. Coding Frontier — Accuracy vs. Wall-Clock Speed:** Compact ~`1.1–1.4K`-token reasoning lets `Muse-Glimmer-1.5` (4-bit `17.4 GiB`, `96.7%` LCB @ `4.34` tasks/min; abliterated 4-bit `20.4 GiB`, `93.3%` LCB @ `3.98` tasks/min; ultra-compact `9.2G` `10.9 GiB`, `86.7%` LCB @ `4.05` tasks/min) rival `Qwen4-35B` (`58.1 GiB`, `90.0%` LCB @ `4.85` tasks/min, with `Qwen4-35B AD-4b [Abl]` setting the raw wall-clock high at `5.32` tasks/min); switching `Cascade-3` to `temp=1.0` lifts LCB from `50.0% → 76.7%`.
+**1. Coding Frontier — Accuracy vs. Wall-Clock Speed:** Compact ~`1.1–1.4K`-token reasoning lets `Muse-Glimmer-1.5` (4-bit `17.4 GiB`, `96.7%` LCB @ `4.34` tasks/min; abliterated 4-bit `20.4 GiB`, `93.3%` LCB @ `3.98` tasks/min; ultra-compact `9.2G` `10.9 GiB`, `86.7%` LCB @ `4.05` tasks/min) rival `Qwen4-35B` (`58.1 GiB`, `90.0%` LCB @ `4.85` tasks/min, with `Qwen4-35B AD-4b [Abl]` setting the raw wall-clock high at `5.32` tasks/min); `Agnes-3.1-Flash oQ6e` (`48.3 GiB`, `1M` ctx) reaches `144.2` tok/s single / `197.9` 4× on `oMLX 0.8.10rc1` but trails on LCB (`76.7%` greedy / `66.7%` `t=1.0`), and switching `Cascade-3` to `temp=1.0` lifts LCB from `50.0% → 76.7%`.
 
 ![Coding Frontier: LiveCodeBench-30 Accuracy vs. Effective Tasks/Min](charts/m2-ultra-coding-frontier.png)
 
@@ -18,9 +18,13 @@ Benchmark results, model evaluations, and engine experiments on an **Apple M2 Ul
 
 ![Accuracy vs. Resident RAM (GiB)](charts/m2-ultra-accuracy-vs-ram.png)
 
-**3. Breaking the 128 GiB Memory Wall (26B → 552B):** Across `oMLX 0.8.9`, `Genie v0.9.0`, `WarpGrid`, and `ds4`, `DeepSeek-V4.1-Flash 552B` hits `17.6 / 22.5 (4×)` tok/s on `Genie v0.9.0` (`77.3 GiB` UMA) and `15.3–18.8` tok/s on tuned `oMLX` (`93.3 GiB`, `40%` + MTP), while `Hy4.1-flash 220B` hits `24.8 / 52.3 (4×)` on `oMLX` (`86.1 GiB`) vs `20.2 / 28.0 edit / 28.7 (4×)` on `WarpGrid` (`FITQ2 + DFly2.1`).
+**3. Breaking the 128 GiB Memory Wall (26B → 552B):** Across `oMLX 0.8.9–0.8.10rc1`, `OXIL v0.3.14`, `Genie v0.11.1`, `WarpGrid`, and `ds4 18495dc`, `DeepSeek-V4.1-Flash 552B` hits `17.3–17.6 / 22.0–22.5 (4×)` tok/s on `Genie` (`77.3 GiB` UMA) and `15.3–18.8` tok/s on tuned `oMLX` (`93.3 GiB`, `40%` + MTP), while `NemoChonk-Flash 422B` jumps `+16.7%` to `15.4–16.8` tok/s on `ds4 18495dc`.
 
 ![Breaking the 128 GiB Memory Wall: Model Scale vs. Decode Speed](charts/m2-ultra-memory-wall.png)
+
+**4. Routable 8-Domain Capability Radar (`EXP-012`, `336` Tasks × `5` Workers × `3` Live Local Routers):** Pairing co-resident specialists under a local `3.2 GiB` `Qwen3.5-4B` System-1 router (`89.9%` domain accuracy, `260 ms` p50) outperforms every solo model on M2 Ultra: **`Glimmer-1.5 6-bit` + `NemoChonk-Nano 95B` + `Qwen3.5-4B` (`85.5 GiB`)** hits **`90.99%` live routed macro** (`90.3–90.6%` 5-fold CV, `+1.46 pp` over solo `Qwen4-35B oQ8e`'s `89.53%`), and adding `Inkling-2-Mini 26B` (`102.3 GiB`) reaches **`91.25%`** (within `0.31 pp` of the `91.56%` oracle ceiling).
+
+![Routable 8-Domain Capability Radar](charts/m2-ultra-routable-radar.png)
 
 ## Hardware & Runtime Profile
 
@@ -30,13 +34,13 @@ Benchmark results, model evaluations, and engine experiments on an **Apple M2 Ul
 | **Memory** | 128 GiB Unified Memory (~800 GB/s bandwidth; all memory figures below standardized in binary **`GiB`**) |
 | **GPU Wired Limit** | 112 GiB (`iogpu.wired_limit_mb=114688`) |
 | **Storage** | 8 TB Apple NVMe SSD (measured up to `6.69 GB/s` peak streaming reads) |
-| **OS** | macOS 27.2 |
-| **Primary Engine** | `oMLX 0.8.9` (`--with-custom-kernel`, RAM-only KV cache: `hot_cache_only: true`, `16 GiB`, native Engram & MoE Expert SSD offload) |
-| **Secondary Engines** | `GPUStack Genie v0.9.0` (Rust/Metal), `WarpGrid` (C++20/Metal 4.0, FITQ 2.0), DwarfStar `ds4` (`3ac9b79`, Metal + `--ssd-streaming`), `fermion-research 0.3.7` (Metal 4) |
+| **OS** | macOS 27.3 |
+| **Primary Engine** | `oMLX 0.8.10rc1 (HEAD-edc6dcf)` / `0.8.9` (`--with-custom-kernel`, MLX `0.33.0`, RAM-only KV cache: `hot_cache_only: true`, `16 GiB`, native Engram & MoE Expert SSD offload) |
+| **Secondary Engines** | `OXIL v0.3.14` (Metal Direct + TQ4 + DFlash2), `GPUStack Genie v0.11.1 / v0.9.0` (Rust/Metal), `WarpGrid` (C++20/Metal 4.0, FITQ 2.0), DwarfStar `ds4` (`18495dc / 3ac9b79`, Metal + `--ssd-streaming`), `fermion-research 0.3.7` (Metal 4) |
 
-## Coding Accuracy Leaderboard (2026-12-24 – 2026-12-30, `oMLX 0.8.9`, 4× Concurrency)
+## Coding Accuracy Leaderboard (2026-12-24 – 2027-01-02, `oMLX 0.8.9–0.8.10rc1`, 4× Concurrency)
 
-Evaluated fourteen local coding runs (ten standard + four `abliterated` / `uncensored` MLX builds) across **194 sandboxed Python coding tasks** (`HumanEval` full 164 tasks @ `max_tokens=2048` + `LiveCodeBench` deterministic 30-task subset @ `max_tokens=16384`: 11 Easy, 12 Medium, 7 Hard; `X-oMLX-Cache: off`) using [`scripts/eval_coding_suite.py`](scripts/eval_coding_suite.py):
+Evaluated sixteen local coding runs (twelve standard + four `abliterated` / `uncensored` MLX builds) across **194 sandboxed Python coding tasks** (`HumanEval` full 164 tasks @ `max_tokens=2048` + `LiveCodeBench` deterministic 30-task subset @ `max_tokens=16384`: 11 Easy, 12 Medium, 7 Hard; `X-oMLX-Cache: off`) using [`scripts/eval_coding_suite.py`](scripts/eval_coding_suite.py):
 
 | Model & Sampling | Resident RAM | HumanEval (164) | LiveCodeBench (30) | LCB (E / M / H) | LCB Avg Tok/Task | 4× Eval Agg `tok/s` (HE / LCB) | Truncated (HE / LCB) |
 |---|---:|---:|---:|---|---:|---:|---:|
@@ -53,7 +57,9 @@ Evaluated fourteen local coding runs (ten standard + four `abliterated` / `uncen
 | **`NemoChonk-Nano-95B-A7B` (`oQ4e-mtp`, `temp=0`)** | `54.8 GiB` | `90.24%` (`148/164`) | `83.33%` (`25/30`) | 10/11 · 11/12 · 4/7 | `3,990` | `139.1` / `130.5` | `11` / `4` |
 | **`Qwen4-35B-A3B-Uncensored-AD-4bit`** `abliterated` (4-bit MoE, no MTP, `temp=0`) | `33.3 GiB` | `91.46%` (`150/164`) | `80.00%` (`24/30`) | **11/11** · 10/12 · 3/7 | `2,038` | `187.5` / `180.7` | `4` / `1` |
 | **`Nemotron-Labs-Cascade-3-30B-A3B`** (`oQ8e`, **`temp=1.0, top_p=0.95`**, NVIDIA spec) | `31.4 GiB` | `58.54%` (`96/164`)* | **`76.67%`** (`23/30`) | **11/11** · 7/12 · 5/7 | `7,487` | `200.4` / `185.3` | `63` / `4` |
+| **`Agnes-3.1-Flash-oQ6e-fp16-mtp`** (6-bit MoE + MTP, `temp=0`, `oMLX 0.8.10rc1`) | `48.3 GiB` | `89.02%` (`146/164`) | `76.67%` (`23/30`) | **11/11** · 8/12 · 4/7 | `2,728` | `183.1` / `175.7` | `10` / `4` |
 | **`Qwen4-35B-A3B-oQ3h-mtp`** (3-bit Trellis + MTP, `temp=0`) | `28.9 GiB` | `93.90%` (`154/164`) | `73.33%` (`22/30`) | 9/11 · 10/12 · 3/7 | `2,290` | `184.3` / `152.2` | `3` / `3` |
+| `Agnes-3.1-Flash-oQ6e-fp16-mtp` (`temp=1.0, top_p=0.95`, model spec) | `48.3 GiB` | `90.24%` (`148/164`) | `66.67%` (`20/30`) | **11/11** · 7/12 · 2/7 | `2,871` | `181.7` / `155.5` | `8` / `4` |
 | `Nemotron-Labs-Cascade-3-30B-A3B` (`oQ8e`, **`greedy temp=0, off-spec`**) | `31.4 GiB` | `71.95%` (`118/164`)* | `50.00%` (`15/30`)* | 9/11 · 5/12 · 1/7 | `9,719` | `201.9` / `184.7` | `44` / `14` |
 
 *\*Sampling & token-cap note: Switching `Nemotron-Labs-Cascade-3-30B-A3B-oQ8e` from off-spec greedy `temp=0` to NVIDIA's recommended `temp=1.0, top_p=0.95` cut LCB truncations from `14 → 4` and lifted LiveCodeBench from `50.0% → 76.7%` (`11/11` Easy, `5/7` Hard; `23/26 = 88.5%` non-truncated). On HumanEval (`max_tokens=2048`), Cascade-3's verbose reasoning chain still overflowed `2,048` tokens on 63 tasks (`96/101 = 95.0%` non-truncated). `Inkling-2-Mini-oQ4e-mtp` (`16.8 GiB`) passed **`26/26` (`100.0%`)** of non-truncated LCB tasks and `145/148` (`98.0%`) of non-truncated HumanEval tasks.*
@@ -120,8 +126,8 @@ Weight-space refusal-direction orthogonalization (abliteration) is widely used t
 
 - [`leaderboard.json`](leaderboard.json) — Machine-readable single-read benchmark & Graveyard index for AI agents and scripts.
 - [`MODEL_EVAL.md`](MODEL_EVAL.md) — Model evaluation matrix, memory-fit budgets, OpenEvals Local LLM Leaderboard cross-check, and [**Graveyard / Skipped & Broken Checkpoints**](MODEL_EVAL.md#graveyard--skipped--broken-checkpoints).
-- [`EXPERIMENTS.md`](EXPERIMENTS.md) — Detailed experiment plans, runbooks, and measured results (`EXP-001` through `EXP-011`).
+- [`EXPERIMENTS.md`](EXPERIMENTS.md) — Detailed experiment plans, runbooks, and measured results (`EXP-001` through `EXP-013`).
 - [`CHANGELOG.md`](CHANGELOG.md) — Chronological lab milestone log.
-- [`charts/`](charts/) — 3 standalone 16:9 PNGs (`m2-ultra-coding-frontier.png`, `m2-ultra-accuracy-vs-ram.png`, `m2-ultra-memory-wall.png`).
-- [`scripts/`](scripts/) — Parameterized, reproducible benchmark and charting scripts (`plot_frontier.py`, `eval_coding_suite.py`, `bench_omlx_chat.py`, `bench_ds4_streaming.py`).
+- [`charts/`](charts/) — 4 standalone dark-mode PNGs (`m2-ultra-coding-frontier.png`, `m2-ultra-accuracy-vs-ram.png`, `m2-ultra-memory-wall.png`, `m2-ultra-routable-radar.png`).
+- [`scripts/`](scripts/) — Parameterized, reproducible benchmark and charting scripts (`plot_frontier.py`, `plot_routable_radar.py`, `eval_routable_radar.py`, `eval_coding_suite.py`, `eval_system1_guard.py`, `bench_omlx_chat.py`, `bench_ds4_streaming.py`).
 - [`results/`](results/) — Raw measured `.json` and `.jsonl` outputs.

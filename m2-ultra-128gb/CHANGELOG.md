@@ -2,6 +2,23 @@
 
 Chronological record of benchmark milestones, engine upgrades, and model evaluations for the `m2-ultra-128gb` hardware profile. Newest entries first.
 
+## 2027-01-02
+
+- **Completed `EXP-013`: Weekly Model & Runtime Sweep (`oMLX 0.8.10rc1`, `Agnes-3.1-Flash`, `OXIL v0.3.14`, `Genie v0.11.1`, `ds4 18495dc`, `gbx-lm v0.8.14`)**
+  - Upgraded to **`oMLX 0.8.10rc1` (`HEAD-edc6dcf --with-custom-kernel`, MLX `0.33.0`)** with RAM-only KV cache (`0B` SSD): **`NemoChonk-Nano-95B-oQ4e-mtp`** jumped **`+18.1%` single (`88.85`), `+63.0%` edit (`173.39`), and `+17.0%` 4× (`176.76`)**; **`Qwen4-35B-A3B-oQ8e-mtp`** jumped **`+13.5%` 4× (`250.91` tok/s)**.
+  - Benchmarked **`McG-221/Agnes-3.1-Flash-oQ6e-fp16-mtp`** (`48.3 GiB` RAM, `qwen4_moe`, 1M ctx): **`144.20` single / `200.18` edit / `197.91` 4×** (`+62.4%` faster than `Jamshoot/Agnes-3.1-Flash-MLX-4bit-Mixed` at `88.78`, whose quantized `block_inject_weight` disables fused hyper-connection kernels). On 194-task coding evals, `Agnes-3.1-Flash oQ6e` scored **`89.02%` HE / `76.67%` LCB-30** (`temp=0`) and **`90.24%` HE / `66.67%` LCB-30** (`temp=1.0, top_p=0.95`) — trailing `Qwen4-35B oQ8e` (`95.73%` / `90.00%`).
+  - Benchmarked **`OXIL v0.3.14`** (Metal Direct + TQ4, MLX `0.33.0`): `Swift-Qwen4-oQ4e + DFlash2` set a new M2 Ultra single-stream code-edit high of **`271.21` tok/s** (`139.61` codegen / `131.94` 4×); `Qwen4-oQ8e + DFlash2` hit `125.73 / 261.19 edit / 134.75 4×`.
+  - Benchmarked **`GPUStack Genie v0.11.1`** (`NemoChonk-Nano`: `74.11` single `+10.2%`, `99.82` edit, `131.0` 4×; `DeepSeek-V4.1` `17.27 / 22.04` 4× parity), **`antirez/ds4 18495dc`** (`NemoChonk-Flash-422B` SSD-streaming `+16.7%` to `15.41–16.79` tok/s; `NemoChonk-Nano` `>1,015` pp), and diagnosed **`gbx-lm v0.8.14`** load failures on Mistral 5 MTP and Glimmer-1.5.
+  - Audited `oMLX 0.8.10rc1` source and confirmed three Graveyard triggers have now **landed in code**: `#7000` (`Hy4.1` DFly2.1), `#7096`+`#7450` (`Ling-3.3` `bailing_hybrid` + MoE offload), and `#6928` (`mistral_large5` Trellis offload). Added `rbourgeat/Agnes-3.1-Pro-oQ4e` and `oracomputing/Muse-Glimmer-1.5-30B-Ora-1.9bpw-OR` to the pre-flight skipped/Graveyard table.
+
+## 2027-01-01
+
+- **Completed `EXP-012`: Routable 8-Domain Capability Radar & Local System-1 Router Eval (`336` tasks × `5` workers × `3` routers)**
+  - Added reproducible [`scripts/eval_routable_radar.py`](scripts/eval_routable_radar.py), [`scripts/plot_routable_radar.py`](scripts/plot_routable_radar.py), raw summary [`results/exp012-routable-radar.json`](results/exp012-routable-radar.json), and dark small-multiples radar chart [`charts/m2-ultra-routable-radar.png`](charts/m2-ultra-routable-radar.png).
+  - Solo 8-domain macro averages: **`Qwen4-35B oQ8e` (`89.53%`)**, **`NemoChonk-Nano 95B` (`87.76%`, `100%` LongCtx 14K)**, **`Glimmer-1.5 6-bit` (`84.86%`, `96.7%` Coding)**, **`Inkling-2-Mini 26B` (`76.48%`, #1 `83.3%` IFEval)**, **`Qwen3.5-4B 4-bit` (`36.62%`, `100%` Security Triage)**.
+  - Live local System-1 routers: `d3-oQ8e` (`26.4 GiB`, `97.02%` domain acc, `2.16s` p50) and `Qwen3.5-4B` JSON (`3.2 GiB`, **`89.88%` acc, `260 ms` p50**).
+  - Optimal co-resident routed stacks beat every solo model: **`Glimmer-1.5 6-bit` + `NemoChonk-Nano 95B` + `Qwen3.5-4B` (`85.5 GiB`)** achieves **`90.99%` live routed macro** (`90.33–90.57%` 5-fold CV, `+1.46 pp` over solo `Qwen4-35B oQ8e`), and adding `Inkling-2-Mini` (`102.3 GiB`) hits **`91.25%`**.
+
 ## 2026-12-30
 
 - **Completed `EXP-011`: Abliterated vs. Base MLX Intelligence-Retention & Throughput Benchmark (4 Curated Models, Full 194-Task Suite)**

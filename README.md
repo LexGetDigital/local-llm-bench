@@ -7,8 +7,8 @@ We benchmark open-weight models and local inference engines on real consumer and
 ## Quick Navigation (Humans & AI Agents)
 
 - **Single-read machine-readable index (AI agents):** [`m2-ultra-128gb/leaderboard.json`](m2-ultra-128gb/leaderboard.json) — full structured coding accuracy, throughput, SSD-offload sweep, recommended stack, and Graveyard in one JSON file.
-- **Standalone 16:9 charts:** [1. Coding Frontier](m2-ultra-128gb/charts/m2-ultra-coding-frontier.png) · [2. Accuracy vs. Resident RAM (GiB)](m2-ultra-128gb/charts/m2-ultra-accuracy-vs-ram.png) · [3. Breaking the 128 GiB Memory Wall](m2-ultra-128gb/charts/m2-ultra-memory-wall.png) (regenerated from `results/*.json` via [`plot_frontier.py`](m2-ultra-128gb/scripts/plot_frontier.py)).
-- **Deep dives:** [M2 Ultra 128 GiB README](m2-ultra-128gb/README.md) · [Abliterated vs. Base Retention](m2-ultra-128gb/README.md#abliterated-vs-base-intelligence-retention) · [Model Eval Matrix & Graveyard](m2-ultra-128gb/MODEL_EVAL.md#graveyard--skipped--broken-checkpoints) · [Experiment Runbooks (`EXP-001`–`EXP-011`)](m2-ultra-128gb/EXPERIMENTS.md) · [Raw JSON/JSONL Results](m2-ultra-128gb/results/).
+- **Standalone 16:9 dark-mode charts:** [1. Coding Frontier](m2-ultra-128gb/charts/m2-ultra-coding-frontier.png) · [2. Accuracy vs. Resident RAM (GiB)](m2-ultra-128gb/charts/m2-ultra-accuracy-vs-ram.png) · [3. Breaking the 128 GiB Memory Wall](m2-ultra-128gb/charts/m2-ultra-memory-wall.png) · [4. Routable 8-Domain Radar (`EXP-012`)](m2-ultra-128gb/charts/m2-ultra-routable-radar.png) (regenerated from `results/*.json` via [`plot_frontier.py`](m2-ultra-128gb/scripts/plot_frontier.py) and [`plot_routable_radar.py`](m2-ultra-128gb/scripts/plot_routable_radar.py)).
+- **Deep dives:** [M2 Ultra 128 GiB README](m2-ultra-128gb/README.md) · [Abliterated vs. Base Retention](m2-ultra-128gb/README.md#abliterated-vs-base-intelligence-retention) · [Model Eval Matrix & Graveyard](m2-ultra-128gb/MODEL_EVAL.md#graveyard--skipped--broken-checkpoints) · [Experiment Runbooks (`EXP-001`–`EXP-013`)](m2-ultra-128gb/EXPERIMENTS.md) · [Raw JSON/JSONL Results](m2-ultra-128gb/results/).
 
 ## M2 Ultra 128 GiB Visual Highlights
 
@@ -24,11 +24,15 @@ We benchmark open-weight models and local inference engines on real consumer and
 
 ![Breaking the 128 GiB Memory Wall: Model Scale vs. Decode Speed](m2-ultra-128gb/charts/m2-ultra-memory-wall.png)
 
+**4. Routable 8-Domain Capability Radar (`EXP-012`, `336` Tasks × `5` Workers × `3` Live Local Routers):** Co-resident routing under a `3.2 GiB` local `Qwen3.5-4B` System-1 router (`89.9%` domain accuracy, `260 ms` p50) beats every solo model — **`Glimmer-1.5 6-bit` + `NemoChonk-Nano 95B` + `Qwen3.5-4B` (`85.5 GiB`)** reaches **`90.99%` live routed macro** (`+1.46 pp` over solo `Qwen4-35B oQ8e` at `89.53%`), and adding `Inkling-2-Mini 26B` (`102.3 GiB`) hits **`91.25%`**.
+
+![Routable 8-Domain Capability Radar](m2-ultra-128gb/charts/m2-ultra-routable-radar.png)
+
 ## Hardware Profiles
 
 | Profile | Machine | Memory / Bandwidth | Primary Engines | Notes |
 |---|---|---|---|---|
-| [`m2-ultra-128gb/`](m2-ultra-128gb/README.md) | Mac Studio (Apple M2 Ultra, 60-core GPU) | 128 GB Unified Memory (~800 GB/s), 8 TB NVMe | `oMLX`, `Genie`, `WarpGrid`, `ds4`, `fermion-research` | Active baseline node; wired GPU limit 112 GiB · [Graveyard / Skipped & Broken Checkpoints](m2-ultra-128gb/MODEL_EVAL.md#graveyard--skipped--broken-checkpoints) |
+| [`m2-ultra-128gb/`](m2-ultra-128gb/README.md) | Mac Studio (Apple M2 Ultra, 60-core GPU) | 128 GB Unified Memory (~800 GB/s), 8 TB NVMe | `oMLX`, `OXIL`, `Genie`, `WarpGrid`, `ds4`, `fermion-research` | Active baseline node; wired GPU limit 112 GiB · [Graveyard / Skipped & Broken Checkpoints](m2-ultra-128gb/MODEL_EVAL.md#graveyard--skipped--broken-checkpoints) |
 
 ## Methodology
 
